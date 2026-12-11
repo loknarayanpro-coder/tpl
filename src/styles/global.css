@@ -12,8 +12,7 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: radial-gradient(circle at top center, #0e1f4d 0%, var(--navy-900) 45%, var(--navy-950) 100%);
-  background-attachment: fixed;
+  background: linear-gradient(180deg, #0b1f52 0%, #091a44 45%, #071436 100%);
   color: var(--slate-50);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;

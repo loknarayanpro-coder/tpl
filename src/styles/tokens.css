@@ -1,13 +1,13 @@
 :root {
-  /* Core Palette: Dark Navy, Royal Blue, Crisp White, Championship Gold */
-  --navy-950: #040914;
-  --navy-900: #060d1f;
-  --navy-850: #0b1633;
-  --navy-800: #102046;
-  --navy-700: #162b5c;
+  /* Core Palette: Crisp Midnight Blue, Royal Blue, White, Championship Gold */
+  --navy-950: #06112e;
+  --navy-900: #091a44;
+  --navy-850: #0d2257;
+  --navy-800: #112a6b;
+  --navy-700: #18388a;
 
-  --royal-700: #12327a;
-  --royal-600: #1a44a8;
+  --royal-700: #173f9e;
+  --royal-600: #1d4ed8;
   --royal-500: #2563eb;
   --royal-400: #60a5fa;
 
