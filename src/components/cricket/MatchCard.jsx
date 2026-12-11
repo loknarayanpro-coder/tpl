@@ -20,7 +20,7 @@ export function MatchCard({ match, liveScoringEnabled = false }) {
   const scoreB = getTeamScore(match.team_b_id);
 
   return (
-    <div className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+    <div className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', height: '100%' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
         <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--gold-300)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           Match #{match.match_number} • {String(match.stage || 'league').replace('_', ' ')}

@@ -6,7 +6,7 @@
  */
 
 const DEMO_MODE_KEY = 'tpl_demo_preview_enabled';
-const DEMO_DATA_KEY = 'tpl_demo_preview_data_v2';
+const DEMO_DATA_KEY = 'tpl_demo_preview_data_v3';
 
 export function isDemoModeActive() {
   try {
@@ -120,6 +120,11 @@ function createInitialDemoData() {
       id: 'm5', match_number: 5, season: 2026, stage: 'league',
       team_a_id: 't7', team_b_id: 't8', match_date: inFourDays, match_time: '15:30:00',
       venue: 'Rayalaseema Oval', status: 'upcoming', overs_limit: 20, is_live_enabled: false, is_verified: false,
+    },
+    {
+      id: 'm6', match_number: 6, season: 2026, stage: 'league',
+      team_a_id: 't9', team_b_id: 't10', match_date: inFourDays, match_time: '19:30:00',
+      venue: 'Tirupati TPL Stadium', status: 'upcoming', overs_limit: 20, is_live_enabled: false, is_verified: false,
     },
   ];
 

@@ -71,7 +71,7 @@ export function HomePage({ settings }) {
     ? data.players.filter((p) => p.is_featured)
     : data.players
   ).slice(0, 4);
-  const topAuction = data.auction.results.filter((a) => a.status === 'sold').slice(0, 4);
+  const topAuction = data.auction.results.filter((a) => a.status === 'sold').slice(0, 5);
   const socialLinks = Object.entries(settings?.contact_info?.social || {})
     .map(([k, v]) => [k, sanitizeExternalUrl(v)])
     .filter(([, v]) => Boolean(v));
@@ -318,47 +318,44 @@ export function HomePage({ settings }) {
         )}
       </section>
 
-      {/* 5. Upcoming Matches & Recent Results */}
+      {/* 5. Upcoming Matches (Full-Width Balanced Row) */}
       <section className="container page-section-sm">
-        <div className="grid grid-2" style={{ gap: '2rem' }}>
+        <div className="section-header">
           <div>
-            <div className="section-header">
-              <div>
-                <div className="section-eyebrow">Schedule</div>
-                <h2 className="section-title">Upcoming Matches</h2>
-              </div>
-              <Link to="/fixtures" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>Fixtures</Link>
-            </div>
-            {upcomingMatches.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {upcomingMatches.map((m) => (
-                  <MatchCard key={m.id} match={m} liveScoringEnabled={settings?.live_scoring_enabled} />
-                ))}
-              </div>
-            ) : (
-              <EmptyState icon={Calendar} title="No Upcoming Matches" description="Upcoming fixtures will be listed here once scheduled." />
-            )}
+            <div className="section-eyebrow">Schedule</div>
+            <h2 className="section-title">Upcoming Matches</h2>
           </div>
-
-          <div>
-            <div className="section-header">
-              <div>
-                <div className="section-eyebrow">Scorecards</div>
-                <h2 className="section-title">Recent Results</h2>
-              </div>
-              <Link to="/matches" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>Match Centre</Link>
-            </div>
-            {recentResults.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {recentResults.map((m) => (
-                  <MatchCard key={m.id} match={m} liveScoringEnabled={settings?.live_scoring_enabled} />
-                ))}
-              </div>
-            ) : (
-              <EmptyState icon={Trophy} title="No Completed Matches Yet" description="Verified match results appear here after matches conclude." />
-            )}
-          </div>
+          <Link to="/fixtures" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>All Fixtures</Link>
         </div>
+        {upcomingMatches.length > 0 ? (
+          <div className="grid grid-3">
+            {upcomingMatches.map((m) => (
+              <MatchCard key={m.id} match={m} liveScoringEnabled={settings?.live_scoring_enabled} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState icon={Calendar} title="No Upcoming Matches" description="Upcoming fixtures will be listed here once scheduled." />
+        )}
+      </section>
+
+      {/* 6. Recent Results (Full-Width Balanced Row) */}
+      <section className="container page-section-sm">
+        <div className="section-header">
+          <div>
+            <div className="section-eyebrow">Verified Scorecards</div>
+            <h2 className="section-title">Recent Results</h2>
+          </div>
+          <Link to="/matches" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>Match Centre</Link>
+        </div>
+        {recentResults.length > 0 ? (
+          <div className="grid grid-3">
+            {recentResults.map((m) => (
+              <MatchCard key={m.id} match={m} liveScoringEnabled={settings?.live_scoring_enabled} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState icon={Trophy} title="No Completed Matches Yet" description="Verified match results appear here after matches conclude." />
+        )}
       </section>
 
       {/* 6. Points Table Preview & Auction Updates */}
