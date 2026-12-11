@@ -1,0 +1,147 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FileDown, Shield, Award, MapPin, Users } from 'lucide-react';
+import { usePageMeta } from '../utils/seo';
+import { Breadcrumbs } from '../components/layout/Breadcrumbs';
+import { getSponsors, getGallery } from '../services/contentService';
+import { sanitizeExternalUrl } from '../utils/validators';
+
+export function AboutPage({ settings }) {
+  usePageMeta('About TPL', 'Vision, mission, rules, eligibility, format, organizing committee, ground info, and sponsors of Tirupati Premier League.');
+  const about = settings?.about_content || {};
+  const docs = settings?.official_documents || [];
+  const [sponsors, setSponsors] = useState([]);
+  const [gallery, setGallery] = useState([]);
+
+  useEffect(() => {
+    getSponsors().then(setSponsors).catch(() => {});
+    getGallery().then(setGallery).catch(() => {});
+  }, []);
+
+  return (
+    <div>
+      <section className="page-banner">
+        <div className="container">
+          <Breadcrumbs items={[{ label: 'About TPL' }]} />
+          <h1>About Tirupati Premier League</h1>
+          <p style={{ color: 'var(--slate-300)', maxWidth: '68ch', margin: 0 }}>
+            Official league overview, governance, tournament format, playing conditions, and cricket ground details.
+          </p>
+        </div>
+      </section>
+
+      <section className="container page-section" style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+        <div className="tpl-card tpl-card-gold">
+          <h2>Introduction</h2>
+          <p style={{ color: 'var(--slate-200)', margin: 0 }}>{about.introduction}</p>
+        </div>
+
+        <div className="grid grid-2">
+          <div className="tpl-card">
+            <h3 style={{ color: 'var(--gold-300)' }}>Vision</h3>
+            <p style={{ color: 'var(--slate-300)', margin: 0 }}>{about.vision}</p>
+          </div>
+          <div className="tpl-card">
+            <h3 style={{ color: 'var(--gold-300)' }}>Mission</h3>
+            <p style={{ color: 'var(--slate-300)', margin: 0 }}>{about.mission}</p>
+          </div>
+        </div>
+
+        <div className="grid grid-2">
+          <div className="tpl-card">
+            <h3>Tournament Objectives</h3>
+            <ul style={{ color: 'var(--slate-300)', paddingLeft: '1.2rem', margin: 0 }}>
+              {(about.objectives || []).map((obj, idx) => <li key={idx} style={{ marginBottom: '0.4rem' }}>{obj}</li>)}
+            </ul>
+          </div>
+          <div className="tpl-card">
+            <h3>History of the League</h3>
+            <p style={{ color: 'var(--slate-300)', margin: 0 }}>{about.history}</p>
+          </div>
+        </div>
+
+        <div className="grid grid-2">
+          <div className="tpl-card">
+            <h3><Shield size={18} style={{ verticalAlign: 'middle', color: 'var(--gold-400)' }} /> Tournament Format & Playing Conditions</h3>
+            <p style={{ color: 'var(--slate-300)' }}><strong>Format:</strong> {about.format}</p>
+            <p style={{ color: 'var(--slate-300)', margin: 0 }}><strong>Playing Conditions:</strong> {about.playing_conditions}</p>
+          </div>
+          <div className="tpl-card">
+            <h3><Award size={18} style={{ verticalAlign: 'middle', color: 'var(--gold-400)' }} /> Rules, Regulations & Eligibility</h3>
+            <p style={{ color: 'var(--slate-300)' }}><strong>Rules:</strong> {about.rules}</p>
+            <p style={{ color: 'var(--slate-300)', margin: 0 }}><strong>Eligibility:</strong> {about.eligibility}</p>
+          </div>
+        </div>
+
+        <div className="grid grid-2">
+          <div className="tpl-card">
+            <h3><Users size={18} style={{ verticalAlign: 'middle', color: 'var(--gold-400)' }} /> Organizing Committee</h3>
+            {(about.committee || []).length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                {about.committee.map((m, i) => (
+                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.06)', paddingBottom: '0.4rem' }}>
+                    <span style={{ color: 'var(--gold-300)', fontWeight: 600 }}>{m.role}</span>
+                    <span style={{ color: 'var(--slate-200)' }}>{m.name}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p style={{ color: 'var(--slate-400)', margin: 0 }}>Organizing committee directory managed via Admin Dashboard.</p>
+            )}
+          </div>
+
+          <div className="tpl-card">
+            <h3><MapPin size={18} style={{ verticalAlign: 'middle', color: 'var(--gold-400)' }} /> Cricket Ground Information</h3>
+            <p style={{ color: 'var(--slate-200)', fontWeight: 600, marginBottom: '0.35rem' }}>
+              {settings?.venue_name} — {settings?.venue_city}
+            </p>
+            <p style={{ color: 'var(--slate-300)', margin: 0 }}>{about.ground_info}</p>
+          </div>
+        </div>
+
+        {/* Downloadable Official Documents */}
+        <div className="tpl-card">
+          <h3>Official Tournament Documents</h3>
+          {docs.length > 0 ? (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+              {docs.map((doc, idx) => {
+                const safeUrl = sanitizeExternalUrl(doc.url);
+                if (!safeUrl) return null;
+                return (
+                  <a key={idx} href={safeUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
+                    <FileDown size={15} /> {doc.title || 'Official Document'}
+                  </a>
+                );
+              })}
+            </div>
+          ) : (
+            <p style={{ color: 'var(--slate-400)', margin: 0 }}>Official tournament rulebook PDFs uploaded by admins will appear here for download.</p>
+          )}
+        </div>
+
+        {/* Sponsors & Gallery Preview */}
+        <div className="grid grid-2">
+          <div className="tpl-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+              <h3 style={{ margin: 0 }}>Sponsors</h3>
+              <Link to="/sponsors" className="btn btn-outline btn-sm">View All</Link>
+            </div>
+            <p style={{ color: 'var(--slate-300)', margin: 0 }}>
+              {sponsors.length > 0 ? `${sponsors.length} active TPL sponsors & partners.` : 'Official sponsors listed on the Sponsors page.'}
+            </p>
+          </div>
+
+          <div className="tpl-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+              <h3 style={{ margin: 0 }}>Photo Gallery</h3>
+              <Link to="/gallery" className="btn btn-outline btn-sm">Open Gallery</Link>
+            </div>
+            <p style={{ color: 'var(--slate-300)', margin: 0 }}>
+              {gallery.length > 0 ? `${gallery.length} published gallery items available.` : 'Tournament and ground photos appear in the Gallery.'}
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

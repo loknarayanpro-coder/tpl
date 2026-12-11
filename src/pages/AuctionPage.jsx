@@ -1,0 +1,221 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Gavel, User } from 'lucide-react';
+import { usePageMeta } from '../utils/seo';
+import { Breadcrumbs } from '../components/layout/Breadcrumbs';
+import { StatusBadge } from '../components/common/StatusBadge';
+import { TeamEmblem } from '../assets/teamLogos';
+import { CardSkeleton } from '../components/common/LoadingSkeleton';
+import { EmptyState } from '../components/common/EmptyState';
+import { getAuctionResults } from '../services/auctionService';
+import { getTeams } from '../services/teamService';
+import { getPublicStorageUrl } from '../services/storageService';
+import { formatCurrencyINR } from '../utils/formatters';
+
+export function AuctionPage() {
+  usePageMeta('Player Auction Results', 'Official published Tirupati Premier League player auction results, sold prices, and team squads.');
+  const [auctionData, setAuctionData] = useState({ results: [], summary: { totalRegistered: 0, shortlisted: 0, sold: 0, unsold: 0 } });
+  const [teams, setTeams] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [teamFilter, setTeamFilter] = useState('');
+  const [roleFilter, setRoleFilter] = useState('');
+  const [viewMode, setViewMode] = useState('cards'); // cards | table | squads
+
+  useEffect(() => {
+    Promise.all([getAuctionResults(), getTeams()])
+      .then(([auc, tList]) => {
+        setAuctionData(auc);
+        setTeams(tList);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filtered = useMemo(() => {
+    return auctionData.results.filter((item) => {
+      if (statusFilter !== 'all' && item.status !== statusFilter) return false;
+      if (teamFilter && item.team_id !== teamFilter) return false;
+      if (roleFilter && item.playing_category !== roleFilter) return false;
+      return true;
+    });
+  }, [auctionData.results, statusFilter, teamFilter, roleFilter]);
+
+  const teamSpendSummary = useMemo(() => {
+    const map = {};
+    for (const t of teams) {
+      map[t.id] = { team: t, players: [], totalSpend: 0 };
+    }
+    for (const r of auctionData.results) {
+      if (r.status === 'sold' && r.team_id && map[r.team_id]) {
+        map[r.team_id].players.push(r);
+        map[r.team_id].totalSpend += Number(r.sold_price || 0);
+      }
+    }
+    return Object.values(map);
+  }, [teams, auctionData.results]);
+
+  return (
+    <div>
+      <section className="page-banner">
+        <div className="container">
+          <Breadcrumbs items={[{ label: 'Auction Results' }]} />
+          <h1>Player Auction Results</h1>
+          <p style={{ color: 'var(--slate-300)', margin: 0 }}>
+            Official published TPL auction outcomes, base & sold prices, unsold pool, and final franchise squads.
+          </p>
+        </div>
+      </section>
+
+      <section className="container page-section" style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+        {/* Summary KPIs */}
+        <div className="grid grid-4">
+          <div className="tpl-card tpl-card-gold">
+            <div className="section-eyebrow">Total Registered</div>
+            <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--gold-300)' }}>
+              {auctionData.summary.totalRegistered}
+            </div>
+          </div>
+          <div className="tpl-card">
+            <div className="section-eyebrow">Shortlisted Pool</div>
+            <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: '#93c5fd' }}>
+              {auctionData.summary.shortlisted}
+            </div>
+          </div>
+          <div className="tpl-card">
+            <div className="section-eyebrow">Players Sold</div>
+            <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: '#6ee7b7' }}>
+              {auctionData.summary.sold}
+            </div>
+          </div>
+          <div className="tpl-card">
+            <div className="section-eyebrow">Players Unsold</div>
+            <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--slate-300)' }}>
+              {auctionData.summary.unsold}
+            </div>
+          </div>
+        </div>
+
+        {/* Filters & View Switch */}
+        <div className="filter-bar" style={{ justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <select className="form-control" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+              <option value="all">All Statuses</option>
+              <option value="sold">Sold Players</option>
+              <option value="unsold">Unsold Players</option>
+              <option value="shortlisted">Shortlisted</option>
+            </select>
+            <select className="form-control" value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)}>
+              <option value="">All Franchises</option>
+              {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+            <select className="form-control" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+              <option value="">All Categories</option>
+              <option value="Batsman">Batsmen</option>
+              <option value="Bowler">Bowlers</option>
+              <option value="All-rounder">All-rounders</option>
+              <option value="Wicketkeeper">Wicketkeepers</option>
+            </select>
+          </div>
+
+          <div className="tabs-row" style={{ margin: 0 }}>
+            <button type="button" className={`tab-btn ${viewMode === 'cards' ? 'active' : ''}`} onClick={() => setViewMode('cards')}>Player Cards</button>
+            <button type="button" className={`tab-btn ${viewMode === 'table' ? 'active' : ''}`} onClick={() => setViewMode('table')}>Team-wise Table</button>
+            <button type="button" className={`tab-btn ${viewMode === 'squads' ? 'active' : ''}`} onClick={() => setViewMode('squads')}>Final Squads</button>
+          </div>
+        </div>
+
+        {loading ? (
+          <CardSkeleton count={6} />
+        ) : auctionData.results.length === 0 ? (
+          <EmptyState icon={Gavel} title="Auction Results Not Published Yet" description="Official player auction results will be published here after the TPL selection & auction process." />
+        ) : viewMode === 'cards' ? (
+          filtered.length > 0 ? (
+            <div className="grid grid-3">
+              {filtered.map((item) => {
+                const photoUrl = item.player?.photo_path ? getPublicStorageUrl('player-photos', item.player.photo_path) : '';
+                return (
+                  <div key={item.id} className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span className="badge badge-blue">{item.playing_category}</span>
+                      <StatusBadge status={item.status} />
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                      <div style={{ width: 62, height: 62, borderRadius: '12px', overflow: 'hidden', border: '2px solid rgba(245,158,11,0.4)', background: 'var(--navy-900)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        {photoUrl ? <img src={photoUrl} alt={item.player?.full_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <User size={26} color="var(--gold-300)" />}
+                      </div>
+                      <div>
+                        <h3 style={{ margin: 0, fontSize: '1.25rem' }}>{item.player?.full_name || 'Player'}</h3>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--slate-400)' }}>{item.team?.name || 'Unsold / Pool'}</div>
+                      </div>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '0.65rem', fontSize: '0.84rem' }}>
+                      <div>
+                        <span style={{ color: 'var(--slate-400)', display: 'block', fontSize: '0.72rem' }}>Base Price</span>
+                        <strong>{formatCurrencyINR(item.base_price)}</strong>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <span style={{ color: 'var(--slate-400)', display: 'block', fontSize: '0.72rem' }}>Final Sold Price</span>
+                        <strong style={{ color: 'var(--gold-300)' }}>{item.status === 'sold' ? formatCurrencyINR(item.sold_price) : '—'}</strong>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <EmptyState icon={Gavel} title="No Matching Auction Records" description="Try clearing one of your filters." />
+          )
+        ) : viewMode === 'table' ? (
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Franchise</th>
+                  <th>Players Bought</th>
+                  <th>Total Spend</th>
+                </tr>
+              </thead>
+              <tbody>
+                {teamSpendSummary.map((row) => (
+                  <tr key={row.team.id}>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                        <TeamEmblem shortCode={row.team.short_code} primaryColor={row.team.primary_color} secondaryColor={row.team.secondary_color} logoUrl={row.team.logo_url} size={30} name={row.team.name} />
+                        <strong>{row.team.name}</strong>
+                      </div>
+                    </td>
+                    <td>{row.players.length}</td>
+                    <td><strong style={{ color: 'var(--gold-300)' }}>{formatCurrencyINR(row.totalSpend)}</strong></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="grid grid-2">
+            {teamSpendSummary.map((row) => (
+              <div key={row.team.id} className="tpl-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                  <h3 style={{ margin: 0 }}>{row.team.name}</h3>
+                  <span className="badge badge-gold">{row.players.length} Signed</span>
+                </div>
+                {row.players.length > 0 ? (
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--slate-200)', fontSize: '0.88rem' }}>
+                    {row.players.map((p) => (
+                      <li key={p.id} style={{ marginBottom: '0.3rem' }}>
+                        <strong>{p.player?.full_name}</strong> ({p.playing_category}) — <span style={{ color: 'var(--gold-300)' }}>{formatCurrencyINR(p.sold_price)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p style={{ margin: 0, color: 'var(--slate-400)', fontSize: '0.84rem' }}>No auction signings published yet.</p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

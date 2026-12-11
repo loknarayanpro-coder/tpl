@@ -1,0 +1,136 @@
+import React, { useState } from 'react';
+import { Mail, Phone, MapPin, Send, HelpCircle } from 'lucide-react';
+import { usePageMeta } from '../utils/seo';
+import { Breadcrumbs } from '../components/layout/Breadcrumbs';
+import { useToast } from '../components/common/ToastContext';
+import { validateContactForm, sanitizeExternalUrl } from '../utils/validators';
+import { submitContactMessage } from '../services/contentService';
+
+export function ContactPage({ settings }) {
+  usePageMeta('Contact Us', 'Contact the Tirupati Premier League Secretariat and read frequently asked questions.');
+  const toast = useToast();
+  const info = settings?.contact_info || {};
+  const faqs = info.faqs || [];
+  const social = Object.entries(info.social || {}).map(([k, v]) => [k, sanitizeExternalUrl(v)]).filter(([, v]) => Boolean(v));
+
+  const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
+  const [errors, setErrors] = useState({});
+  const [sending, setSending] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const check = validateContactForm(form);
+    if (!check.valid) {
+      setErrors(check.errors);
+      toast.error('Please check your contact form fields.');
+      return;
+    }
+    setSending(true);
+    try {
+      await submitContactMessage(form);
+      toast.success('Your message has been sent to the TPL administration.');
+      setForm({ name: '', email: '', phone: '', subject: '', message: '' });
+      setErrors({});
+    } catch (err) {
+      toast.error(err.message || 'Unable to send message.');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div>
+      <section className="page-banner">
+        <div className="container">
+          <Breadcrumbs items={[{ label: 'Contact' }]} />
+          <h1>Contact TPL Secretariat</h1>
+          <p style={{ color: 'var(--slate-300)', margin: 0 }}>
+            Reach out for player queries, franchise partnerships, media accreditation, or tournament support.
+          </p>
+        </div>
+      </section>
+
+      <section className="container page-section">
+        <div className="grid grid-2" style={{ gap: '2rem', alignItems: 'start' }}>
+          <form onSubmit={handleSubmit} className="tpl-card tpl-card-gold" noValidate>
+            <h2 style={{ marginBottom: '1rem' }}>Send a Message</h2>
+            <div className="form-grid">
+              <div className="form-group">
+                <label className="form-label">Your Name <span className="req">*</span></label>
+                <input type="text" className="form-control" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                {errors.name && <span className="form-error">{errors.name}</span>}
+              </div>
+              <div className="form-group">
+                <label className="form-label">Email Address <span className="req">*</span></label>
+                <input type="email" className="form-control" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                {errors.email && <span className="form-error">{errors.email}</span>}
+              </div>
+              <div className="form-group">
+                <label className="form-label">Phone Number</label>
+                <input type="tel" className="form-control" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Subject <span className="req">*</span></label>
+                <input type="text" className="form-control" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} />
+                {errors.subject && <span className="form-error">{errors.subject}</span>}
+              </div>
+              <div className="form-group full">
+                <label className="form-label">Message <span className="req">*</span></label>
+                <textarea rows={5} className="form-control" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+                {errors.message && <span className="form-error">{errors.message}</span>}
+              </div>
+            </div>
+            <button type="submit" className="btn btn-gold" style={{ marginTop: '1rem' }} disabled={sending}>
+              <Send size={15} /> {sending ? 'Sending...' : 'Submit Inquiry'}
+            </button>
+          </form>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div className="tpl-card">
+              <h3>Official Contact Details</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem', color: 'var(--slate-200)', fontSize: '0.92rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                  <Mail size={17} color="var(--gold-400)" /> {info.email || 'contact@tirupatipremierleague.example'}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                  <Phone size={17} color="var(--gold-400)" /> {info.phone || '+91 00000 00000 (Editable Placeholder)'}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}>
+                  <MapPin size={17} color="var(--gold-400)" style={{ flexShrink: 0, marginTop: 3 }} />
+                  <span>{info.address || 'TPL Secretariat, Tirupati, Andhra Pradesh, India'}</span>
+                </div>
+              </div>
+              {social.length > 0 && (
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1rem' }}>
+                  {social.map(([net, url]) => (
+                    <a key={net} href={url} target="_blank" rel="noopener noreferrer" className="badge badge-blue" style={{ textTransform: 'capitalize' }}>
+                      {net}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="tpl-card">
+              <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <HelpCircle size={18} color="var(--gold-400)" /> Frequently Asked Questions
+              </h3>
+              {faqs.length > 0 ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  {faqs.map((f, idx) => (
+                    <details key={idx} style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem 0.9rem', borderRadius: 'var(--radius-sm)' }}>
+                      <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--gold-200)' }}>{f.q}</summary>
+                      <p style={{ margin: '0.5rem 0 0', fontSize: '0.88rem', color: 'var(--slate-300)' }}>{f.a}</p>
+                    </details>
+                  ))}
+                </div>
+              ) : (
+                <p style={{ color: 'var(--slate-400)', margin: 0, fontSize: '0.88rem' }}>FAQs can be configured from Admin Tournament Settings.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

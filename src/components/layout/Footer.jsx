@@ -1,0 +1,104 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { TplLogo } from '../../assets/tplLogo';
+import { sanitizeExternalUrl } from '../../utils/validators';
+import { Mail, Phone, MapPin } from 'lucide-react';
+
+export function Footer({ settings }) {
+  const contact = settings?.contact_info || {};
+  const social = contact.social || {};
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="tpl-footer no-print">
+      <div className="container">
+        <div className="footer-grid">
+          <div>
+            <TplLogo size={46} />
+            <p style={{ color: 'var(--slate-400)', fontSize: '0.88rem', marginTop: '0.9rem', maxWidth: '34ch' }}>
+              Official digital cricket management platform for the Tirupati Premier League (TPL) — 10 franchises, verified scorecards, and transparent talent recruitment.
+            </p>
+            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.9rem', flexWrap: 'wrap' }}>
+              {Object.entries(social).map(([network, rawUrl]) => {
+                const safe = sanitizeExternalUrl(rawUrl);
+                if (!safe) return null;
+                return (
+                  <a
+                    key={network}
+                    href={safe}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="badge badge-blue"
+                    style={{ textTransform: 'capitalize' }}
+                  >
+                    {network}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <div className="footer-heading">Tournament</div>
+            <ul className="footer-links">
+              <li><Link to="/about">About TPL</Link></li>
+              <li><Link to="/teams">10 Franchises</Link></li>
+              <li><Link to="/matches">Match Centre</Link></li>
+              <li><Link to="/fixtures">Fixtures & Schedule</Link></li>
+              <li><Link to="/points-table">Points Table</Link></li>
+              <li><Link to="/stats">Player Statistics</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <div className="footer-heading">Players & Media</div>
+            <ul className="footer-links">
+              <li><Link to="/register">Player Registration</Link></li>
+              <li><Link to="/register/status">Application Status</Link></li>
+              <li><Link to="/players">Player Directory</Link></li>
+              <li><Link to="/auction">Auction Results</Link></li>
+              <li><Link to="/news">News & Announcements</Link></li>
+              <li><Link to="/gallery">Photo & Video Gallery</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <div className="footer-heading">Secretariat</div>
+            <ul className="footer-links">
+              <li style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <Mail size={14} color="var(--gold-400)" /> {contact.email || 'contact@tirupatipremierleague.example'}
+              </li>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <Phone size={14} color="var(--gold-400)" /> {contact.phone || '+91 00000 00000 (Placeholder)'}
+              </li>
+              <li style={{ display: 'flex', alignItems: 'flex-start', gap: '0.4rem' }}>
+                <MapPin size={14} color="var(--gold-400)" style={{ flexShrink: 0, marginTop: 3 }} />
+                <span>{contact.address || 'Tirupati, Andhra Pradesh, India'}</span>
+              </li>
+              <li style={{ marginTop: '0.5rem' }}><Link to="/sponsors">Sponsors & Partners</Link></li>
+              <li><Link to="/contact">Contact & FAQ</Link></li>
+              <li><Link to="/privacy">Privacy Policy</Link></li>
+              <li><Link to="/terms">Terms & Conditions</Link></li>
+            </ul>
+          </div>
+        </div>
+
+        <div
+          style={{
+            borderTop: '1px solid rgba(255,255,255,0.08)',
+            paddingTop: '1.25rem',
+            display: 'flex',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+            fontSize: '0.8rem',
+            color: 'var(--slate-400)',
+          }}
+        >
+          <span>© {year} Tirupati Premier League (TPL). All rights reserved. Original TPL branding.</span>
+          <span>T20 Cricket League Management Platform</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

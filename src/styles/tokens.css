@@ -1,0 +1,49 @@
+:root {
+  /* Core Palette: Dark Navy, Royal Blue, Crisp White, Championship Gold */
+  --navy-950: #040914;
+  --navy-900: #060d1f;
+  --navy-850: #0b1633;
+  --navy-800: #102046;
+  --navy-700: #162b5c;
+
+  --royal-700: #12327a;
+  --royal-600: #1a44a8;
+  --royal-500: #2563eb;
+  --royal-400: #60a5fa;
+
+  --gold-600: #b45309;
+  --gold-500: #d97706;
+  --gold-400: #f59e0b;
+  --gold-300: #fbbf24;
+  --gold-200: #fde68a;
+
+  --white: #ffffff;
+  --slate-50: #f8fafc;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --info: #38bdf8;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Barlow Condensed', 'Inter', sans-serif;
+
+  /* Spacing & Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  /* Shadows */
+  --shadow-card: 0 12px 32px rgba(4, 9, 20, 0.45);
+  --shadow-gold: 0 8px 24px rgba(245, 158, 11, 0.22);
+
+  /* Layout */
+  --max-width: 1280px;
+  --nav-height: 74px;
+}

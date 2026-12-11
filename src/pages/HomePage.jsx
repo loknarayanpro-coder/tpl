@@ -1,0 +1,490 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight, Trophy, Users, Calendar, Newspaper, Gavel, Megaphone,
+  ShieldCheck, ChevronLeft, ChevronRight,
+} from 'lucide-react';
+import { usePageMeta } from '../utils/seo';
+import { Countdown } from '../components/common/Countdown';
+import { CardSkeleton } from '../components/common/LoadingSkeleton';
+import { EmptyState } from '../components/common/EmptyState';
+import { TeamEmblem } from '../assets/teamLogos';
+import { HeroRayBursts, HeroStadiumCenterpiece, BroadcastCardArtwork } from '../assets/broadcastArt';
+import { MatchCard } from '../components/cricket/MatchCard';
+import { PlayerCard } from '../components/cricket/PlayerCard';
+import { PointsTableWidget } from '../components/cricket/PointsTableWidget';
+import { getTeams } from '../services/teamService';
+import { getMatches } from '../services/matchService';
+import { getPublicPlayers } from '../services/playerService';
+import { getPointsTable } from '../services/statsService';
+import { getAuctionResults } from '../services/auctionService';
+import { getNews, getAnnouncements, getSponsors } from '../services/contentService';
+import { formatDate, formatCurrencyINR } from '../utils/formatters';
+import { sanitizeExternalUrl } from '../utils/validators';
+
+export function HomePage({ settings }) {
+  usePageMeta('Home — The Battle Begins', 'Official website of Tirupati Premier League (TPL) T20 Cricket League.');
+  const [loading, setLoading] = useState(true);
+  const [newsOffset, setNewsOffset] = useState(0);
+  const [data, setData] = useState({
+    teams: [],
+    matches: [],
+    players: [],
+    points: [],
+    auction: { results: [], summary: {} },
+    news: [],
+    announcements: [],
+    sponsors: [],
+  });
+
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([
+      getTeams(),
+      getMatches(),
+      getPublicPlayers(),
+      getPointsTable(settings?.season_year || 2026),
+      getAuctionResults(),
+      getNews(),
+      getAnnouncements(),
+      getSponsors(),
+    ]).then(([teams, matches, players, points, auction, news, announcements, sponsors]) => {
+      if (!active) return;
+      setData({
+        teams: teams.status === 'fulfilled' ? teams.value : [],
+        matches: matches.status === 'fulfilled' ? matches.value : [],
+        players: players.status === 'fulfilled' ? players.value : [],
+        points: points.status === 'fulfilled' ? points.value : [],
+        auction: auction.status === 'fulfilled' ? auction.value : { results: [], summary: {} },
+        news: news.status === 'fulfilled' ? news.value : [],
+        announcements: announcements.status === 'fulfilled' ? announcements.value : [],
+        sponsors: sponsors.status === 'fulfilled' ? sponsors.value : [],
+      });
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, [settings?.season_year]);
+
+  const upcomingMatches = data.matches.filter((m) => m.status === 'upcoming').slice(0, 3);
+  const recentResults = data.matches.filter((m) => m.status === 'completed').slice(-3).reverse();
+  const featuredPlayers = (data.players.filter((p) => p.is_featured).length > 0
+    ? data.players.filter((p) => p.is_featured)
+    : data.players
+  ).slice(0, 4);
+  const topAuction = data.auction.results.filter((a) => a.status === 'sold').slice(0, 4);
+  const socialLinks = Object.entries(settings?.contact_info?.social || {})
+    .map(([k, v]) => [k, sanitizeExternalUrl(v)])
+    .filter(([, v]) => Boolean(v));
+
+  const sidebarStories = [
+    {
+      to: '/register',
+      title: `TPL ${settings?.season_year || 2026} Player Registration Portal Open`,
+      variant: 'registration',
+      artLabel: 'PLAYER ENTRY',
+      artBadge: 'APPLY NOW',
+    },
+    {
+      to: '/auction',
+      title: `Published Auction Results: ${data.auction.summary?.sold || 0} Franchise Signings`,
+      variant: 'auction',
+      artLabel: 'AUCTION LIST',
+      artBadge: 'PUBLISHED',
+    },
+    {
+      to: '/teams',
+      title: `Meet All ${data.teams.length || settings?.team_count || 10} TPL Franchises & Squads`,
+      variant: 'teams',
+      artLabel: '10 FRANCHISES',
+      artBadge: 'SQUADS',
+    },
+    {
+      to: '/matches',
+      title: recentResults[0]?.result_summary || `${upcomingMatches.length} Upcoming Fixtures & Verified Scorecards`,
+      variant: 'match',
+      artLabel: 'MATCH CENTRE',
+      artBadge: 'SCORECARDS',
+    },
+  ];
+
+  const newsCards = data.news.length > 0 ? data.news.slice(newsOffset, newsOffset + 4) : [];
+  const canNextNews = data.news.length > newsOffset + 4;
+  const canPrevNews = newsOffset > 0;
+
+  return (
+    <div>
+      {/* 1. IPL-Inspired Broadcast Hero Showcase */}
+      <section className="hero-broadcast">
+        <HeroRayBursts />
+        <div className="container hero-showcase-grid">
+          {/* Left Featured Stadium Trophy Card */}
+          <div className="hero-featured-card animate-in">
+            <HeroStadiumCenterpiece seasonYear={settings?.season_year || 2026} />
+
+            <div style={{ position: 'relative', zIndex: 2 }}>
+              <span className="badge badge-gold">
+                Official T20 League • {settings?.season_year || 2026}
+              </span>
+            </div>
+
+            <div className="hero-featured-overlay">
+              <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#93c5fd', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.2rem' }}>
+                {settings?.tagline || 'THE BATTLE BEGINS'}
+              </div>
+              <h1
+                style={{
+                  fontSize: 'clamp(2rem, 3.8vw, 3.15rem)',
+                  fontWeight: 800,
+                  lineHeight: 1.0,
+                  margin: '0 0 0.45rem',
+                  textTransform: 'uppercase',
+                  color: '#ffffff',
+                }}
+              >
+                TIRUPATI PREMIER LEAGUE
+              </h1>
+              <p style={{ color: 'var(--slate-200)', fontSize: '0.92rem', maxWidth: '48ch', margin: '0 0 1.1rem' }}>
+                {settings?.about_content?.introduction ||
+                  '10 franchises, verified T20 scorecards, published auction results, and official player recruitment.'}
+              </p>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', alignItems: 'center' }}>
+                <Link to="/register" className="btn btn-gold" style={{ borderRadius: '999px' }}>
+                  Register as a Player <ArrowRight size={16} />
+                </Link>
+                <Link to="/teams" className="btn btn-outline" style={{ borderRadius: '999px', background: 'rgba(6,13,31,0.55)' }}>
+                  Explore Teams
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Editorial Sidebar (4 Clean Thumbnail Rows) */}
+          <div className="hero-sidebar-panel animate-in">
+            {sidebarStories.map((story) => (
+              <Link key={story.to} to={story.to} className="hero-story-row">
+                <div style={{ fontWeight: 600, fontSize: '0.88rem', lineHeight: 1.35, color: '#f8fafc' }}>
+                  {story.title}
+                </div>
+                <div className="hero-story-thumb">
+                  <BroadcastCardArtwork variant={story.variant} label={story.artLabel} badge={story.artBadge} />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Latest News Horizontal Broadcast Carousel */}
+      <section className="container page-section-sm" style={{ paddingTop: '2rem' }}>
+        <div className="section-header" style={{ marginBottom: '1rem' }}>
+          <h2 className="section-title" style={{ textTransform: 'none', letterSpacing: '0.01em', fontSize: '1.85rem' }}>
+            Latest News
+          </h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <button
+              type="button"
+              className="carousel-circle-btn"
+              disabled={!canPrevNews}
+              onClick={() => setNewsOffset((o) => Math.max(0, o - 1))}
+              aria-label="Previous news"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              className="carousel-circle-btn"
+              disabled={!canNextNews}
+              onClick={() => setNewsOffset((o) => o + 1)}
+              aria-label="Next news"
+            >
+              <ChevronRight size={18} />
+            </button>
+            <Link to="/news" className="btn btn-outline btn-sm" style={{ borderRadius: '999px', minHeight: 36 }}>
+              More
+            </Link>
+          </div>
+        </div>
+
+        {newsCards.length > 0 ? (
+          <div className="news-carousel-track">
+            {newsCards.map((article, idx) => {
+              const variants = ['auction', 'registration', 'trophy', 'match'];
+              return (
+                <Link key={article.id} to={`/news/${article.slug}`} className="news-carousel-card">
+                  <div className="news-carousel-thumb">
+                    {article.image_url ? (
+                      <img src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
+                    ) : (
+                      <BroadcastCardArtwork
+                        variant={variants[idx % variants.length]}
+                        label={article.category || 'TPL UPDATE'}
+                        badge={`TPL ${settings?.season_year || 2026}`}
+                      />
+                    )}
+                  </div>
+                  <div style={{ padding: '0.85rem 0.95rem', display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: 1 }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.9rem', lineHeight: 1.35, color: '#ffffff' }}>
+                      {article.title}
+                    </div>
+                    <div style={{ marginTop: 'auto', paddingTop: '0.3rem', fontSize: '0.73rem', color: 'var(--slate-400)' }}>
+                      {formatDate(article.published_at)} • {article.category}
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <EmptyState icon={Newspaper} title="No News Articles Published" description="Tournament updates and match reports will appear here." />
+        )}
+      </section>
+
+      {/* 3. Tournament Countdown & Quick Stats Strip */}
+      <section className="container page-section-sm">
+        <div className="grid grid-2" style={{ alignItems: 'stretch' }}>
+          <Countdown targetDatetime={settings?.start_datetime} seasonYear={settings?.season_year || 2026} />
+          <div className="tpl-card" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem', textAlign: 'center', alignContent: 'center' }}>
+            <div>
+              <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--gold-300)' }}>
+                {data.teams.length || settings?.team_count || 10}
+              </div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--slate-400)', textTransform: 'uppercase' }}>Franchises</div>
+            </div>
+            <div>
+              <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--gold-300)' }}>
+                T{settings?.overs_per_innings || 20}
+              </div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--slate-400)', textTransform: 'uppercase' }}>Format</div>
+            </div>
+            <div>
+              <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--gold-300)' }}>
+                {data.players.length}
+              </div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--slate-400)', textTransform: 'uppercase' }}>Verified Players</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Featured Teams (10 Franchises with Team-Color Accent Glow) */}
+      <section className="container page-section">
+        <div className="section-header">
+          <div>
+            <div className="section-eyebrow">10 TPL Franchises</div>
+            <h2 className="section-title">Teams</h2>
+          </div>
+          <Link to="/teams" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
+            View All <ArrowRight size={15} />
+          </Link>
+        </div>
+        {loading ? (
+          <CardSkeleton count={4} />
+        ) : data.teams.length > 0 ? (
+          <div className="grid grid-5">
+            {data.teams.slice(0, 10).map((team) => (
+              <Link
+                key={team.id}
+                to={`/teams/${team.slug}`}
+                className="tpl-card tpl-card-hover"
+                style={{
+                  textAlign: 'center',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '0.55rem',
+                  padding: '1.05rem 0.75rem',
+                  background: `linear-gradient(180deg, ${team.primary_color || '#12327a'}40 0%, rgba(7, 16, 42, 0.94) 100%)`,
+                  borderTop: `3px solid ${team.secondary_color || '#f59e0b'}`,
+                }}
+              >
+                <TeamEmblem
+                  shortCode={team.short_code}
+                  primaryColor={team.primary_color}
+                  secondaryColor={team.secondary_color}
+                  logoUrl={team.logo_url}
+                  size={56}
+                  name={team.name}
+                />
+                <div style={{ fontWeight: 700, fontSize: '0.9rem', lineHeight: 1.25 }}>{team.name}</div>
+                <span className="badge badge-blue">{team.squad_count || 0} Squad</span>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <EmptyState icon={Users} title="Teams Pending Publication" description="Official TPL franchises will appear here once published." />
+        )}
+      </section>
+
+      {/* 5. Upcoming Matches & Recent Results */}
+      <section className="container page-section-sm">
+        <div className="grid grid-2" style={{ gap: '2rem' }}>
+          <div>
+            <div className="section-header">
+              <div>
+                <div className="section-eyebrow">Schedule</div>
+                <h2 className="section-title">Upcoming Matches</h2>
+              </div>
+              <Link to="/fixtures" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>Fixtures</Link>
+            </div>
+            {upcomingMatches.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {upcomingMatches.map((m) => (
+                  <MatchCard key={m.id} match={m} liveScoringEnabled={settings?.live_scoring_enabled} />
+                ))}
+              </div>
+            ) : (
+              <EmptyState icon={Calendar} title="No Upcoming Matches" description="Upcoming fixtures will be listed here once scheduled." />
+            )}
+          </div>
+
+          <div>
+            <div className="section-header">
+              <div>
+                <div className="section-eyebrow">Scorecards</div>
+                <h2 className="section-title">Recent Results</h2>
+              </div>
+              <Link to="/matches" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>Match Centre</Link>
+            </div>
+            {recentResults.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {recentResults.map((m) => (
+                  <MatchCard key={m.id} match={m} liveScoringEnabled={settings?.live_scoring_enabled} />
+                ))}
+              </div>
+            ) : (
+              <EmptyState icon={Trophy} title="No Completed Matches Yet" description="Verified match results appear here after matches conclude." />
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Points Table Preview & Auction Updates */}
+      <section className="container page-section">
+        <div className="grid grid-2" style={{ gap: '2rem', alignItems: 'start' }}>
+          <div>
+            <div className="section-header">
+              <div>
+                <div className="section-eyebrow">Standings</div>
+                <h2 className="section-title">Points Table</h2>
+              </div>
+              <Link to="/points-table" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>Full Table</Link>
+            </div>
+            {data.points.length > 0 ? (
+              <PointsTableWidget rows={data.points} compact />
+            ) : (
+              <EmptyState icon={Trophy} title="Standings Awaiting Results" description="Points and NRR calculate automatically from verified league matches." />
+            )}
+          </div>
+
+          <div>
+            <div className="section-header">
+              <div>
+                <div className="section-eyebrow">Published Results</div>
+                <h2 className="section-title">Auction Updates</h2>
+              </div>
+              <Link to="/auction" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>Full Auction</Link>
+            </div>
+            {topAuction.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                {topAuction.map((item) => (
+                  <div key={item.id} className="tpl-card" style={{ padding: '0.85rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+                    <div>
+                      <div style={{ fontWeight: 700 }}>{item.player?.full_name}</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--slate-400)' }}>
+                        {item.playing_category} • {item.team?.name || 'Franchise'}
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div className="font-display" style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--gold-300)' }}>
+                        {formatCurrencyINR(item.sold_price)}
+                      </div>
+                      <span className="badge badge-green">Sold</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyState icon={Gavel} title="Auction Results Pending" description="Published auction signings appear here." />
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Featured Players */}
+      <section className="container page-section-sm">
+        <div className="section-header">
+          <div>
+            <div className="section-eyebrow">Verified Talent</div>
+            <h2 className="section-title">Featured Players</h2>
+          </div>
+          <Link to="/players" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>Directory</Link>
+        </div>
+        {featuredPlayers.length > 0 ? (
+          <div className="grid grid-4">
+            {featuredPlayers.map((p) => <PlayerCard key={p.id} player={p} />)}
+          </div>
+        ) : (
+          <EmptyState icon={ShieldCheck} title="Players Pending Approval" description="Approved and published TPL players will appear here." />
+        )}
+      </section>
+
+      {/* 8. Official Announcements */}
+      {data.announcements.length > 0 && (
+        <section className="container page-section-sm">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.85rem', color: 'var(--gold-300)', fontWeight: 700, fontSize: '0.84rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+            <Megaphone size={16} /> Official Announcements
+          </div>
+          <div className="grid grid-3">
+            {data.announcements.slice(0, 3).map((ann) => (
+              <div key={ann.id} className="tpl-card" style={{ padding: '0.95rem 1.1rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.3rem' }}>
+                  <span className="badge badge-gold">{ann.category}</span>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--slate-400)' }}>{formatDate(ann.published_at)}</span>
+                </div>
+                <h3 style={{ margin: '0.2rem 0', fontSize: '1.06rem' }}>{ann.title}</h3>
+                <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--slate-300)' }}>{ann.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 9. Sponsors & Partners */}
+      <section className="container page-section">
+        <div className="section-header">
+          <div>
+            <div className="section-eyebrow">Official Backing</div>
+            <h2 className="section-title">Sponsors & Partners</h2>
+          </div>
+          <Link to="/sponsors" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>All Sponsors</Link>
+        </div>
+        {data.sponsors.length > 0 ? (
+          <div className="grid grid-4">
+            {data.sponsors.slice(0, 8).map((sp) => (
+              <div key={sp.id} className="tpl-card" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.45rem' }}>
+                {sp.logo_url && <img src={sp.logo_url} alt={sp.name} style={{ height: 46, objectFit: 'contain' }} />}
+                <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{sp.name}</div>
+                <span className="badge badge-gold" style={{ textTransform: 'capitalize' }}>{String(sp.tier).replace('_', ' ')}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="tpl-card" style={{ textAlign: 'center', color: 'var(--slate-400)' }}>
+            Official TPL sponsor announcements coming soon. <Link to="/contact" style={{ color: 'var(--gold-300)', textDecoration: 'underline' }}>Partner with TPL</Link>.
+          </div>
+        )}
+
+        {socialLinks.length > 0 && (
+          <div style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            {socialLinks.map(([net, url]) => (
+              <a key={net} href={url} target="_blank" rel="noopener noreferrer" className="badge badge-blue" style={{ textTransform: 'capitalize' }}>
+                {net}
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

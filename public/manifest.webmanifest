@@ -1,0 +1,18 @@
+{
+  "name": "Tirupati Premier League (TPL)",
+  "short_name": "TPL T20",
+  "description": "Official Tirupati Premier League T20 Cricket platform — Teams, Player Registration, Auction Results, Fixtures, Scorecards, Points Table & Stats.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060d1f",
+  "theme_color": "#060d1f",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
