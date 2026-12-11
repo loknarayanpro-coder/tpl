@@ -292,8 +292,10 @@ export function HomePage({ settings }) {
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  gap: '0.55rem',
-                  padding: '1.05rem 0.75rem',
+                  justifyContent: 'space-between',
+                  height: '100%',
+                  gap: '0.45rem',
+                  padding: '0.9rem 0.65rem',
                   background: `linear-gradient(180deg, ${team.primary_color || '#1f2430'}38 0%, #0b0d13 100%)`,
                   borderTop: `3px solid ${team.secondary_color || '#f59e0b'}`,
                 }}

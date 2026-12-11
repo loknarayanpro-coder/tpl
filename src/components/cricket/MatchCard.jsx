@@ -32,7 +32,7 @@ export function MatchCard({ match, liveScoringEnabled = false }) {
         )}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '0.75rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 38px 1fr', alignItems: 'center', gap: '0.4rem' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '0.4rem' }}>
           <TeamEmblem
             shortCode={match.team_a?.short_code}

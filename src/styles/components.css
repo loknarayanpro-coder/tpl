@@ -218,6 +218,19 @@
   background: linear-gradient(165deg, #181a24 0%, #0c0d12 100%);
 }
 
+.team-franchise-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+@media (max-width: 1120px) {
+  .team-franchise-card {
+    grid-template-columns: auto 1fr;
+  }
+}
+
 /* Broadcast Hero Showcase */
 .hero-broadcast {
   position: relative;

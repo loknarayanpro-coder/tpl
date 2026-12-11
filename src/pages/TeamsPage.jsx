@@ -63,13 +63,9 @@ export function TeamsPage() {
               <Link
                 key={team.id}
                 to={`/teams/${team.slug}`}
-                className="tpl-card tpl-card-hover"
+                className="tpl-card tpl-card-hover team-franchise-card"
                 style={{
                   borderTop: `4px solid ${team.primary_color || 'var(--gold-400)'}`,
-                  display: 'grid',
-                  gridTemplateColumns: 'auto 1fr auto',
-                  gap: '1rem',
-                  alignItems: 'center',
                 }}
               >
                 <TeamEmblem
