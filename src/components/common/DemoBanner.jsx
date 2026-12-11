@@ -36,7 +36,7 @@ export function DemoBanner() {
                 value={demoRole}
                 onChange={(e) => switchDemoRole(e.target.value)}
                 style={{
-                  background: '#081436',
+                  background: '#10121a',
                   color: '#e2e8f0',
                   border: '1px solid rgba(255,255,255,0.16)',
                   borderRadius: 6,

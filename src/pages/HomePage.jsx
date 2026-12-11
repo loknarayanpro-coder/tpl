@@ -294,7 +294,7 @@ export function HomePage({ settings }) {
                   alignItems: 'center',
                   gap: '0.55rem',
                   padding: '1.05rem 0.75rem',
-                  background: `linear-gradient(180deg, ${team.primary_color || '#12327a'}40 0%, rgba(7, 16, 42, 0.94) 100%)`,
+                  background: `linear-gradient(180deg, ${team.primary_color || '#1f2430'}38 0%, #0b0d13 100%)`,
                   borderTop: `3px solid ${team.secondary_color || '#f59e0b'}`,
                 }}
               >

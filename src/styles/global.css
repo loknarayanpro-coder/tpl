@@ -12,7 +12,7 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: linear-gradient(180deg, #0b1f52 0%, #091a44 45%, #071436 100%);
+  background: #06070a;
   color: var(--slate-50);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
