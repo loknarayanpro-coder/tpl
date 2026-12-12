@@ -1,32 +1,45 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig(({ mode }) => {
-  const fileEnv = loadEnv(mode, process.cwd(), '');
-  const pick = (...keys) => {
-    for (const key of keys) {
-      const val = (process.env[key] || fileEnv[key] || '').trim();
+function findPrefixedEnv(allEnv, exactKeys, suffixes) {
+  for (const key of exactKeys) {
+    const val = String(allEnv[key] || '').trim();
+    if (val) return val;
+  }
+  const blocked = /(SERVICE|SECRET|JWT|POSTGRES|DATABASE|PASSWORD|TOKEN)/i;
+  for (const [key, raw] of Object.entries(allEnv)) {
+    if (blocked.test(key)) continue;
+    if (suffixes.some((suffix) => key.toUpperCase().endsWith(suffix))) {
+      const val = String(raw || '').trim();
       if (val) return val;
     }
-    return '';
-  };
+  }
+  return '';
+}
+
+export default defineConfig(({ mode }) => {
+  const fileEnv = loadEnv(mode, process.cwd(), '');
+  const mergedEnv = { ...fileEnv, ...process.env };
 
   // Explicit allowlist of safe public Supabase variables so both local VITE_* and
-  // Vercel Supabase Integration (NEXT_PUBLIC_SUPABASE_* / SUPABASE_URL / SUPABASE_ANON_KEY) work automatically
-  // without ever exposing private server/service-role keys.
-  const supabaseUrl = pick(
-    'VITE_SUPABASE_URL',
-    'NEXT_PUBLIC_SUPABASE_URL',
-    'SUPABASE_URL'
+  // Vercel Supabase Integration (standard or custom-prefixed) work without exposing secrets.
+  const supabaseUrl = findPrefixedEnv(
+    mergedEnv,
+    ['VITE_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_URL'],
+    ['_SUPABASE_URL']
   );
-  const supabaseAnonKey = pick(
-    'VITE_SUPABASE_ANON_KEY',
-    'NEXT_PUBLIC_SUPABASE_ANON_KEY',
-    'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
-    'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY',
-    'SUPABASE_ANON_KEY',
-    'SUPABASE_PUBLISHABLE_KEY',
-    'SUPABASE_PUBLISHABLE_DEFAULT_KEY'
+  const supabaseAnonKey = findPrefixedEnv(
+    mergedEnv,
+    [
+      'VITE_SUPABASE_ANON_KEY',
+      'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+      'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
+      'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY',
+      'SUPABASE_ANON_KEY',
+      'SUPABASE_PUBLISHABLE_KEY',
+      'SUPABASE_PUBLISHABLE_DEFAULT_KEY',
+    ],
+    ['_SUPABASE_ANON_KEY', '_SUPABASE_PUBLISHABLE_KEY', '_SUPABASE_PUBLISHABLE_DEFAULT_KEY']
   );
 
   return {
