@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { FileDown, Shield, Award, MapPin, Users } from 'lucide-react';
 import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
+import { SponsorLogoBox } from '../components/common/SponsorLogoBox';
+import { TPL_TROPHY_IMAGE, TPL_SCHEDULE_POSTER_IMAGE } from '../db/season1Data';
 import { getSponsors, getGallery } from '../services/contentService';
 import { sanitizeExternalUrl } from '../utils/validators';
 
@@ -119,6 +121,29 @@ export function AboutPage({ settings }) {
           )}
         </div>
 
+        {/* Championship Trophy & Schedule */}
+        <div className="grid grid-2">
+          <div className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <h3 style={{ margin: 0 }}>Official Championship Trophy</h3>
+            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb' }}>
+              <img src={TPL_TROPHY_IMAGE} alt="Amigos TPL Season 1 Championship Trophy" style={{ width: '100%', height: 240, objectFit: 'cover', objectPosition: 'center 22%', display: 'block' }} />
+            </div>
+            <p style={{ color: 'var(--slate-300)', margin: 0, fontSize: '0.88rem' }}>
+              The Amigos Builders & Developers TPL Season 1 Champions Cup awarded to the tournament winner.
+            </p>
+          </div>
+
+          <div className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <h3 style={{ margin: 0 }}>Season 1 Groups & Official Schedule</h3>
+            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb' }}>
+              <img src={TPL_SCHEDULE_POSTER_IMAGE} alt="Amigos TPL Season 1 Schedule Poster" style={{ width: '100%', height: 240, objectFit: 'cover', objectPosition: 'center top', display: 'block' }} />
+            </div>
+            <p style={{ color: 'var(--slate-300)', margin: 0, fontSize: '0.88rem' }}>
+              Two groups of five teams competing across 10 days (Sept 1-10, 2026), followed by Semifinals (Sept 11) and Final (Sept 12).
+            </p>
+          </div>
+        </div>
+
         {/* Sponsors & Gallery Preview */}
         <div className="grid grid-2">
           <div className="tpl-card">
@@ -126,9 +151,15 @@ export function AboutPage({ settings }) {
               <h3 style={{ margin: 0 }}>Sponsors</h3>
               <Link to="/sponsors" className="btn btn-outline btn-sm">View All</Link>
             </div>
-            <p style={{ color: 'var(--slate-300)', margin: 0 }}>
-              {sponsors.length > 0 ? `${sponsors.length} active TPL sponsors & partners.` : 'Official sponsors listed on the Sponsors page.'}
-            </p>
+            {sponsors.length > 0 ? (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: '0.6rem' }}>
+                {sponsors.slice(0, 6).map((sp) => (
+                  <SponsorLogoBox key={sp.id} sponsor={sp} height={54} />
+                ))}
+              </div>
+            ) : (
+              <p style={{ color: 'var(--slate-300)', margin: 0 }}>Official sponsors listed on the Sponsors page.</p>
+            )}
           </div>
 
           <div className="tpl-card">
@@ -137,7 +168,7 @@ export function AboutPage({ settings }) {
               <Link to="/gallery" className="btn btn-outline btn-sm">Open Gallery</Link>
             </div>
             <p style={{ color: 'var(--slate-300)', margin: 0 }}>
-              {gallery.length > 0 ? `${gallery.length} published gallery items available.` : 'Tournament and ground photos appear in the Gallery.'}
+              {gallery.length > 0 ? `${gallery.length} published tournament, trophy, and franchise crest photos available.` : 'Tournament and ground photos appear in the Gallery.'}
             </p>
           </div>
         </div>

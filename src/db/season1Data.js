@@ -1,16 +1,52 @@
 export const NDSPORT_AUCTION_URL = 'https://ndsport.in/auction/owner/amigos-tpl-season-1/';
 
+export const TPL_TROPHY_IMAGE = '/images/tpl-trophy.jpg';
+export const TPL_HERO_SPLASH_IMAGE = '/images/tpl-hero-splash.jpg';
+export const TPL_SCHEDULE_POSTER_IMAGE = '/images/tpl-schedule-poster.jpg';
+
+export const SEASON1_TEAM_LOGO_MAP = {
+  AEC: '/images/teams/akshara-events-caterers.jpg',
+  'akshara-events-caterers': '/images/teams/akshara-events-caterers.jpg',
+  SKS: '/images/teams/sks-tiruchanoor.jpg',
+  'sks-tiruchanoor': '/images/teams/sks-tiruchanoor.jpg',
+  R11: '/images/teams/ramu-11s-yerpedu.jpg',
+  'ramu-11s-yerpedu': '/images/teams/ramu-11s-yerpedu.jpg',
+  SAC: '/images/teams/surya-achyuth-cricket-academy.jpg',
+  'surya-achyuth-cricket-academy': '/images/teams/surya-achyuth-cricket-academy.jpg',
+  DCC: '/images/teams/dcc-venkatagiri.jpg',
+  'dcc-venkatagiri': '/images/teams/dcc-venkatagiri.jpg',
+  PVT: '/images/teams/pai-viceroy-tirupati.jpg',
+  'pai-viceroy-tirupati': '/images/teams/pai-viceroy-tirupati.jpg',
+  SRR: '/images/teams/sunrisers-renigunta.jpg',
+  'sunrisers-renigunta': '/images/teams/sunrisers-renigunta.jpg',
+  CSK: '/images/teams/cheetas-super-kings.jpg',
+  'cheetas-super-kings': '/images/teams/cheetas-super-kings.jpg',
+  PTC: '/images/teams/puttur-champions.jpg',
+  'puttur-champions': '/images/teams/puttur-champions.jpg',
+  RKT: '/images/teams/rk-makeup-studio-tirupati-tigers.jpg',
+  'rk-tirupati-tigers': '/images/teams/rk-makeup-studio-tirupati-tigers.jpg',
+  'rk-makeup-studio-tirupati-tigers': '/images/teams/rk-makeup-studio-tirupati-tigers.jpg',
+};
+
+export function resolveTeamLogoUrl({ logoUrl, slug, shortCode } = {}) {
+  if (logoUrl) return logoUrl;
+  const bySlug = slug ? SEASON1_TEAM_LOGO_MAP[String(slug).toLowerCase()] : null;
+  if (bySlug) return bySlug;
+  const byCode = shortCode ? SEASON1_TEAM_LOGO_MAP[String(shortCode).toUpperCase()] : null;
+  return byCode || '';
+}
+
 export const SEASON1_TEAMS = [
-  { id: 't-aec', name: 'AKSHARA EVENTS & CATERERS', short_code: 'AEC', slug: 'akshara-events-caterers', primary_color: '#1d4ed8', secondary_color: '#ffffff', owner_name: 'Akshara Events & Caterers', head_coach: 'Amigos TPL Season 1', home_ground: 'Tirupati TPL Ground' },
-  { id: 't-sks', name: 'SKS TIRUCHANOOR', short_code: 'SKS', slug: 'sks-tiruchanoor', primary_color: '#0b2463', secondary_color: '#93c5fd', owner_name: 'SKS Tiruchanoor', head_coach: 'Amigos TPL Season 1', home_ground: 'Tirupati TPL Ground' },
-  { id: 't-r11', name: 'RAMU 11s YERPEDU', short_code: 'R11', slug: 'ramu-11s-yerpedu', primary_color: '#1e40af', secondary_color: '#dbeafe', owner_name: 'Ramu 11s Yerpedu', head_coach: 'Amigos TPL Season 1', home_ground: 'Yerpedu Ground' },
-  { id: 't-sac', name: 'SURYA & ACHYUTH CRICKET ACADEMY', short_code: 'SAC', slug: 'surya-achyuth-cricket-academy', primary_color: '#2563eb', secondary_color: '#ffffff', owner_name: 'Surya & Achyuth Cricket Academy', head_coach: 'Amigos TPL Season 1', home_ground: 'Tirupati TPL Ground' },
-  { id: 't-dcc', name: 'DCC VENKATAGIRI', short_code: 'DCC', slug: 'dcc-venkatagiri', primary_color: '#1644b0', secondary_color: '#bfdbfe', owner_name: 'DCC Venkatagiri', head_coach: 'Amigos TPL Season 1', home_ground: 'Venkatagiri Ground' },
-  { id: 't-pvt', name: 'PAI VICEROY TIRUPATI', short_code: 'PVT', slug: 'pai-viceroy-tirupati', primary_color: '#0f3287', secondary_color: '#ffffff', owner_name: 'Pai Viceroy Tirupati', head_coach: 'Amigos TPL Season 1', home_ground: 'Tirupati TPL Ground' },
-  { id: 't-srr', name: 'SUNRISERS RENIGUNTA', short_code: 'SRR', slug: 'sunrisers-renigunta', primary_color: '#1e3a8a', secondary_color: '#93c5fd', owner_name: 'Sunrisers Renigunta', head_coach: 'Amigos TPL Season 1', home_ground: 'Renigunta Ground' },
-  { id: 't-csk', name: 'CHEETAS SUPER KINGS', short_code: 'CSK', slug: 'cheetas-super-kings', primary_color: '#1d4ed8', secondary_color: '#dbeafe', owner_name: 'Cheetas Super Kings', head_coach: 'Amigos TPL Season 1', home_ground: 'Tirupati TPL Ground' },
-  { id: 't-ptc', name: 'PUTTUR CHAMPIONS', short_code: 'PTC', slug: 'puttur-champions', primary_color: '#0b2463', secondary_color: '#ffffff', owner_name: 'Puttur Champions', head_coach: 'Amigos TPL Season 1', home_ground: 'Puttur Ground' },
-  { id: 't-rkt', name: 'RK MAKEUP STUDIO & ACADEMY TIRUPATI TIGERS', short_code: 'RKT', slug: 'rk-tirupati-tigers', primary_color: '#1640a3', secondary_color: '#bfdbfe', owner_name: 'RK Makeup Studio & Academy Tirupati Tigers', head_coach: 'Amigos TPL Season 1', home_ground: 'Tirupati TPL Ground' },
+  { id: 't-aec', name: 'AKSHARA EVENTS & CATERERS', short_code: 'AEC', slug: 'akshara-events-caterers', primary_color: '#1d4ed8', secondary_color: '#ffffff', owner_name: 'Akshara Events & Caterers', head_coach: 'Amigos TPL Season 1', home_ground: 'Tirupati TPL Ground', logo_url: '/images/teams/akshara-events-caterers.jpg' },
+  { id: 't-sks', name: 'SKS TIRUCHANOOR', short_code: 'SKS', slug: 'sks-tiruchanoor', primary_color: '#0b2463', secondary_color: '#93c5fd', owner_name: 'SKS Beyond That Cricket Academy', head_coach: 'Amigos TPL Season 1', home_ground: 'Tirupati TPL Ground', logo_url: '/images/teams/sks-tiruchanoor.jpg' },
+  { id: 't-r11', name: 'RAMU 11s YERPEDU', short_code: 'R11', slug: 'ramu-11s-yerpedu', primary_color: '#1e40af', secondary_color: '#dbeafe', owner_name: 'Ramu 11s Yerpedu', head_coach: 'Amigos TPL Season 1', home_ground: 'Yerpedu Ground', logo_url: '/images/teams/ramu-11s-yerpedu.jpg' },
+  { id: 't-sac', name: 'SURYA & ACHYUTH CRICKET ACADEMY', short_code: 'SAC', slug: 'surya-achyuth-cricket-academy', primary_color: '#2563eb', secondary_color: '#ffffff', owner_name: 'Surya & Achyuth Cricket Academy, Tirumala', head_coach: 'Amigos TPL Season 1', home_ground: 'Tirupati TPL Ground', logo_url: '/images/teams/surya-achyuth-cricket-academy.jpg' },
+  { id: 't-dcc', name: 'DCC VENKATAGIRI', short_code: 'DCC', slug: 'dcc-venkatagiri', primary_color: '#1644b0', secondary_color: '#bfdbfe', owner_name: 'DCC Venkatagiri', head_coach: 'Amigos TPL Season 1', home_ground: 'Venkatagiri Ground', logo_url: '/images/teams/dcc-venkatagiri.jpg' },
+  { id: 't-pvt', name: 'PAI VICEROY TIRUPATI', short_code: 'PVT', slug: 'pai-viceroy-tirupati', primary_color: '#0f3287', secondary_color: '#ffffff', owner_name: 'Pai Viceroy Tirupati', head_coach: 'Amigos TPL Season 1', home_ground: 'Tirupati TPL Ground', logo_url: '/images/teams/pai-viceroy-tirupati.jpg' },
+  { id: 't-srr', name: 'SUNRISERS RENIGUNTA', short_code: 'SRR', slug: 'sunrisers-renigunta', primary_color: '#1e3a8a', secondary_color: '#93c5fd', owner_name: 'Sunrisers Renigunta', head_coach: 'Amigos TPL Season 1', home_ground: 'Renigunta Ground', logo_url: '/images/teams/sunrisers-renigunta.jpg' },
+  { id: 't-csk', name: 'CHEETAS SUPER KINGS', short_code: 'CSK', slug: 'cheetas-super-kings', primary_color: '#1d4ed8', secondary_color: '#dbeafe', owner_name: 'AKP Rajitha General & Dental Hospital', head_coach: 'Amigos TPL Season 1', home_ground: 'Tirupati TPL Ground', logo_url: '/images/teams/cheetas-super-kings.jpg' },
+  { id: 't-ptc', name: 'PUTTUR CHAMPIONS', short_code: 'PTC', slug: 'puttur-champions', primary_color: '#0b2463', secondary_color: '#ffffff', owner_name: 'Puttur Champions', head_coach: 'Amigos TPL Season 1', home_ground: 'Puttur Ground', logo_url: '/images/teams/puttur-champions.jpg' },
+  { id: 't-rkt', name: 'RK MAKEUP STUDIO & ACADEMY TIRUPATI TIGERS', short_code: 'RKT', slug: 'rk-tirupati-tigers', primary_color: '#1640a3', secondary_color: '#bfdbfe', owner_name: 'RK Makeup Studio & Academy', head_coach: 'Amigos TPL Season 1', home_ground: 'Tirupati TPL Ground', logo_url: '/images/teams/rk-makeup-studio-tirupati-tigers.jpg' },
 ];
 
 // [uid, name, teamId, soldPrice, playing_role]
@@ -231,3 +267,160 @@ export const SEASON1_SOLD_PLAYERS_RAW = [
   [228, 'T N S Prasad (Bobby)', 't-pvt', 500, 'All-rounder'],
   [273, 'Murali Krishna', 't-pvt', 500, 'All-rounder'],
 ];
+
+export const SEASON1_SPONSORS = [
+  {
+    id: 'sp-amigos',
+    name: 'Amigos Builders & Developers',
+    tier: 'title',
+    logo_url: '/images/sponsors/amigos-builders.jpg',
+    description: 'Title Sponsor of Amigos TPL Season 1 — Tirupati Premier League.',
+    website_url: '',
+    bg_tone: 'light',
+    sort_order: 1,
+    is_active: true,
+  },
+  {
+    id: 'sp-aarunya',
+    name: 'Aarunya Builders & Developers',
+    tier: 'associate',
+    logo_url: '/images/sponsors/aarunya-builders.jpg',
+    description: 'Excellence In Every Step — Associate Sponsor of Amigos TPL Season 1.',
+    website_url: '',
+    bg_tone: 'dark',
+    sort_order: 2,
+    is_active: true,
+  },
+  {
+    id: 'sp-veritas',
+    name: 'Veritas Sainik School',
+    tier: 'associate',
+    logo_url: '/images/sponsors/veritas-sainik-school.jpg',
+    description: 'Mettle over Matter — Associate Sponsor supporting youth cricket in Tirupati.',
+    website_url: '',
+    bg_tone: 'light',
+    sort_order: 3,
+    is_active: true,
+  },
+  {
+    id: 'sp-rjsports',
+    name: 'RJ Sports',
+    tier: 'official_partner',
+    logo_url: '/images/sponsors/rj-sports.jpg',
+    description: 'Where Champions Begin — Official Sports & Cricket Equipment Partner.',
+    website_url: '',
+    bg_tone: 'light',
+    sort_order: 4,
+    is_active: true,
+  },
+  {
+    id: 'sp-vivaha',
+    name: 'Vivaha Bhojanambu',
+    tier: 'official_partner',
+    logo_url: '/images/sponsors/vivaha-bhojanambu.jpg',
+    description: 'Authentic Telugu Cuisine — Official Hospitality Partner.',
+    website_url: '',
+    bg_tone: 'light',
+    sort_order: 5,
+    is_active: true,
+  },
+  {
+    id: 'sp-grabvillas',
+    name: 'GrabVillas.com',
+    tier: 'official_partner',
+    logo_url: '/images/sponsors/grabvillas.jpg',
+    description: 'Apartments & Villas in Goa — Official Lifestyle & Travel Partner.',
+    website_url: 'https://grabvillas.com',
+    bg_tone: 'light',
+    sort_order: 6,
+    is_active: true,
+  },
+  {
+    id: 'sp-mmcreations',
+    name: 'MM Creations Studios',
+    tier: 'official_partner',
+    logo_url: '/images/sponsors/mm-creations.jpg',
+    description: 'Official Creative & Media Production Partner for Amigos TPL Season 1.',
+    website_url: '',
+    bg_tone: 'dark',
+    sort_order: 7,
+    is_active: true,
+  },
+  {
+    id: 'sp-manatirupati',
+    name: 'Mana Tirupati Cricket Players',
+    tier: 'official_partner',
+    logo_url: '/images/sponsors/mana-tirupati-cricket.jpg',
+    description: 'Official Community Cricket Network & District Player Partner.',
+    website_url: '',
+    bg_tone: 'light',
+    sort_order: 8,
+    is_active: true,
+  },
+  {
+    id: 'sp-akshara-sp',
+    name: 'Akshara Events & Caterers',
+    tier: 'team',
+    logo_url: '/images/sponsors/akshara-events.jpg',
+    description: 'Franchise Partner & Official Events Sponsor — SriKalahasti.',
+    website_url: '',
+    bg_tone: 'dark',
+    sort_order: 9,
+    is_active: true,
+  },
+  {
+    id: 'sp-rk-sp',
+    name: 'RK Makeup Studio & Academy',
+    tier: 'team',
+    logo_url: '/images/sponsors/rk-makeup-studio.jpg',
+    description: 'Franchise Owner & Partner of Tirupati Tigers.',
+    website_url: '',
+    bg_tone: 'dark',
+    sort_order: 10,
+    is_active: true,
+  },
+];
+
+export const SEASON1_GALLERY = [
+  {
+    id: 'gal-trophy',
+    title: 'Amigos TPL Season 1 Championship Trophy',
+    category: 'Awards',
+    media_type: 'image',
+    media_url: '/images/tpl-trophy.jpg',
+    caption: 'The official Amigos Builders & Developers TPL Season 1 Champions Cup unveiled at the ground.',
+    sort_order: 1,
+    is_published: true,
+  },
+  {
+    id: 'gal-splash',
+    title: 'Amigos TPL Season 1 — Official League Identity',
+    category: 'Tournament',
+    media_type: 'image',
+    media_url: '/images/tpl-hero-splash.jpg',
+    caption: 'Amigos Builders & Developers present Tirupati Premier League Season 1.',
+    sort_order: 2,
+    is_published: true,
+  },
+  {
+    id: 'gal-schedule',
+    title: 'Season 1 Group Draw & Official Match Schedule',
+    category: 'Matches',
+    media_type: 'image',
+    media_url: '/images/tpl-schedule-poster.jpg',
+    caption: 'Group A & Group B fixtures (Sept 1-10, 2026), Semifinals (Sept 11), and Grand Final (Sept 12).',
+    sort_order: 3,
+    is_published: true,
+  },
+  ...SEASON1_TEAMS.map((t, idx) => ({
+    id: `gal-team-${t.id}`,
+    title: `${t.name} — Official Franchise Crest`,
+    category: 'Teams',
+    media_type: 'image',
+    media_url: t.logo_url,
+    caption: `Official team emblem of ${t.name} (${t.short_code}) competing in Amigos TPL Season 1.`,
+    sort_order: 10 + idx,
+    is_published: true,
+  })),
+];
+

@@ -1,11 +1,13 @@
 import {
   SEASON1_TEAMS,
   SEASON1_SOLD_PLAYERS_RAW,
+  SEASON1_SPONSORS,
+  SEASON1_GALLERY,
   NDSPORT_AUCTION_URL,
 } from './season1Data';
 
 const DEMO_MODE_KEY = 'tpl_demo_preview_enabled';
-const DEMO_DATA_KEY = 'tpl_amigos_s1_data_v4';
+const DEMO_DATA_KEY = 'tpl_amigos_s1_data_v5';
 
 export function isDemoModeActive() {
   try {
@@ -217,8 +219,8 @@ function createInitialDemoData() {
     fielding_statistics: [],
     announcements,
     news,
-    sponsors: [],
-    gallery: [],
+    sponsors: SEASON1_SPONSORS,
+    gallery: SEASON1_GALLERY,
     contact_messages: [],
     audit_logs: [],
     settings,

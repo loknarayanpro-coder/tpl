@@ -5,6 +5,7 @@ import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { CardSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
+import { SponsorLogoBox } from '../components/common/SponsorLogoBox';
 import { getSponsors } from '../services/contentService';
 import { sanitizeExternalUrl } from '../utils/validators';
 
@@ -60,8 +61,8 @@ export function SponsorsPage() {
                   {list.map((sp) => {
                     const safeUrl = sanitizeExternalUrl(sp.website_url);
                     return (
-                      <div key={sp.id} className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                        {sp.logo_url && <img src={sp.logo_url} alt={sp.name} style={{ height: 64, objectFit: 'contain', alignSelf: 'flex-start' }} />}
+                      <div key={sp.id} className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+                        <SponsorLogoBox sponsor={sp} height={92} />
                         <h3 style={{ margin: 0 }}>{sp.name}</h3>
                         {sp.description && <p style={{ margin: 0, color: 'var(--slate-300)', fontSize: '0.88rem' }}>{sp.description}</p>}
                         {safeUrl && (

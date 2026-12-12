@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { getDemoDb, saveDemoDb, isDemoModeActive } from '../db/demoStore';
+import { SEASON1_SPONSORS, SEASON1_GALLERY } from '../db/season1Data';
 import { slugify } from '../utils/formatters';
 
 export async function getNews({ includeUnpublished = false } = {}) {
@@ -115,6 +116,9 @@ export async function getGallery({ includeUnpublished = false } = {}) {
   if (!includeUnpublished) q = q.eq('is_published', true);
   const { data, error } = await q;
   if (error) throw error;
+  if (!includeUnpublished && (!data || data.length === 0)) {
+    return SEASON1_GALLERY;
+  }
   return data || [];
 }
 
@@ -151,7 +155,18 @@ export async function getSponsors({ includeInactive = false } = {}) {
   if (!includeInactive) q = q.eq('is_active', true);
   const { data, error } = await q;
   if (error) throw error;
-  return data || [];
+  if (!includeInactive && (!data || data.length === 0)) {
+    return SEASON1_SPONSORS;
+  }
+  const byName = new Map(SEASON1_SPONSORS.map((s) => [s.name.toLowerCase(), s]));
+  return (data || []).map((sp) => {
+    const match = byName.get(String(sp.name || '').toLowerCase());
+    return {
+      ...sp,
+      logo_url: sp.logo_url || match?.logo_url || '',
+      bg_tone: sp.bg_tone || match?.bg_tone || 'light',
+    };
+  });
 }
 
 export async function saveSponsor(item) {

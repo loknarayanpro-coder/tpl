@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { getDemoDb, saveDemoDb, isDemoModeActive } from '../db/demoStore';
+import { resolveTeamLogoUrl } from '../db/season1Data';
 import { slugify } from '../utils/formatters';
 
 export async function getTeams({ includeUnpublished = false } = {}) {
@@ -36,6 +37,7 @@ export async function getTeams({ includeUnpublished = false } = {}) {
 
   return (teams || []).map((t) => ({
     ...t,
+    logo_url: resolveTeamLogoUrl({ logoUrl: t.logo_url, slug: t.slug, shortCode: t.short_code }),
     squad_count: countMap[t.id] || 0,
     captain_name: nameMap[t.captain_player_id] || null,
   }));
@@ -73,7 +75,14 @@ export async function getTeamDetailBySlug(slug) {
       .order('match_date', { ascending: true }),
   ]);
 
-  return { team, squad: squad || [], matches: matches || [] };
+  return {
+    team: {
+      ...team,
+      logo_url: resolveTeamLogoUrl({ logoUrl: team.logo_url, slug: team.slug, shortCode: team.short_code }),
+    },
+    squad: squad || [],
+    matches: matches || [],
+  };
 }
 
 export async function saveTeam(teamData) {

@@ -70,7 +70,17 @@ export function GalleryPage() {
                       onClick={() => setLightbox(item)}
                       style={{ border: 0, padding: 0, background: 'none', cursor: 'pointer', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}
                     >
-                      <img src={item.media_url} alt={item.title} style={{ width: '100%', height: 210, objectFit: 'cover' }} loading="lazy" />
+                      <img
+                        src={item.media_url}
+                        alt={item.title}
+                        style={{
+                          width: '100%',
+                          height: 210,
+                          objectFit: item.category === 'Teams' ? 'contain' : 'cover',
+                          background: item.category === 'Teams' ? '#0b2463' : 'transparent',
+                        }}
+                        loading="lazy"
+                      />
                     </button>
                   ) : (
                     <div style={{ height: 180, borderRadius: 'var(--radius-sm)', background: 'linear-gradient(135deg, #1d4ed8, #0b2463)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff' }}>

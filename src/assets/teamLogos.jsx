@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveTeamLogoUrl } from '../db/season1Data';
 
 const ICON_MOTIFS = {
   TTN: 'crown',
@@ -13,28 +14,38 @@ const ICON_MOTIFS = {
   AAV: 'wing',
 };
 
+const DARK_BG_CODES = new Set(['AEC', 'SKS', 'R11', 'SRR', 'PTC', 'RKT']);
+
 export function TeamEmblem({
   shortCode = 'TPL',
   primaryColor = '#12327a',
   secondaryColor = '#f59e0b',
   logoUrl = '',
+  slug = '',
   size = 56,
   name = 'Team Logo',
 }) {
-  if (logoUrl) {
+  const resolvedLogo = resolveTeamLogoUrl({ logoUrl, slug, shortCode });
+  if (resolvedLogo) {
+    const isDarkBackdrop = DARK_BG_CODES.has(String(shortCode || '').toUpperCase());
     return (
       <img
-        src={logoUrl}
+        src={resolvedLogo}
         alt={`${name} logo`}
         width={size}
         height={size}
+        loading="lazy"
         style={{
           width: size,
           height: size,
           objectFit: 'contain',
-          borderRadius: '12px',
-          background: 'rgba(255,255,255,0.04)',
-          padding: '4px',
+          borderRadius: '14px',
+          background: isDarkBackdrop ? '#081224' : '#ffffff',
+          border: '2px solid rgba(191, 219, 254, 0.72)',
+          boxShadow: '0 4px 12px rgba(11, 36, 99, 0.14)',
+          padding: size >= 64 ? '4px' : '2px',
+          flexShrink: 0,
+          display: 'block',
         }}
       />
     );

@@ -10,6 +10,8 @@ import { CardSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { TeamEmblem } from '../assets/teamLogos';
 import { TplLogo } from '../assets/tplLogo';
+import { SponsorLogoBox } from '../components/common/SponsorLogoBox';
+import { TPL_TROPHY_IMAGE, TPL_SCHEDULE_POSTER_IMAGE } from '../db/season1Data';
 import { HeroRayBursts, HeroStadiumCenterpiece, BroadcastCardArtwork } from '../assets/broadcastArt';
 import { MatchCard } from '../components/cricket/MatchCard';
 import { PlayerCard } from '../components/cricket/PlayerCard';
@@ -129,35 +131,45 @@ export function HomePage({ settings }) {
               <TplLogo size={54} compact showText={false} />
             </div>
 
-            <div className="hero-featured-overlay">
-              <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#93c5fd', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.2rem' }}>
-                {settings?.tagline || 'THE BATTLE BEGINS'}
-              </div>
-              <h1
-                style={{
-                  fontSize: 'clamp(2rem, 3.8vw, 3.15rem)',
-                  fontWeight: 800,
-                  lineHeight: 1.0,
-                  margin: '0 0 0.45rem',
-                  textTransform: 'uppercase',
-                  color: '#ffffff',
-                }}
-              >
-                TIRUPATI PREMIER LEAGUE
-              </h1>
-              <p style={{ color: 'var(--slate-200)', fontSize: '0.92rem', maxWidth: '48ch', margin: '0 0 1.1rem' }}>
-                {settings?.about_content?.introduction ||
-                  '10 franchises, verified T20 scorecards, published auction results, and official player recruitment.'}
-              </p>
+            <div className="hero-featured-overlay hero-featured-split">
+              <div>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#93c5fd', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.2rem' }}>
+                  {settings?.tagline || 'THE BATTLE BEGINS'}
+                </div>
+                <h1
+                  style={{
+                    fontSize: 'clamp(2rem, 3.6vw, 3.05rem)',
+                    fontWeight: 800,
+                    lineHeight: 1.0,
+                    margin: '0 0 0.45rem',
+                    textTransform: 'uppercase',
+                    color: '#ffffff',
+                  }}
+                >
+                  TIRUPATI PREMIER LEAGUE
+                </h1>
+                <p style={{ color: 'var(--slate-200)', fontSize: '0.92rem', maxWidth: '46ch', margin: '0 0 1.1rem' }}>
+                  {settings?.about_content?.introduction ||
+                    '10 franchises, verified T20 scorecards, published auction results, and official player recruitment.'}
+                </p>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', alignItems: 'center' }}>
-                <Link to="/register" className="btn btn-gold" style={{ borderRadius: '999px' }}>
-                  Register as a Player <ArrowRight size={16} />
-                </Link>
-                <Link to="/teams" className="btn btn-outline" style={{ borderRadius: '999px' }}>
-                  Explore Teams
-                </Link>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', alignItems: 'center' }}>
+                  <Link to="/register" className="btn btn-gold" style={{ borderRadius: '999px' }}>
+                    Register as a Player <ArrowRight size={16} />
+                  </Link>
+                  <Link to="/teams" className="btn btn-outline" style={{ borderRadius: '999px' }}>
+                    Explore Teams
+                  </Link>
+                </div>
               </div>
+
+              <Link to="/gallery" className="hero-trophy-frame" title="View Amigos TPL Season 1 Championship Trophy">
+                <img src={TPL_TROPHY_IMAGE} alt="Amigos TPL Season 1 Championship Cup" />
+                <span className="hero-trophy-caption">
+                  <Trophy size={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+                  Season 1 Champions Cup
+                </span>
+              </Link>
             </div>
           </div>
 
@@ -296,6 +308,56 @@ export function HomePage({ settings }) {
         ) : (
           <EmptyState icon={Users} title="Teams Pending Publication" description="Official TPL franchises will appear here once published." />
         )}
+      </section>
+
+      {/* 4B. Championship Cup & Official Tournament Schedule */}
+      <section className="container page-section-sm">
+        <div className="section-header">
+          <div>
+            <div className="section-eyebrow">Official Season 1</div>
+            <h2 className="section-title">Champions Trophy & Match Schedule</h2>
+          </div>
+          <Link to="/gallery" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
+            Full Gallery <ArrowRight size={15} />
+          </Link>
+        </div>
+        <div className="grid grid-2">
+          <Link to="/gallery" className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', padding: '1rem' }}>
+            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#0b2463' }}>
+              <img
+                src={TPL_TROPHY_IMAGE}
+                alt="Amigos TPL Season 1 Championship Trophy"
+                loading="lazy"
+                style={{ width: '100%', height: 260, objectFit: 'cover', objectPosition: 'center 25%', display: 'block' }}
+              />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <div>
+                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--navy-900)' }}>Amigos TPL Season 1 Champions Cup</div>
+                <div style={{ fontSize: '0.84rem', color: 'var(--slate-400)' }}>10 franchises competing for the coveted Season 1 trophy.</div>
+              </div>
+              <span className="badge badge-gold">Trophy</span>
+            </div>
+          </Link>
+
+          <Link to="/fixtures" className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', padding: '1rem' }}>
+            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#0b2463' }}>
+              <img
+                src={TPL_SCHEDULE_POSTER_IMAGE}
+                alt="Amigos TPL Season 1 Match Schedule & Groups"
+                loading="lazy"
+                style={{ width: '100%', height: 260, objectFit: 'cover', objectPosition: 'center top', display: 'block' }}
+              />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <div>
+                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--navy-900)' }}>Group A & Group B Official Schedule</div>
+                <div style={{ fontSize: '0.84rem', color: 'var(--slate-400)' }}>League stage Sept 1-10 • Semifinals Sept 11 • Final Sept 12.</div>
+              </div>
+              <span className="badge badge-blue">Fixtures</span>
+            </div>
+          </Link>
+        </div>
       </section>
 
       {/* 5. Upcoming Matches (Full-Width Balanced Row) */}
@@ -446,13 +508,18 @@ export function HomePage({ settings }) {
           <Link to="/sponsors" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>All Sponsors</Link>
         </div>
         {data.sponsors.length > 0 ? (
-          <div className="grid grid-4">
-            {data.sponsors.slice(0, 8).map((sp) => (
-              <div key={sp.id} className="tpl-card" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.45rem' }}>
-                {sp.logo_url && <img src={sp.logo_url} alt={sp.name} style={{ height: 46, objectFit: 'contain' }} />}
-                <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{sp.name}</div>
+          <div className="grid grid-5">
+            {data.sponsors.map((sp) => (
+              <Link
+                key={sp.id}
+                to="/sponsors"
+                className="tpl-card tpl-card-hover"
+                style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', gap: '0.55rem', padding: '0.95rem' }}
+              >
+                <SponsorLogoBox sponsor={sp} height={74} />
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', lineHeight: 1.25 }}>{sp.name}</div>
                 <span className="badge badge-gold" style={{ textTransform: 'capitalize' }}>{String(sp.tier).replace('_', ' ')}</span>
-              </div>
+              </Link>
             ))}
           </div>
         ) : (
