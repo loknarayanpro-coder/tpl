@@ -77,12 +77,12 @@ export function TeamsPage() {
                   name={team.name}
                 />
 
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                     <span className="badge badge-gold">{team.short_code}</span>
                     <span className="badge badge-blue">{team.squad_count || 0} Players</span>
                   </div>
-                  <h2 style={{ margin: '0.35rem 0 0.25rem', fontSize: '1.55rem' }}>{team.name}</h2>
+                  <h2 style={{ margin: '0.35rem 0 0.25rem', fontSize: 'clamp(1.08rem, 2.8vw, 1.55rem)', lineHeight: 1.2 }}>{team.name}</h2>
                   <div style={{ fontSize: '0.82rem', color: 'var(--slate-300)' }}>
                     Captain: <strong>{team.captain_name || 'TBA'}</strong> • Coach: <strong>{team.head_coach || 'TBA'}</strong>
                   </div>

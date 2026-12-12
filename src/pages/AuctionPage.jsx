@@ -76,7 +76,7 @@ export function AuctionPage() {
 
       <section className="container page-section" style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
         {/* Summary KPIs */}
-        <div className="grid grid-4">
+        <div className="grid grid-kpi">
           <div className="tpl-card tpl-card-gold">
             <div className="section-eyebrow">Total Registered</div>
             <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--gold-300)' }}>
