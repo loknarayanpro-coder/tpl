@@ -64,6 +64,31 @@ export async function getAuctionResults({ includeUnpublished = false } = {}) {
   };
 }
 
+export async function getAuctionResultByPlayerId(playerId) {
+  if (!playerId) return null;
+  if (!isSupabaseConfigured || !supabase) {
+    if (!isDemoModeActive()) return null;
+    const db = getDemoDb();
+    const row = db.auction_results.find((a) => a.player_id === playerId && a.is_published);
+    if (!row) return null;
+    const team = db.teams.find((t) => t.id === row.team_id) || null;
+    return { ...row, team, external_url: sanitizeExternalUrl(row.external_url || row.notes) || NDSPORT_AUCTION_URL };
+  }
+
+  const { data, error } = await supabase
+    .from('auction_results')
+    .select('*, team:teams(*)')
+    .eq('player_id', playerId)
+    .eq('is_published', true)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return {
+    ...data,
+    external_url: sanitizeExternalUrl(data.notes) || NDSPORT_AUCTION_URL,
+  };
+}
+
 export async function saveAuctionEntry(entry) {
   if (!isSupabaseConfigured || !supabase) {
     const db = getDemoDb();

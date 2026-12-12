@@ -1,26 +1,32 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { MapPin, Award, ArrowLeft, ExternalLink } from 'lucide-react';
-import { NDSPORT_AUCTION_URL } from '../db/season1Data';
+import { MapPin, Award, ArrowLeft, ExternalLink, Gavel } from 'lucide-react';
 import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { PageSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
+import { useToast } from '../components/common/ToastContext';
 import { getPublicPlayerById } from '../services/playerService';
 import { getPlayerStatistics } from '../services/statsService';
+import { getAuctionResultByPlayerId } from '../services/auctionService';
 import { getPublicStorageUrl } from '../services/storageService';
+import { NDSPORT_AUCTION_URL } from '../db/season1Data';
+import { formatCurrencyINR } from '../utils/formatters';
 
 export function PlayerDetailPage() {
   const { id } = useParams();
+  const toast = useToast();
   const [player, setPlayer] = useState(null);
+  const [auction, setAuction] = useState(null);
   const [stats, setStats] = useState({ batting: null, bowling: null, fielding: null });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
-    Promise.all([getPublicPlayerById(id), getPlayerStatistics()])
-      .then(([p, allStats]) => {
+    Promise.all([getPublicPlayerById(id), getPlayerStatistics(), getAuctionResultByPlayerId(id)])
+      .then(([p, allStats, auc]) => {
         setPlayer(p);
+        setAuction(auc);
         if (p) {
           setStats({
             batting: allStats.batting.find((b) => b.player_id === p.id) || null,
@@ -51,6 +57,12 @@ export function PlayerDetailPage() {
 
   const photoUrl = player.photo_path ? getPublicStorageUrl('player-photos', player.photo_path) : '';
   const initials = (player.full_name || 'PL').replace(/\(demo.*?\)/gi, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('');
+  const ndsportUrl = auction?.external_url || NDSPORT_AUCTION_URL;
+
+  const handleOpenNdSport = () => {
+    navigator.clipboard?.writeText(player.full_name).catch(() => {});
+    toast.info(`Copied "${player.full_name}" — paste or search in ND Sport if needed.`);
+  };
 
   return (
     <div>
@@ -108,6 +120,35 @@ export function PlayerDetailPage() {
             <div style={{ fontSize: '0.8rem', color: 'var(--slate-400)' }}>{player.preferred_position || ''}</div>
           </div>
         </div>
+
+        {/* Season 1 Auction Card */}
+        {auction && (
+          <div className="tpl-card tpl-card-gold" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+            <div>
+              <div className="section-eyebrow" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                <Gavel size={14} /> Official Auction Record
+              </div>
+              <h2 style={{ margin: '0.2rem 0 0.25rem', fontSize: '1.55rem' }}>
+                {auction.status === 'sold'
+                  ? `Sold to ${auction.team?.name || player.team_name} — ${formatCurrencyINR(auction.sold_price)}`
+                  : `Auction Status: ${auction.status}`}
+              </h2>
+              <div style={{ fontSize: '0.86rem', color: 'var(--slate-400)' }}>
+                {player.player_code || `UID-${player.jersey_number}`} • Category: {auction.playing_category} • Base Price: {formatCurrencyINR(auction.base_price)}
+              </div>
+            </div>
+
+            <a
+              href={ndsportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleOpenNdSport}
+              className="btn btn-gold btn-sm"
+            >
+              Open {player.full_name} on ND Sport <ExternalLink size={15} />
+            </a>
+          </div>
+        )}
 
         {/* Career TPL Statistics from Verified Scorecards */}
         <div className="tpl-card tpl-card-gold">
@@ -173,9 +214,10 @@ export function PlayerDetailPage() {
             <ArrowLeft size={15} /> Back to Player Directory
           </Link>
           <a
-            href={NDSPORT_AUCTION_URL}
+            href={ndsportUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={handleOpenNdSport}
             className="btn btn-gold btn-sm"
           >
             View Sold Player Auction Profile on ND Sport <ExternalLink size={15} />
