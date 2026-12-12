@@ -63,8 +63,17 @@ export const DEFAULT_SETTINGS = {
 
 function isPlaceholderCommittee(list) {
   if (!Array.isArray(list) || list.length === 0) return true;
-  const genericNames = new Set(['Amigos TPL Organizing Committee', 'ND Sport']);
-  return list.every((m) => !m?.photo_url && genericNames.has(String(m?.name || '').trim()));
+  const genericNames = new Set([
+    'amigos tpl organizing committee',
+    'nd sport',
+    'to be announced',
+    'to be announced by tpl committee',
+  ]);
+  return list.every((m) => {
+    if (m?.photo_url) return false;
+    const lower = String(m?.name || '').trim().toLowerCase();
+    return !lower || genericNames.has(lower) || lower.includes('to be announced');
+  });
 }
 
 function enrichContactSettings(row) {
