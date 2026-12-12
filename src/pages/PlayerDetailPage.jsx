@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { MapPin, Award, ArrowLeft } from 'lucide-react';
+import { MapPin, Award, ArrowLeft, ExternalLink } from 'lucide-react';
+import { NDSPORT_AUCTION_URL } from '../db/season1Data';
 import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { PageSkeleton } from '../components/common/LoadingSkeleton';
@@ -167,10 +168,18 @@ export function PlayerDetailPage() {
           </div>
         </div>
 
-        <div>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
           <Link to="/players" className="btn btn-outline btn-sm">
             <ArrowLeft size={15} /> Back to Player Directory
           </Link>
+          <a
+            href={NDSPORT_AUCTION_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-gold btn-sm"
+          >
+            View Sold Player Auction Profile on ND Sport <ExternalLink size={15} />
+          </a>
         </div>
       </section>
     </div>

@@ -13,7 +13,8 @@ Open the **SQL Editor** in your Supabase Dashboard and execute each file in exac
 2. `supabase/02_views_and_functions.sql` — Creates safe public views (`v_public_players`, stats views), `submit_player_registration`, `track_player_application`, `recalculate_points_table`, and `log_audit_event`.
 3. `supabase/03_rls_policies.sql` — Enables Row Level Security across all 20 tables and defines role-based access policies.
 4. `supabase/04_storage.sql` — Creates the 7 storage buckets (`player-photos`, `player-certificates`, `team-assets`, `news-media`, `gallery-media`, `sponsor-logos`, `official-docs`) and security policies.
-5. *(Optional for testing only)* `supabase/05_seed_demo_clearly_labelled.sql` — Inserts clearly-labelled `[Demo]` teams, players, auction entries, and sample match data. Do **not** keep demo rows in production.
+5. `supabase/06_seed_amigos_tpl_season1.sql` — Imports all **10 official Amigos TPL Season 1 franchises** and **200 sold players** (with `UID`s, sold prices, roles, and ND Sport auction links).
+6. *(Optional for testing matches/scorecards only)* `supabase/05_seed_demo_clearly_labelled.sql` — Inserts clearly-labelled `[Demo]` sample data. Do **not** keep demo rows in production.
 
 ## 3. Configure Environment Variables
 Create `.env` in the project root:

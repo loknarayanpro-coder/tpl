@@ -1,5 +1,7 @@
 import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { getDemoDb, saveDemoDb, isDemoModeActive } from '../db/demoStore';
+import { NDSPORT_AUCTION_URL } from '../db/season1Data';
+import { sanitizeExternalUrl } from '../utils/validators';
 
 export async function getAuctionResults({ includeUnpublished = false } = {}) {
   if (!isSupabaseConfigured || !supabase) {
@@ -14,6 +16,7 @@ export async function getAuctionResults({ includeUnpublished = false } = {}) {
         ...a,
         player: playerMap[a.player_id] || null,
         team: teamMap[a.team_id] || null,
+        external_url: sanitizeExternalUrl(a.external_url || a.notes) || NDSPORT_AUCTION_URL,
       }))
       .filter((a) => a.player);
 
@@ -44,7 +47,11 @@ export async function getAuctionResults({ includeUnpublished = false } = {}) {
   if (error) throw error;
 
   const pMap = Object.fromEntries((pubPlayers || []).map((p) => [p.id, p]));
-  const enriched = (rows || []).map((r) => ({ ...r, player: pMap[r.player_id] || null }));
+  const enriched = (rows || []).map((r) => ({
+    ...r,
+    player: pMap[r.player_id] || null,
+    external_url: sanitizeExternalUrl(r.notes) || NDSPORT_AUCTION_URL,
+  }));
 
   return {
     results: enriched,

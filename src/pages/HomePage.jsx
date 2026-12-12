@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Trophy, Users, Calendar, Newspaper, Gavel, Megaphone,
-  ShieldCheck, ChevronLeft, ChevronRight,
+  ShieldCheck, ChevronLeft, ChevronRight, ExternalLink,
 } from 'lucide-react';
+import { NDSPORT_AUCTION_URL } from '../db/season1Data';
 import { usePageMeta } from '../utils/seo';
 import { Countdown } from '../components/common/Countdown';
 import { CardSkeleton } from '../components/common/LoadingSkeleton';
@@ -365,9 +366,18 @@ export function HomePage({ settings }) {
             {topAuction.length > 0 ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                 {topAuction.map((item) => (
-                  <div key={item.id} className="tpl-card" style={{ padding: '0.85rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+                  <a
+                    key={item.id}
+                    href={item.external_url || NDSPORT_AUCTION_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tpl-card tpl-card-hover"
+                    style={{ padding: '0.85rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}
+                  >
                     <div>
-                      <div style={{ fontWeight: 700 }}>{item.player?.full_name}</div>
+                      <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                        {item.player?.full_name} <ExternalLink size={13} color="var(--gold-300)" />
+                      </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--slate-400)' }}>
                         {item.playing_category} • {item.team?.name || 'Franchise'}
                       </div>
@@ -378,7 +388,7 @@ export function HomePage({ settings }) {
                       </div>
                       <span className="badge badge-green">Sold</span>
                     </div>
-                  </div>
+                  </a>
                 ))}
               </div>
             ) : (
