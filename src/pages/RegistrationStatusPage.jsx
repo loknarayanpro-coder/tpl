@@ -123,7 +123,7 @@ export function RegistrationStatusPage() {
               </div>
 
               {result.admin_remarks && (
-                <div style={{ marginTop: '1rem', padding: '0.85rem', background: 'rgba(255,255,255,0.04)', borderRadius: 'var(--radius-sm)', borderLeft: '3px solid var(--gold-400)' }}>
+                <div style={{ marginTop: '1rem', padding: '0.85rem', background: '#eef4ff', borderRadius: 'var(--radius-sm)', borderLeft: '3px solid var(--gold-400)' }}>
                   <div style={{ fontSize: '0.76rem', color: 'var(--gold-300)', fontWeight: 700, textTransform: 'uppercase' }}>Administrative Remarks</div>
                   <p style={{ margin: '0.25rem 0 0', color: 'var(--slate-200)', fontSize: '0.9rem' }}>{result.admin_remarks}</p>
                 </div>

@@ -35,7 +35,7 @@ export function ScorecardView({ data }) {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginTop: '1.25rem' }}>
           {innings.map((inn) => (
-            <div key={inn.id} style={{ background: 'rgba(6,13,31,0.75)', borderRadius: 'var(--radius-md)', padding: '0.85rem 1rem', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div key={inn.id} style={{ background: '#eef4ff', borderRadius: 'var(--radius-md)', padding: '0.85rem 1rem', border: '1px solid #bfdbfe', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <TeamEmblem
                 shortCode={inn.batting_team?.short_code}
                 primaryColor={inn.batting_team?.primary_color}
@@ -55,10 +55,10 @@ export function ScorecardView({ data }) {
         </div>
 
         {match.result_summary && (
-          <div style={{ marginTop: '1rem', padding: '0.65rem 1rem', background: 'rgba(16, 185, 129, 0.14)', borderRadius: 'var(--radius-sm)', color: '#a7f3d0', fontWeight: 700, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <div style={{ marginTop: '1rem', padding: '0.65rem 1rem', background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 'var(--radius-sm)', color: '#065f46', fontWeight: 700, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
             <span>{match.result_summary}</span>
             {match.player_of_match?.full_name && (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--gold-300)' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: '#0b2463' }}>
                 <Award size={16} /> POTM: {match.player_of_match.full_name}
               </span>
             )}
@@ -104,7 +104,7 @@ export function ScorecardView({ data }) {
                   {(current.batting || []).map((b) => (
                     <tr key={b.id}>
                       <td><strong>{b.player?.full_name || 'Batter'}</strong></td>
-                      <td style={{ color: b.is_not_out ? '#6ee7b7' : 'var(--slate-300)' }}>{b.dismissal_text || 'not out'}</td>
+                      <td style={{ color: b.is_not_out ? '#059669' : 'var(--slate-300)' }}>{b.dismissal_text || 'not out'}</td>
                       <td><strong>{b.runs}</strong></td>
                       <td>{b.balls}</td>
                       <td>{b.fours}</td>
@@ -115,7 +115,7 @@ export function ScorecardView({ data }) {
                 </tbody>
               </table>
             </div>
-            <div style={{ marginTop: '0.65rem', fontSize: '0.86rem', color: 'var(--slate-300)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', padding: '0.6rem 0.9rem', background: 'rgba(255,255,255,0.03)', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ marginTop: '0.65rem', fontSize: '0.86rem', color: 'var(--slate-300)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', padding: '0.6rem 0.9rem', background: '#eef4ff', borderRadius: 'var(--radius-sm)' }}>
               <span>
                 <strong>Extras:</strong> {(current.extras_byes || 0) + (current.extras_leg_byes || 0) + (current.extras_wides || 0) + (current.extras_no_balls || 0) + (current.extras_penalty || 0)}
                 {' '}(b {current.extras_byes || 0}, lb {current.extras_leg_byes || 0}, w {current.extras_wides || 0}, nb {current.extras_no_balls || 0}, p {current.extras_penalty || 0})

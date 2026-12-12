@@ -78,13 +78,13 @@ export function AuctionPage() {
           </div>
           <div className="tpl-card">
             <div className="section-eyebrow">Shortlisted Pool</div>
-            <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: '#93c5fd' }}>
+            <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: '#1d4ed8' }}>
               {auctionData.summary.shortlisted}
             </div>
           </div>
           <div className="tpl-card">
             <div className="section-eyebrow">Players Sold</div>
-            <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: '#6ee7b7' }}>
+            <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: '#059669' }}>
               {auctionData.summary.sold}
             </div>
           </div>
@@ -141,8 +141,8 @@ export function AuctionPage() {
                       <StatusBadge status={item.status} />
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                      <div style={{ width: 62, height: 62, borderRadius: '12px', overflow: 'hidden', border: '2px solid rgba(245,158,11,0.4)', background: 'var(--navy-900)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        {photoUrl ? <img src={photoUrl} alt={item.player?.full_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <User size={26} color="var(--gold-300)" />}
+                      <div style={{ width: 62, height: 62, borderRadius: '12px', overflow: 'hidden', border: '2px solid #93c5fd', background: '#0b2463', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        {photoUrl ? <img src={photoUrl} alt={item.player?.full_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <User size={26} color="#ffffff" />}
                       </div>
                       <div>
                         <h3 style={{ margin: 0, fontSize: '1.25rem' }}>{item.player?.full_name || 'Player'}</h3>

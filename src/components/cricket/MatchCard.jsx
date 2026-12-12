@@ -63,12 +63,12 @@ export function MatchCard({ match, liveScoringEnabled = false }) {
       </div>
 
       {match.result_summary && (
-        <div style={{ background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: 'var(--radius-sm)', padding: '0.45rem 0.7rem', fontSize: '0.84rem', color: '#a7f3d0', textAlign: 'center', fontWeight: 600 }}>
+        <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 'var(--radius-sm)', padding: '0.45rem 0.7rem', fontSize: '0.84rem', color: '#065f46', textAlign: 'center', fontWeight: 600 }}>
           {match.result_summary}
         </div>
       )}
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', fontSize: '0.78rem', color: 'var(--slate-400)', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '0.7rem' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', fontSize: '0.78rem', color: 'var(--slate-400)', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.7rem' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
           <Calendar size={13} color="var(--gold-400)" /> {formatDate(match.match_date)}
         </span>

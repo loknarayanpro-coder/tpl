@@ -36,9 +36,9 @@ export function DemoBanner() {
                 value={demoRole}
                 onChange={(e) => switchDemoRole(e.target.value)}
                 style={{
-                  background: '#10121a',
-                  color: '#e2e8f0',
-                  border: '1px solid rgba(255,255,255,0.16)',
+                  background: '#0b2463',
+                  color: '#ffffff',
+                  border: '1px solid rgba(255,255,255,0.25)',
                   borderRadius: 6,
                   padding: '0.2rem 0.45rem',
                   fontSize: '0.74rem',
@@ -62,7 +62,7 @@ export function DemoBanner() {
           <button
             type="button"
             onClick={() => toggleDemo(!demoActive)}
-            style={{ background: 'rgba(245,158,11,0.18)', border: '1px solid rgba(245,158,11,0.45)', color: 'var(--gold-300)', borderRadius: 6, padding: '0.2rem 0.55rem', fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer' }}
+            style={{ background: '#1d4ed8', border: '1px solid rgba(255,255,255,0.3)', color: '#ffffff', borderRadius: 6, padding: '0.2rem 0.55rem', fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer' }}
           >
             {demoActive ? 'Exit Demo' : 'Enable Demo'}
           </button>

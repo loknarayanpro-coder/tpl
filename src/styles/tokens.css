@@ -1,33 +1,42 @@
 :root {
-  /* Core Palette: Deep Obsidian Black, Carbon Slate, Crisp White, Championship Gold */
-  --navy-950: #040406;
-  --navy-900: #06070a;
-  --navy-850: #0d0f15;
-  --navy-800: #131620;
-  --navy-700: #1b1f2d;
+  /* Core Palette: Crisp White & Royal Blue */
+  --bg-page: #f3f6fc;
+  --bg-surface: #ffffff;
+  --bg-soft-blue: #eef4ff;
+  --border-subtle: #dbe5f5;
 
-  --royal-700: #181b26;
-  --royal-600: #242938;
-  --royal-500: #334155;
-  --royal-400: #94a3b8;
+  --navy-950: #071947;
+  --navy-900: #0b2463;
+  --navy-850: #103285;
+  --navy-800: #1640a3;
+  --navy-700: #1d4ed8;
 
-  --gold-600: #b45309;
-  --gold-500: #d97706;
-  --gold-400: #f59e0b;
-  --gold-300: #fbbf24;
-  --gold-200: #fde68a;
+  --royal-700: #1e40af;
+  --royal-600: #1d4ed8;
+  --royal-500: #2563eb;
+  --royal-400: #3b82f6;
+
+  /* Brand accent tokens mapped to Royal & Vibrant Blue for White/Blue theme */
+  --gold-600: #1e3a8a;
+  --gold-500: #1e40af;
+  --gold-400: #1d4ed8;
+  --gold-300: #2563eb;
+  --gold-200: #1d4ed8;
 
   --white: #ffffff;
-  --slate-50: #f8fafc;
-  --slate-200: #e2e8f0;
-  --slate-300: #cbd5e1;
-  --slate-400: #94a3b8;
+  --text-main: #0b1c42;
+  /* Text tokens for White/Ice-Blue surfaces */
+  --slate-50: #0b1c42;
+  --slate-100: #162a56;
+  --slate-200: #1e293b;
+  --slate-300: #475569;
+  --slate-400: #64748b;
   --slate-500: #64748b;
 
-  --success: #10b981;
-  --danger: #ef4444;
-  --warning: #f59e0b;
-  --info: #fbbf24;
+  --success: #059669;
+  --danger: #dc2626;
+  --warning: #2563eb;
+  --info: #1d4ed8;
 
   /* Typography */
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -40,10 +49,10 @@
   --radius-xl: 24px;
 
   /* Shadows */
-  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.55);
-  --shadow-gold: 0 8px 24px rgba(245, 158, 11, 0.25);
+  --shadow-card: 0 6px 20px rgba(11, 36, 99, 0.08);
+  --shadow-gold: 0 6px 18px rgba(29, 78, 216, 0.22);
 
   /* Layout */
   --max-width: 1280px;
-  --nav-height: 74px;
+  --nav-height: 70px;
 }

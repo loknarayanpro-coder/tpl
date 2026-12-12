@@ -57,14 +57,14 @@ export function PlayerDetailPage() {
         <div className="container">
           <Breadcrumbs items={[{ label: 'Players', to: '/players' }, { label: player.full_name }]} />
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
-            <div style={{ width: 112, height: 112, borderRadius: '18px', overflow: 'hidden', border: '3px solid var(--gold-400)', background: `linear-gradient(145deg, ${player.team_primary_color || '#12327a'}, #060d1f)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 112, height: 112, borderRadius: '18px', overflow: 'hidden', border: '3px solid #93c5fd', background: `linear-gradient(145deg, ${player.team_primary_color || '#1d4ed8'}, #0b2463)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
               {photoUrl ? (
                 <img src={photoUrl} alt={player.full_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               ) : (
                 <>
-                  <span className="font-display" style={{ fontSize: '2.35rem', fontWeight: 800, color: 'var(--gold-300)', lineHeight: 1 }}>{initials}</span>
+                  <span className="font-display" style={{ fontSize: '2.35rem', fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>{initials}</span>
                   {player.jersey_number !== null && player.jersey_number !== undefined && (
-                    <span style={{ fontSize: '0.82rem', color: 'var(--slate-200)', fontWeight: 700, marginTop: 4 }}>#{player.jersey_number}</span>
+                    <span style={{ fontSize: '0.82rem', color: '#dbeafe', fontWeight: 700, marginTop: 4 }}>#{player.jersey_number}</span>
                   )}
                 </>
               )}
@@ -115,7 +115,7 @@ export function PlayerDetailPage() {
           </h2>
 
           <div className="grid grid-3">
-            <div style={{ background: 'rgba(6,13,31,0.75)', padding: '1rem', borderRadius: 'var(--radius-md)' }}>
+            <div style={{ background: '#eef4ff', border: '1px solid #dbe5f5', padding: '1rem', borderRadius: 'var(--radius-md)' }}>
               <div className="section-eyebrow">Batting</div>
               {stats.batting ? (
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.45rem', fontSize: '0.88rem' }}>
@@ -133,7 +133,7 @@ export function PlayerDetailPage() {
               )}
             </div>
 
-            <div style={{ background: 'rgba(6,13,31,0.75)', padding: '1rem', borderRadius: 'var(--radius-md)' }}>
+            <div style={{ background: '#eef4ff', border: '1px solid #dbe5f5', padding: '1rem', borderRadius: 'var(--radius-md)' }}>
               <div className="section-eyebrow">Bowling</div>
               {stats.bowling ? (
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.45rem', fontSize: '0.88rem' }}>
@@ -151,7 +151,7 @@ export function PlayerDetailPage() {
               )}
             </div>
 
-            <div style={{ background: 'rgba(6,13,31,0.75)', padding: '1rem', borderRadius: 'var(--radius-md)' }}>
+            <div style={{ background: '#eef4ff', border: '1px solid #dbe5f5', padding: '1rem', borderRadius: 'var(--radius-md)' }}>
               <div className="section-eyebrow">Fielding</div>
               {stats.fielding ? (
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.45rem', fontSize: '0.88rem' }}>

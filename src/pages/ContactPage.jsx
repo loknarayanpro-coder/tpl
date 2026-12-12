@@ -118,7 +118,7 @@ export function ContactPage({ settings }) {
               {faqs.length > 0 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                   {faqs.map((f, idx) => (
-                    <details key={idx} style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem 0.9rem', borderRadius: 'var(--radius-sm)' }}>
+                    <details key={idx} style={{ background: '#f8fafc', border: '1px solid var(--border-subtle)', padding: '0.75rem 0.9rem', borderRadius: 'var(--radius-sm)' }}>
                       <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--gold-200)' }}>{f.q}</summary>
                       <p style={{ margin: '0.5rem 0 0', fontSize: '0.88rem', color: 'var(--slate-300)' }}>{f.a}</p>
                     </details>

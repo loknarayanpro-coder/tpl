@@ -59,8 +59,8 @@ export function TeamDetailPage({ settings }) {
       <section
         className="page-banner"
         style={{
-          background: `linear-gradient(135deg, ${team.primary_color || '#12327a'} 0%, #060d1f 80%)`,
-          borderBottom: `3px solid ${team.secondary_color || '#f59e0b'}`,
+          background: `linear-gradient(135deg, ${team.primary_color || '#1644b0'} 0%, #0b2463 85%)`,
+          borderBottom: `3px solid #2563eb`,
         }}
       >
         <div className="container">

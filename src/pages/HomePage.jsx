@@ -152,7 +152,7 @@ export function HomePage({ settings }) {
                 <Link to="/register" className="btn btn-gold" style={{ borderRadius: '999px' }}>
                   Register as a Player <ArrowRight size={16} />
                 </Link>
-                <Link to="/teams" className="btn btn-outline" style={{ borderRadius: '999px', background: 'rgba(6,13,31,0.55)' }}>
+                <Link to="/teams" className="btn btn-outline" style={{ borderRadius: '999px' }}>
                   Explore Teams
                 </Link>
               </div>
@@ -224,7 +224,7 @@ export function HomePage({ settings }) {
                     )}
                   </div>
                   <div style={{ padding: '0.85rem 0.95rem', display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: 1 }}>
-                    <div style={{ fontWeight: 700, fontSize: '0.9rem', lineHeight: 1.35, color: '#ffffff' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.9rem', lineHeight: 1.35, color: 'var(--navy-900)' }}>
                       {article.title}
                     </div>
                     <div style={{ marginTop: 'auto', paddingTop: '0.3rem', fontSize: '0.73rem', color: 'var(--slate-400)' }}>
@@ -296,8 +296,8 @@ export function HomePage({ settings }) {
                   height: '100%',
                   gap: '0.45rem',
                   padding: '0.9rem 0.65rem',
-                  background: `linear-gradient(180deg, ${team.primary_color || '#1f2430'}38 0%, #0b0d13 100%)`,
-                  borderTop: `3px solid ${team.secondary_color || '#f59e0b'}`,
+                  background: `linear-gradient(180deg, #eef4ff 0%, #ffffff 100%)`,
+                  borderTop: `3px solid ${team.primary_color || '#1d4ed8'}`,
                 }}
               >
                 <TeamEmblem

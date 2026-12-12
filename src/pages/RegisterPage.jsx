@@ -177,15 +177,15 @@ export function RegisterPage({ settings }) {
             </p>
 
             <div className="grid grid-2" style={{ textAlign: 'left', marginBottom: '1.5rem' }}>
-              <div style={{ background: 'rgba(6,13,31,0.85)', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid rgba(245,158,11,0.4)' }}>
+              <div style={{ background: '#eef4ff', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid #bfdbfe' }}>
                 <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)', textTransform: 'uppercase' }}>Registration ID</div>
-                <div className="font-display" style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--gold-300)' }}>
+                <div className="font-display" style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0b2463' }}>
                   {receipt.registration_code}
                 </div>
               </div>
-              <div style={{ background: 'rgba(6,13,31,0.85)', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid rgba(96,165,250,0.4)' }}>
+              <div style={{ background: '#eef4ff', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid #bfdbfe' }}>
                 <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)', textTransform: 'uppercase' }}>Secret Verification Code</div>
-                <div className="font-display" style={{ fontSize: '1.6rem', fontWeight: 800, color: '#93c5fd' }}>
+                <div className="font-display" style={{ fontSize: '1.6rem', fontWeight: 800, color: '#1d4ed8' }}>
                   {receipt.verification_code}
                 </div>
               </div>
@@ -351,7 +351,7 @@ export function RegisterPage({ settings }) {
             </div>
 
             {anyParticipationYes && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '1rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '1rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <h4 style={{ margin: 0 }}>Recognized Tournament Records</h4>
                   <button
@@ -364,7 +364,7 @@ export function RegisterPage({ settings }) {
                 </div>
 
                 {form.tournament_history.map((row, idx) => (
-                  <div key={idx} style={{ background: 'rgba(4,9,20,0.65)', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <div key={idx} style={{ background: '#f8fafc', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                     <div className="form-grid">
                       <div className="form-group">
                         <label className="form-label">Tournament Name</label>

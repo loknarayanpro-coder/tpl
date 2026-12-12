@@ -26,8 +26,8 @@ export function PlayerCard({ player }) {
             height: 68,
             borderRadius: '14px',
             overflow: 'hidden',
-            background: `linear-gradient(145deg, ${bg}, #060d1f)`,
-            border: '2px solid rgba(245, 158, 11, 0.55)',
+            background: `linear-gradient(145deg, ${bg}, #0b2463)`,
+            border: '2px solid #93c5fd',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -40,11 +40,11 @@ export function PlayerCard({ player }) {
             <img src={photoUrl} alt={player.full_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
           ) : (
             <>
-              <span className="font-display" style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--gold-300)', lineHeight: 1 }}>
+              <span className="font-display" style={{ fontSize: '1.45rem', fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
                 {getInitials(player.full_name)}
               </span>
               {player.jersey_number !== null && player.jersey_number !== undefined && (
-                <span style={{ fontSize: '0.66rem', color: 'var(--slate-200)', fontWeight: 700, marginTop: 2 }}>
+                <span style={{ fontSize: '0.66rem', color: '#dbeafe', fontWeight: 700, marginTop: 2 }}>
                   #{player.jersey_number}
                 </span>
               )}
@@ -68,7 +68,7 @@ export function PlayerCard({ player }) {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.4rem', fontSize: '0.78rem', color: 'var(--slate-300)', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '0.65rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.4rem', fontSize: '0.78rem', color: 'var(--slate-300)', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.65rem' }}>
         <div>Bat: <strong>{player.batting_style}</strong></div>
         <div>Bowl: <strong>{player.bowling_style === 'Not applicable' ? 'N/A' : player.bowling_style}</strong></div>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', color: 'var(--slate-400)' }}>

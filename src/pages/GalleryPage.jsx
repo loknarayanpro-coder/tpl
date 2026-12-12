@@ -73,7 +73,7 @@ export function GalleryPage() {
                       <img src={item.media_url} alt={item.title} style={{ width: '100%', height: 210, objectFit: 'cover' }} loading="lazy" />
                     </button>
                   ) : (
-                    <div style={{ height: 180, borderRadius: 'var(--radius-sm)', background: 'linear-gradient(135deg, var(--royal-700), var(--navy-900))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gold-300)' }}>
+                    <div style={{ height: 180, borderRadius: 'var(--radius-sm)', background: 'linear-gradient(135deg, #1d4ed8, #0b2463)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff' }}>
                       {item.media_type === 'video' ? <Play size={36} /> : <ImageIcon size={36} />}
                     </div>
                   )}

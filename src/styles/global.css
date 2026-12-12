@@ -12,11 +12,11 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: #06070a;
-  color: var(--slate-50);
+  background: var(--bg-page);
+  color: var(--text-main);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: rgba(245, 158, 11, 0.22);
+  -webkit-tap-highlight-color: rgba(29, 78, 216, 0.16);
   touch-action: manipulation;
   overflow-x: hidden;
   min-height: 100vh;
@@ -82,7 +82,7 @@ h1, h2, h3, h4, .font-display {
   font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 800;
   text-transform: uppercase;
-  color: var(--white);
+  color: var(--navy-900);
   margin: 0;
   line-height: 1.08;
 }
@@ -133,7 +133,7 @@ h1, h2, h3, h4, .font-display {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 75%);
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
   background-size: 200% 100%;
   animation: pulseShimmer 1.4s infinite linear;
   border-radius: var(--radius-md);

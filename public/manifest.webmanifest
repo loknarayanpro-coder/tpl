@@ -4,8 +4,8 @@
   "description": "Official Tirupati Premier League T20 Cricket platform — Teams, Player Registration, Auction Results, Fixtures, Scorecards, Points Table & Stats.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#06070a",
-  "theme_color": "#06070a",
+  "background_color": "#f3f6fc",
+  "theme_color": "#0b2463",
   "orientation": "portrait-primary",
   "icons": [
     {

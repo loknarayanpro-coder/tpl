@@ -2,6 +2,43 @@
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
   min-height: calc(100vh - var(--nav-height));
+  background: var(--bg-page);
+}
+
+.admin-sidebar {
+  background: #0b2463;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 1.25rem 0.9rem;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.62rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #dbeafe;
+  transition: background 0.15s, color 0.15s;
+}
+
+.admin-nav-item:hover,
+.admin-nav-item.active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.admin-main {
+  padding: 1.75rem;
+  min-width: 0;
+  color: var(--text-main);
 }
 
 @media (max-width: 960px) {
@@ -10,7 +47,7 @@
   }
   .admin-sidebar {
     border-right: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     padding: 0.85rem;
   }
   .admin-nav {
@@ -53,46 +90,11 @@
   .scorecard-editor-row,
   .scorecard-bowl-row {
     grid-template-columns: 1fr 1fr;
-    background: rgba(255, 255, 255, 0.03);
+    background: #eef4ff;
     padding: 0.6rem;
     border-radius: var(--radius-sm);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid #bfdbfe;
   }
-}
-
-.admin-sidebar {
-  background: rgba(4, 9, 20, 0.92);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 1.25rem 0.9rem;
-}
-
-.admin-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.admin-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.62rem 0.85rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--slate-300);
-  transition: background 0.15s, color 0.15s;
-}
-
-.admin-nav-item:hover,
-.admin-nav-item.active {
-  background: rgba(245, 158, 11, 0.14);
-  color: var(--gold-300);
-}
-
-.admin-main {
-  padding: 1.75rem;
-  min-width: 0;
 }
 
 .kpi-grid {
@@ -107,17 +109,19 @@
 }
 
 .kpi-card {
-  background: linear-gradient(155deg, rgba(18, 50, 122, 0.45), rgba(6, 13, 31, 0.9));
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid #1d4ed8;
   border-radius: var(--radius-md);
   padding: 1.1rem;
+  box-shadow: var(--shadow-card);
 }
 
 .kpi-value {
   font-family: var(--font-display);
   font-size: 2.1rem;
   font-weight: 800;
-  color: var(--gold-300);
+  color: #0b2463;
   line-height: 1.1;
 }
 
@@ -125,6 +129,6 @@
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--slate-300);
+  color: #475569;
   margin-top: 0.25rem;
 }
