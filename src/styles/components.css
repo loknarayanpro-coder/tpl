@@ -313,7 +313,7 @@
   position: relative;
   border-radius: 16px;
   overflow: hidden;
-  min-height: 460px;
+  min-height: clamp(390px, 38vw, 480px);
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: #0b2463;
   box-shadow: 0 20px 44px rgba(7, 25, 71, 0.45);
@@ -330,7 +330,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: center 20%;
   z-index: 0;
   pointer-events: none;
 }
@@ -418,17 +418,17 @@
 
 .organiser-card {
   display: grid;
-  grid-template-columns: 148px 1fr;
-  gap: 1.15rem;
+  grid-template-columns: clamp(106px, 22vw, 150px) 1fr;
+  gap: clamp(0.85rem, 2vw, 1.2rem);
   align-items: center;
-  padding: 1.1rem;
+  padding: clamp(0.9rem, 2vw, 1.15rem);
   border-top: 4px solid #1d4ed8;
   background: linear-gradient(135deg, #ffffff 0%, #f1f6ff 100%);
 }
 
 .organiser-portrait {
-  width: 148px;
-  height: 184px;
+  width: 100%;
+  aspect-ratio: 3 / 4;
   border-radius: 14px;
   overflow: hidden;
   border: 2px solid #bfdbfe;
@@ -443,16 +443,12 @@
   box-shadow: 0 10px 24px rgba(11, 36, 99, 0.18);
 }
 
-@media (max-width: 520px) {
-  .organiser-card {
-    grid-template-columns: 112px 1fr;
-    gap: 0.9rem;
-    padding: 0.95rem;
-  }
-  .organiser-portrait {
-    width: 112px;
-    height: 144px;
-  }
+.organiser-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 10%;
+  display: block;
 }
 
 /* Latest News Broadcast Strip */

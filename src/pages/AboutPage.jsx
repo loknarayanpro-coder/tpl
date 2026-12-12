@@ -124,8 +124,8 @@ export function AboutPage({ settings }) {
         <div className="grid grid-2">
           <div className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <h3 style={{ margin: 0 }}>Official Championship Trophy</h3>
-            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb' }}>
-              <img src={TPL_TROPHY_IMAGE} alt="Amigos TPL Season 1 Championship Trophy" style={{ width: '100%', height: 240, objectFit: 'cover', objectPosition: 'center 22%', display: 'block' }} />
+            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#0b2463', aspectRatio: '16 / 10' }}>
+              <img src={TPL_TROPHY_IMAGE} alt="Amigos TPL Season 1 Championship Trophy" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 22%', display: 'block' }} />
             </div>
             <p style={{ color: 'var(--slate-300)', margin: 0, fontSize: '0.88rem' }}>
               The Amigos Builders & Developers TPL Season 1 Champions Cup awarded to the tournament winner.
@@ -134,8 +134,8 @@ export function AboutPage({ settings }) {
 
           <div className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <h3 style={{ margin: 0 }}>Season 1 Groups & Official Schedule</h3>
-            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb' }}>
-              <img src={TPL_SCHEDULE_POSTER_IMAGE} alt="Amigos TPL Season 1 Schedule Poster" style={{ width: '100%', height: 240, objectFit: 'cover', objectPosition: 'center top', display: 'block' }} />
+            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#081b4b', aspectRatio: '16 / 10' }}>
+              <img src={TPL_SCHEDULE_POSTER_IMAGE} alt="Amigos TPL Season 1 Schedule Poster" style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center center', display: 'block' }} />
             </div>
             <p style={{ color: 'var(--slate-300)', margin: 0, fontSize: '0.88rem' }}>
               Two groups of five teams competing across 10 days (Sept 1-10, 2026), followed by Semifinals (Sept 11) and Final (Sept 12).

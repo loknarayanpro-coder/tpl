@@ -320,12 +320,12 @@ export function HomePage({ settings }) {
         </div>
         <div className="grid grid-2">
           <Link to="/gallery" className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', padding: '1rem' }}>
-            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#0b2463' }}>
+            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#0b2463', aspectRatio: '16 / 10' }}>
               <img
                 src={TPL_TROPHY_IMAGE}
                 alt="Amigos TPL Season 1 Championship Trophy"
                 loading="lazy"
-                style={{ width: '100%', height: 260, objectFit: 'cover', objectPosition: 'center 25%', display: 'block' }}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 22%', display: 'block' }}
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -338,12 +338,12 @@ export function HomePage({ settings }) {
           </Link>
 
           <Link to="/fixtures" className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', padding: '1rem' }}>
-            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#0b2463' }}>
+            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#081b4b', aspectRatio: '16 / 10' }}>
               <img
                 src={TPL_SCHEDULE_POSTER_IMAGE}
                 alt="Amigos TPL Season 1 Match Schedule & Groups"
                 loading="lazy"
-                style={{ width: '100%', height: 260, objectFit: 'cover', objectPosition: 'center top', display: 'block' }}
+                style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center center', display: 'block' }}
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>

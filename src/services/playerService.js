@@ -167,7 +167,7 @@ export async function submitPlayerRegistration(formData, files = {}) {
       const uploaded = await uploadFileToBucket(item.bucket, item.file, 'registrations', { allowPdf: item.allowPdf });
       filePath = uploaded.path;
     }
-    await supabase.rpc('attach_player_document', {
+    const { error: docError } = await supabase.rpc('attach_player_document', {
       p_player_id: result.player_id,
       p_verification_code: result.verification_code,
       p_doc_type: item.type,
@@ -177,6 +177,7 @@ export async function submitPlayerRegistration(formData, files = {}) {
       p_mime_type: item.file.type,
       p_file_size: item.file.size,
     });
+    if (docError) throw docError;
   }
 
   try { localStorage.setItem(REG_COOLDOWN_KEY, String(Date.now())); } catch { /* ignore */ }

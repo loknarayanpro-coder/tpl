@@ -15,7 +15,7 @@ WHERE id = 1;
 
 INSERT INTO public.announcements (title, body, category, priority, is_pinned, is_published)
 VALUES
-  ('Amigos TPL Season 1 — 200 Sold Players Published', 'All 200 sold players across 10 franchises are live in the Player Directory & Auction Results. Click any sold player to view on ND Sport.', 'Auction', 1, TRUE, TRUE),
+  ('Amigos TPL Season 1 — 200 Sold Players Published', 'All 200 sold players across 10 franchises are live in the Player Directory & Auction Results. Click any sold player to view their official TPL player profile and auction record.', 'Auction', 1, TRUE, TRUE),
   ('Player Registration Portal Open', 'Aspiring cricketers can submit applications online through the TPL Player Registration Portal.', 'Registration', 2, FALSE, TRUE)
 ON CONFLICT DO NOTHING;
 

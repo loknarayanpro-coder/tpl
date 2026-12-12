@@ -1,0 +1,144 @@
+-- ============================================================================
+-- AMIGOS TPL SEASON 1 — COMPLETE SYNC SCRIPT (RUN ONCE IN SUPABASE SQL EDITOR)
+-- Safe & Idempotent: Updates team logos, 10 sponsors, trophy/schedule gallery,
+-- official contacts & links, 2 tournament organisers, news/standings, AND grants
+-- super_admin role to tpl@gmail.com (without storing any password).
+-- ============================================================================
+
+-- 1. Update Official Team Logos for all 10 Season 1 Franchises
+UPDATE public.teams SET logo_url = '/images/teams/akshara-events-caterers.jpg' WHERE short_code = 'AEC';
+UPDATE public.teams SET logo_url = '/images/teams/sks-tiruchanoor.jpg' WHERE short_code = 'SKS';
+UPDATE public.teams SET logo_url = '/images/teams/ramu-11s-yerpedu.jpg' WHERE short_code = 'R11';
+UPDATE public.teams SET logo_url = '/images/teams/surya-achyuth-cricket-academy.jpg' WHERE short_code = 'SAC';
+UPDATE public.teams SET logo_url = '/images/teams/dcc-venkatagiri.jpg' WHERE short_code = 'DCC';
+UPDATE public.teams SET logo_url = '/images/teams/pai-viceroy-tirupati.jpg' WHERE short_code = 'PVT';
+UPDATE public.teams SET logo_url = '/images/teams/sunrisers-renigunta.jpg' WHERE short_code = 'SRR';
+UPDATE public.teams SET logo_url = '/images/teams/cheetas-super-kings.jpg' WHERE short_code = 'CSK';
+UPDATE public.teams SET logo_url = '/images/teams/puttur-champions.jpg' WHERE short_code = 'PTC';
+UPDATE public.teams SET logo_url = '/images/teams/rk-makeup-studio-tirupati-tigers.jpg' WHERE short_code = 'RKT';
+
+-- 2. Seed all 10 Official Season 1 Sponsors & Partners
+DELETE FROM public.sponsors WHERE name IN (
+  'Amigos Builders & Developers',
+  'Aarunya Builders & Developers',
+  'Veritas Sainik School',
+  'RJ Sports',
+  'Vivaha Bhojanambu',
+  'GrabVillas.com',
+  'MM Creations Studios',
+  'Mana Tirupati Cricket Players',
+  'Akshara Events & Caterers',
+  'RK Makeup Studio & Academy'
+);
+
+INSERT INTO public.sponsors (name, tier, team_id, logo_url, description, website_url, sort_order, is_active) VALUES
+('Amigos Builders & Developers', 'title', NULL, '/images/sponsors/amigos-builders.jpg', 'Title Sponsor of Amigos TPL Season 1 — Tirupati Premier League.', NULL, 1, TRUE),
+('Aarunya Builders & Developers', 'associate', NULL, '/images/sponsors/aarunya-builders.jpg', 'Excellence In Every Step — Associate Sponsor of Amigos TPL Season 1.', NULL, 2, TRUE),
+('Veritas Sainik School', 'associate', NULL, '/images/sponsors/veritas-sainik-school.jpg', 'Mettle over Matter — Associate Sponsor supporting youth cricket in Tirupati.', NULL, 3, TRUE),
+('RJ Sports', 'official_partner', NULL, '/images/sponsors/rj-sports.jpg', 'Where Champions Begin — Official Sports & Cricket Equipment Partner.', NULL, 4, TRUE),
+('Vivaha Bhojanambu', 'official_partner', NULL, '/images/sponsors/vivaha-bhojanambu.jpg', 'Authentic Telugu Cuisine — Official Hospitality Partner.', NULL, 5, TRUE),
+('GrabVillas.com', 'official_partner', NULL, '/images/sponsors/grabvillas.jpg', 'Apartments & Villas in Goa — Official Lifestyle & Travel Partner.', 'https://grabvillas.com', 6, TRUE),
+('MM Creations Studios', 'official_partner', NULL, '/images/sponsors/mm-creations.jpg', 'Official Creative & Media Production Partner for Amigos TPL Season 1.', NULL, 7, TRUE),
+('Mana Tirupati Cricket Players', 'official_partner', NULL, '/images/sponsors/mana-tirupati-cricket.jpg', 'Official Community Cricket Network & District Player Partner.', NULL, 8, TRUE),
+('Akshara Events & Caterers', 'team', (SELECT id FROM public.teams WHERE short_code = 'AEC' LIMIT 1), '/images/sponsors/akshara-events.jpg', 'Franchise Partner & Official Events Sponsor — SriKalahasti.', NULL, 9, TRUE),
+('RK Makeup Studio & Academy', 'team', (SELECT id FROM public.teams WHERE short_code = 'RKT' LIMIT 1), '/images/sponsors/rk-makeup-studio.jpg', 'Franchise Owner & Partner of Tirupati Tigers.', NULL, 10, TRUE);
+
+-- 3. Seed Official Trophy, Hero Splash & Match Schedule Poster in Gallery
+DELETE FROM public.gallery WHERE media_url IN (
+  '/images/tpl-trophy.jpg',
+  '/images/tpl-hero-splash.jpg',
+  '/images/tpl-schedule-poster.jpg'
+);
+
+INSERT INTO public.gallery (title, category, media_type, media_url, caption, is_published, sort_order) VALUES
+('Amigos TPL Season 1 Championship Trophy', 'Awards', 'image', '/images/tpl-trophy.jpg', 'The official Amigos Builders & Developers TPL Season 1 Champions Cup unveiled at the ground.', TRUE, 1),
+('Amigos TPL Season 1 — Official League Identity', 'Tournament', 'image', '/images/tpl-hero-splash.jpg', 'Amigos Builders & Developers present Tirupati Premier League Season 1.', TRUE, 2),
+('Season 1 Group Draw & Official Match Schedule', 'Matches', 'image', '/images/tpl-schedule-poster.jpg', 'Group A & Group B fixtures (Sept 1-10, 2026), Semifinals (Sept 11), and Grand Final (Sept 12).', TRUE, 3);
+
+-- 4. Update Tournament Settings: Tagline, Intro, Contact Details, Links & 2 Organisers
+UPDATE public.tournament_settings
+SET
+  tagline = 'AMIGOS TPL SEASON 1 • THE BATTLE BEGINS',
+  about_content = COALESCE(about_content, '{}'::jsonb) || jsonb_build_object(
+    'introduction', 'Amigos TPL Season 1 (Tirupati Premier League) unites 10 competitive franchises and 200 auctioned players in a premier T20 cricket championship.',
+    'committee', jsonb_build_array(
+      jsonb_build_object(
+        'name', 'Amigos TPL Organiser',
+        'role', 'Founder & Tournament Organiser',
+        'phone', '+91 9100198100',
+        'bio', 'Amigos TPL Season 1 Organizing Committee — Operations, Franchises & Match Coordination.',
+        'photo_url', '/images/organisers/organiser-1.jpg'
+      ),
+      jsonb_build_object(
+        'name', 'Amigos TPL Co-Organiser',
+        'role', 'Tournament Organiser & Operations',
+        'phone', '+91 9100198100',
+        'bio', 'Amigos TPL Season 1 Organizing Committee — Player Registrations, Auction & League Governance.',
+        'photo_url', '/images/organisers/organiser-2.jpg'
+      )
+    )
+  ),
+  contact_info = COALESCE(contact_info, '{}'::jsonb) || jsonb_build_object(
+    'email', 'manatirupaticricketplayers@gmail.com',
+    'phone', '+91 9100198100',
+    'address', 'TPL Secretariat, Tirupati, Andhra Pradesh, India',
+    'social', COALESCE(contact_info->'social', '{}'::jsonb) || jsonb_build_object(
+      'cricheroes', 'https://chshare.link/tournament/fvRKvv',
+      'ndsport', 'https://ndsport.in/auction/owner/amigos-tpl-season-1/'
+    )
+  )
+WHERE id = 1;
+
+-- 5. Seed Announcements, News & Initial Points Table
+INSERT INTO public.announcements (title, body, category, priority, is_pinned, is_published)
+VALUES
+  ('Amigos TPL Season 1 — 200 Sold Players Published', 'All 200 sold players across 10 franchises are live in the Player Directory & Auction Results. Click any sold player to view their official TPL player profile and auction record.', 'Auction', 1, TRUE, TRUE),
+  ('Player Registration Portal Open', 'Aspiring cricketers can submit applications online through the TPL Player Registration Portal.', 'Registration', 2, FALSE, TRUE)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.news (title, slug, excerpt, content, category, author_name, is_featured, is_published)
+VALUES
+  ('Amigos TPL Season 1: 10 Franchises & 200 Sold Players Confirmed', 'amigos-tpl-season-1-sold-players-confirmed', 'Explore the complete Season 1 franchise rosters and official auction results.', 'Amigos TPL Season 1 features 10 competitive franchises and 200 auctioned players. Visit the Auction Results or Teams pages to explore squads and player profiles.', 'Auction', 'TPL Media Desk', TRUE, TRUE),
+  ('Top Auction Signings Lead Amigos TPL Season 1 Squads', 'top-auction-signings-amigos-tpl-season-1', 'Sasank Srivats (35,000), Bhaskar Reddy Kotte (35,000), and A Surya (31,000) headline Season 1.', 'Franchises invested strongly in experienced wicketkeepers and all-rounders ahead of Amigos TPL Season 1.', 'Auction', 'TPL Media Desk', FALSE, TRUE),
+  ('Player Registration Portal Open for Upcoming Trials', 'player-registration-portal-open', 'Register online and track your application status securely using your Registration ID and Verification Code.', 'Players can apply via /register and monitor application status at /register/status.', 'Registration', 'TPL Media Desk', FALSE, TRUE),
+  ('10 Official Franchises Ready for Amigos TPL Season 1', '10-official-franchises-ready-season-1', 'Meet all 10 teams competing in the Tirupati Premier League.', 'Browse each franchise page under /teams to inspect their full roster and category breakdown.', 'Team', 'TPL Media Desk', FALSE, TRUE)
+ON CONFLICT (slug) DO NOTHING;
+
+SELECT public.recalculate_points_table(2026);
+
+-- 6. Ensure Registration Buckets & Anon Upload Policies Exist
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES
+  ('player-photos', 'player-photos', TRUE, 5242880, ARRAY['image/jpeg', 'image/png', 'image/webp']),
+  ('player-certificates', 'player-certificates', FALSE, 10485760, ARRAY['image/jpeg', 'image/png', 'application/pdf'])
+ON CONFLICT (id) DO UPDATE SET
+  public = EXCLUDED.public,
+  file_size_limit = EXCLUDED.file_size_limit,
+  allowed_mime_types = EXCLUDED.allowed_mime_types;
+
+-- 7. Grant super_admin role to tpl@gmail.com (must exist in Supabase Auth -> Users)
+DO $$
+DECLARE
+  v_admin_uid UUID;
+BEGIN
+  SELECT id INTO v_admin_uid
+  FROM auth.users
+  WHERE lower(email) = 'tpl@gmail.com'
+  LIMIT 1;
+
+  IF v_admin_uid IS NULL THEN
+    RAISE NOTICE 'User tpl@gmail.com not found in auth.users yet. Create it in Supabase Dashboard -> Authentication -> Users -> Add User (with Auto Confirm User enabled), then re-run section 7.';
+  ELSE
+    INSERT INTO public.profiles (id, full_name, email)
+    VALUES (v_admin_uid, 'TPL Super Admin', 'tpl@gmail.com')
+    ON CONFLICT (id) DO UPDATE SET
+      full_name = EXCLUDED.full_name,
+      email = EXCLUDED.email;
+
+    INSERT INTO public.user_roles (user_id, role, assigned_by)
+    VALUES (v_admin_uid, 'super_admin'::public.tpl_role, v_admin_uid)
+    ON CONFLICT (user_id, role) DO NOTHING;
+
+    RAISE NOTICE 'Granted super_admin role to tpl@gmail.com (uid: %)', v_admin_uid;
+  END IF;
+END $$;

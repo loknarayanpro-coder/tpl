@@ -23,7 +23,6 @@ export function OrganiserCard({ member }) {
             src={member.photo_url}
             alt={member.name}
             loading="lazy"
-            style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 15%', display: 'block' }}
           />
         ) : (
           <span>{initials}</span>
