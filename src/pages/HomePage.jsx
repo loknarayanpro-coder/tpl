@@ -12,7 +12,7 @@ import { TeamEmblem } from '../assets/teamLogos';
 import { TplLogo } from '../assets/tplLogo';
 import { SponsorLogoBox } from '../components/common/SponsorLogoBox';
 import { TPL_TROPHY_IMAGE, TPL_SCHEDULE_POSTER_IMAGE } from '../db/season1Data';
-import { HeroRayBursts, HeroStadiumCenterpiece, BroadcastCardArtwork } from '../assets/broadcastArt';
+import { HeroRayBursts, BroadcastCardArtwork } from '../assets/broadcastArt';
 import { MatchCard } from '../components/cricket/MatchCard';
 import { PlayerCard } from '../components/cricket/PlayerCard';
 import { PointsTableWidget } from '../components/cricket/PointsTableWidget';
@@ -120,9 +120,14 @@ export function HomePage({ settings }) {
       <section className="hero-broadcast">
         <HeroRayBursts />
         <div className="container hero-showcase-grid">
-          {/* Left Featured Stadium Trophy Card */}
+          {/* Left Featured Championship Trophy Hero Card */}
           <div className="hero-featured-card animate-in">
-            <HeroStadiumCenterpiece seasonYear={settings?.season_year || 2026} />
+            <img
+              src={TPL_TROPHY_IMAGE}
+              alt="Amigos TPL Season 1 Championship Trophy"
+              className="hero-cup-bg"
+            />
+            <div className="hero-cup-scrim" aria-hidden="true" />
 
             <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
               <span className="badge badge-gold">
@@ -131,45 +136,36 @@ export function HomePage({ settings }) {
               <TplLogo size={54} compact showText={false} />
             </div>
 
-            <div className="hero-featured-overlay hero-featured-split">
-              <div>
-                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#93c5fd', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.2rem' }}>
-                  {settings?.tagline || 'THE BATTLE BEGINS'}
-                </div>
-                <h1
-                  style={{
-                    fontSize: 'clamp(2rem, 3.6vw, 3.05rem)',
-                    fontWeight: 800,
-                    lineHeight: 1.0,
-                    margin: '0 0 0.45rem',
-                    textTransform: 'uppercase',
-                    color: '#ffffff',
-                  }}
-                >
-                  TIRUPATI PREMIER LEAGUE
-                </h1>
-                <p style={{ color: 'var(--slate-200)', fontSize: '0.92rem', maxWidth: '46ch', margin: '0 0 1.1rem' }}>
-                  {settings?.about_content?.introduction ||
-                    '10 franchises, verified T20 scorecards, published auction results, and official player recruitment.'}
-                </p>
-
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', alignItems: 'center' }}>
-                  <Link to="/register" className="btn btn-gold" style={{ borderRadius: '999px' }}>
-                    Register as a Player <ArrowRight size={16} />
-                  </Link>
-                  <Link to="/teams" className="btn btn-outline" style={{ borderRadius: '999px' }}>
-                    Explore Teams
-                  </Link>
-                </div>
+            <div className="hero-featured-overlay">
+              <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#93c5fd', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.2rem' }}>
+                {settings?.tagline || 'THE BATTLE BEGINS'}
               </div>
+              <h1
+                style={{
+                  fontSize: 'clamp(1.95rem, 3.6vw, 3.1rem)',
+                  fontWeight: 800,
+                  lineHeight: 1.02,
+                  margin: '0 0 0.45rem',
+                  textTransform: 'uppercase',
+                  color: '#ffffff',
+                  textShadow: '0 2px 14px rgba(4, 14, 42, 0.65)',
+                }}
+              >
+                TIRUPATI PREMIER LEAGUE
+              </h1>
+              <p style={{ color: '#e2e8f0', fontSize: '0.92rem', maxWidth: '52ch', margin: '0 0 1rem' }}>
+                {settings?.about_content?.introduction ||
+                  '10 franchises, verified T20 scorecards, published auction results, and official player recruitment.'}
+              </p>
 
-              <Link to="/gallery" className="hero-trophy-frame" title="View Amigos TPL Season 1 Championship Trophy">
-                <img src={TPL_TROPHY_IMAGE} alt="Amigos TPL Season 1 Championship Cup" />
-                <span className="hero-trophy-caption">
-                  <Trophy size={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />
-                  Season 1 Champions Cup
-                </span>
-              </Link>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', alignItems: 'center' }}>
+                <Link to="/register" className="btn btn-gold" style={{ borderRadius: '999px' }}>
+                  Register as a Player <ArrowRight size={16} />
+                </Link>
+                <Link to="/teams" className="btn btn-outline" style={{ borderRadius: '999px' }}>
+                  Explore Teams
+                </Link>
+              </div>
             </div>
           </div>
 
