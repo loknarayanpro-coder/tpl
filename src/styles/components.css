@@ -333,8 +333,8 @@
 
 .hero-featured-split {
   display: grid;
-  grid-template-columns: 1fr 245px;
-  gap: 1.4rem;
+  grid-template-columns: 1fr 295px;
+  gap: 1.5rem;
   align-items: center;
 }
 
@@ -350,7 +350,7 @@
 
 .hero-trophy-frame img {
   width: 100%;
-  height: 205px;
+  height: 255px;
   object-fit: cover;
   object-position: center 18%;
   display: block;
@@ -367,14 +367,14 @@
   background: rgba(11, 36, 99, 0.9);
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .hero-featured-split {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
   .hero-trophy-frame img {
-    height: 180px;
-    object-position: center 25%;
+    height: 225px;
+    object-position: center 22%;
   }
 }
 
