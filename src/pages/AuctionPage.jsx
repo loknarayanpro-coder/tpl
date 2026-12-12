@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Gavel, User, ExternalLink } from 'lucide-react';
 import { NDSPORT_AUCTION_URL } from '../db/season1Data';
 import { usePageMeta } from '../utils/seo';
@@ -59,12 +60,17 @@ export function AuctionPage() {
   return (
     <div>
       <section className="page-banner">
-        <div className="container">
-          <Breadcrumbs items={[{ label: 'Auction Results' }]} />
-          <h1>Player Auction Results</h1>
-          <p style={{ color: 'var(--slate-300)', margin: 0 }}>
-            Official published TPL auction outcomes, base & sold prices, unsold pool, and final franchise squads.
-          </p>
+        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem' }}>
+          <div>
+            <Breadcrumbs items={[{ label: 'Auction Results' }]} />
+            <h1>Player Auction Results</h1>
+            <p style={{ color: 'var(--slate-300)', margin: 0 }}>
+              Official published TPL auction outcomes, base & sold prices, unsold pool, and final franchise squads.
+            </p>
+          </div>
+          <a href={NDSPORT_AUCTION_URL} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
+            ND Sport Auction Portal <ExternalLink size={14} />
+          </a>
         </div>
       </section>
 
@@ -135,13 +141,8 @@ export function AuctionPage() {
             <div className="grid grid-3">
               {filtered.map((item) => {
                 const photoUrl = item.player?.photo_path ? getPublicStorageUrl('player-photos', item.player.photo_path) : '';
-                const ndsportUrl = item.external_url || NDSPORT_AUCTION_URL;
-                const CardTag = item.status === 'sold' ? 'a' : 'div';
-                const cardProps = item.status === 'sold'
-                  ? { href: ndsportUrl, target: '_blank', rel: 'noopener noreferrer' }
-                  : {};
                 return (
-                  <CardTag key={item.id} {...cardProps} className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                  <Link key={item.id} to={`/players/${item.player_id}`} className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span className="badge badge-blue">{item.playing_category}</span>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
@@ -158,7 +159,7 @@ export function AuctionPage() {
                         <div style={{ fontSize: '0.82rem', color: 'var(--slate-400)' }}>{item.team?.name || 'Unsold / Pool'}</div>
                       </div>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '0.65rem', fontSize: '0.84rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.65rem', fontSize: '0.84rem' }}>
                       <div>
                         <span style={{ color: 'var(--slate-400)', display: 'block', fontSize: '0.72rem' }}>Base Price</span>
                         <strong>{formatCurrencyINR(item.base_price)}</strong>
@@ -168,12 +169,10 @@ export function AuctionPage() {
                         <strong style={{ color: 'var(--gold-300)' }}>{item.status === 'sold' ? formatCurrencyINR(item.sold_price) : '—'}</strong>
                       </div>
                     </div>
-                    {item.status === 'sold' && (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.3rem', fontSize: '0.76rem', color: 'var(--gold-300)', fontWeight: 700 }}>
-                        View Sold Profile on ND Sport <ExternalLink size={13} />
-                      </div>
-                    )}
-                  </CardTag>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.3rem', fontSize: '0.76rem', color: 'var(--gold-300)', fontWeight: 700 }}>
+                      View Player Profile →
+                    </div>
+                  </Link>
                 );
               })}
             </div>
@@ -218,9 +217,9 @@ export function AuctionPage() {
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--slate-200)', fontSize: '0.88rem' }}>
                     {row.players.map((p) => (
                       <li key={p.id} style={{ marginBottom: '0.3rem' }}>
-                        <a href={p.external_url || NDSPORT_AUCTION_URL} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                          <strong>{p.player?.full_name}</strong> ({p.playing_category}) — <span style={{ color: 'var(--gold-300)', fontWeight: 700 }}>{formatCurrencyINR(p.sold_price)}</span> <ExternalLink size={12} />
-                        </a>
+                        <Link to={`/players/${p.player_id}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                          <strong>{p.player?.full_name}</strong> ({p.playing_category}) — <span style={{ color: 'var(--gold-300)', fontWeight: 700 }}>{formatCurrencyINR(p.sold_price)}</span>
+                        </Link>
                       </li>
                     ))}
                   </ul>

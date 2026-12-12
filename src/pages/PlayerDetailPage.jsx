@@ -143,9 +143,9 @@ export function PlayerDetailPage() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={handleOpenNdSport}
-              className="btn btn-gold btn-sm"
+              className="btn btn-outline btn-sm"
             >
-              Open {player.full_name} on ND Sport <ExternalLink size={15} />
+              ND Sport Auction Portal <ExternalLink size={15} />
             </a>
           </div>
         )}
@@ -218,9 +218,9 @@ export function PlayerDetailPage() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={handleOpenNdSport}
-            className="btn btn-gold btn-sm"
+            className="btn btn-outline btn-sm"
           >
-            View Sold Player Auction Profile on ND Sport <ExternalLink size={15} />
+            Open Full ND Sport Auction Portal <ExternalLink size={15} />
           </a>
         </div>
       </section>
