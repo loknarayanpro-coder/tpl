@@ -5,6 +5,7 @@ import {
   CRICHEROES_TOURNAMENT_URL,
   OFFICIAL_CONTACT_EMAIL,
   OFFICIAL_CONTACT_PHONE,
+  SEASON1_ORGANISERS,
 } from '../db/season1Data';
 
 export const DEFAULT_SETTINGS = {
@@ -40,7 +41,7 @@ export const DEFAULT_SETTINGS = {
     playing_conditions: 'Standard 20-overs-per-side T20 rules apply, including powerplay restrictions (overs 1-6).',
     rules: 'All participants must adhere to the TPL Code of Conduct and age verification guidelines.',
     eligibility: 'Open to eligible cricketers aged 10-65 (guardian consent mandatory under 18).',
-    committee: [],
+    committee: SEASON1_ORGANISERS,
     ground_info: 'Matches are hosted at designated turf-wicket cricket grounds in Tirupati.',
   },
   official_documents: [],
@@ -60,13 +61,26 @@ export const DEFAULT_SETTINGS = {
   },
 };
 
+function isPlaceholderCommittee(list) {
+  if (!Array.isArray(list) || list.length === 0) return true;
+  const genericNames = new Set(['Amigos TPL Organizing Committee', 'ND Sport']);
+  return list.every((m) => !m?.photo_url && genericNames.has(String(m?.name || '').trim()));
+}
+
 function enrichContactSettings(row) {
   if (!row) return DEFAULT_SETTINGS;
   const info = row.contact_info || {};
+  const about = row.about_content || {};
   const email = info.email && !info.email.includes('.example') ? info.email : OFFICIAL_CONTACT_EMAIL;
   const phone = info.phone && !info.phone.includes('00000') ? info.phone : OFFICIAL_CONTACT_PHONE;
+  const committee = isPlaceholderCommittee(about.committee) ? SEASON1_ORGANISERS : about.committee;
+
   return {
     ...row,
+    about_content: {
+      ...about,
+      committee,
+    },
     contact_info: {
       ...info,
       email,

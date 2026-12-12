@@ -2,6 +2,7 @@ import {
   SEASON1_TEAMS,
   SEASON1_SOLD_PLAYERS_RAW,
   SEASON1_SPONSORS,
+  SEASON1_ORGANISERS,
   SEASON1_GALLERY,
   NDSPORT_AUCTION_URL,
   CRICHEROES_TOURNAMENT_URL,
@@ -10,7 +11,7 @@ import {
 } from './season1Data';
 
 const DEMO_MODE_KEY = 'tpl_demo_preview_enabled';
-const DEMO_DATA_KEY = 'tpl_amigos_s1_data_v6';
+const DEMO_DATA_KEY = 'tpl_amigos_s1_data_v7';
 
 export function isDemoModeActive() {
   try {
@@ -191,10 +192,7 @@ function createInitialDemoData() {
       playing_conditions: 'Standard 20-overs-per-side T20 rules apply, including powerplay restrictions (overs 1-6).',
       rules: 'All participants must adhere to the TPL Code of Conduct, age verification standards, and fair play charter.',
       eligibility: 'Open to eligible cricketers aged 10-65 (guardian consent mandatory for under-18 applicants).',
-      committee: [
-        { role: 'League Commissioner', name: 'Amigos TPL Organizing Committee' },
-        { role: 'Auction Partner', name: 'ND Sport' },
-      ],
+      committee: SEASON1_ORGANISERS,
       ground_info: 'Matches are hosted at designated turf-wicket cricket grounds in Tirupati and surrounding districts.',
     },
     official_documents: [],

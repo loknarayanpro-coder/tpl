@@ -357,6 +357,24 @@ export function HomePage({ settings }) {
         </div>
       </section>
 
+      {/* 4C. Tournament Organisers Executive Showcase */}
+      {(settings?.about_content?.committee || []).length > 0 && (
+        <section className="container page-section-sm">
+          <div className="section-header">
+            <div>
+              <div className="section-eyebrow">Official Leadership</div>
+              <h2 className="section-title">Tournament Organisers</h2>
+            </div>
+            <Link to="/about" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>About TPL</Link>
+          </div>
+          <div className={settings.about_content.committee.length <= 2 ? 'grid grid-2' : 'grid grid-3'}>
+            {settings.about_content.committee.map((member, idx) => (
+              <OrganiserCard key={`${member.name}-${idx}`} member={member} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* 5. Upcoming Matches (Full-Width Balanced Row) */}
       <section className="container page-section-sm">
         <div className="section-header">
@@ -490,24 +508,6 @@ export function HomePage({ settings }) {
                 <h3 style={{ margin: '0.2rem 0', fontSize: '1.06rem' }}>{ann.title}</h3>
                 <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--slate-300)' }}>{ann.body}</p>
               </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 8B. Organizing Committee */}
-      {(settings?.about_content?.committee || []).length > 0 && (
-        <section className="container page-section-sm">
-          <div className="section-header">
-            <div>
-              <div className="section-eyebrow">Leadership</div>
-              <h2 className="section-title">Tournament Organisers</h2>
-            </div>
-            <Link to="/about" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>About TPL</Link>
-          </div>
-          <div className="grid grid-4">
-            {settings.about_content.committee.map((member, idx) => (
-              <OrganiserCard key={`${member.name}-${idx}`} member={member} />
             ))}
           </div>
         </section>

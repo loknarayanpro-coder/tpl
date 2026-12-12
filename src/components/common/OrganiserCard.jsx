@@ -1,5 +1,5 @@
 import React from 'react';
-import { Phone } from 'lucide-react';
+import { Phone, ShieldCheck } from 'lucide-react';
 
 function getInitials(name = '') {
   return String(name)
@@ -13,66 +13,54 @@ function getInitials(name = '') {
 export function OrganiserCard({ member }) {
   if (!member) return null;
   const initials = getInitials(member.name);
+  const telHref = member.phone ? `tel:${String(member.phone).replace(/[^+\d]/g, '')}` : null;
 
   return (
-    <div
-      className="tpl-card tpl-card-hover"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        textAlign: 'center',
-        gap: '0.6rem',
-        padding: '1.15rem 1rem',
-        borderTop: '3px solid #1d4ed8',
-      }}
-    >
-      <div
-        style={{
-          width: 82,
-          height: 82,
-          borderRadius: '50%',
-          overflow: 'hidden',
-          border: '2px solid #93c5fd',
-          background: 'linear-gradient(145deg, #1d4ed8, #0b2463)',
-          color: '#ffffff',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontWeight: 800,
-          fontSize: '1.35rem',
-          flexShrink: 0,
-          boxShadow: '0 6px 16px rgba(11, 36, 99, 0.16)',
-        }}
-      >
+    <div className="tpl-card tpl-card-hover organiser-card">
+      <div className="organiser-portrait">
         {member.photo_url ? (
           <img
             src={member.photo_url}
             alt={member.name}
             loading="lazy"
-            style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', display: 'block' }}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 15%', display: 'block' }}
           />
         ) : (
           <span>{initials}</span>
         )}
       </div>
 
-      <span className="badge badge-gold">{member.role || 'Organiser'}</span>
-      <div style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--navy-900)', lineHeight: 1.25 }}>
-        {member.name}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: 0 }}>
+        <span className="badge badge-gold" style={{ alignSelf: 'flex-start' }}>
+          <ShieldCheck size={12} style={{ marginRight: 4 }} />
+          {member.role || 'Organiser'}
+        </span>
+        <h3 style={{ margin: 0, fontSize: '1.22rem', color: 'var(--navy-900)', lineHeight: 1.2 }}>
+          {member.name}
+        </h3>
+        {member.bio && (
+          <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--slate-400)', lineHeight: 1.45 }}>
+            {member.bio}
+          </p>
+        )}
+        {telHref && (
+          <a
+            href={telHref}
+            style={{
+              marginTop: '0.2rem',
+              fontSize: '0.84rem',
+              color: '#1d4ed8',
+              fontWeight: 700,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              alignSelf: 'flex-start',
+            }}
+          >
+            <Phone size={14} /> {member.phone}
+          </a>
+        )}
       </div>
-
-      {member.bio && (
-        <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--slate-400)', lineHeight: 1.4 }}>
-          {member.bio}
-        </p>
-      )}
-
-      {member.phone && (
-        <div style={{ marginTop: 'auto', fontSize: '0.8rem', color: '#1d4ed8', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-          <Phone size={13} /> {member.phone}
-        </div>
-      )}
     </div>
   );
 }

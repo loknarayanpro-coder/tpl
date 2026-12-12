@@ -82,7 +82,7 @@ export function AboutPage({ settings }) {
             <Link to="/contact" className="btn btn-outline btn-sm">Contact Secretariat</Link>
           </div>
           {(about.committee || []).length > 0 ? (
-            <div className="grid grid-3">
+            <div className={about.committee.length <= 2 ? 'grid grid-2' : 'grid grid-3'}>
               {about.committee.map((m, i) => (
                 <OrganiserCard key={`${m.name}-${i}`} member={m} />
               ))}

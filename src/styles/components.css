@@ -416,6 +416,45 @@
   }
 }
 
+.organiser-card {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  gap: 1.15rem;
+  align-items: center;
+  padding: 1.1rem;
+  border-top: 4px solid #1d4ed8;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f6ff 100%);
+}
+
+.organiser-portrait {
+  width: 148px;
+  height: 184px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid #bfdbfe;
+  background: linear-gradient(145deg, #1d4ed8, #0b2463);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 2rem;
+  flex-shrink: 0;
+  box-shadow: 0 10px 24px rgba(11, 36, 99, 0.18);
+}
+
+@media (max-width: 520px) {
+  .organiser-card {
+    grid-template-columns: 112px 1fr;
+    gap: 0.9rem;
+    padding: 0.95rem;
+  }
+  .organiser-portrait {
+    width: 112px;
+    height: 144px;
+  }
+}
+
 /* Latest News Broadcast Strip */
 .news-carousel-track {
   display: grid;

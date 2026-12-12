@@ -384,6 +384,23 @@ export const SEASON1_SPONSORS = [
   },
 ];
 
+export const SEASON1_ORGANISERS = [
+  {
+    name: 'Amigos TPL Organiser',
+    role: 'Founder & Tournament Organiser',
+    phone: '+91 9100198100',
+    bio: 'Amigos TPL Season 1 Organizing Committee — Operations, Franchises & Match Coordination.',
+    photo_url: '/images/organisers/organiser-1.jpg',
+  },
+  {
+    name: 'Amigos TPL Co-Organiser',
+    role: 'Tournament Organiser & Operations',
+    phone: '+91 9100198100',
+    bio: 'Amigos TPL Season 1 Organizing Committee — Player Registrations, Auction & League Governance.',
+    photo_url: '/images/organisers/organiser-2.jpg',
+  },
+];
+
 export const SEASON1_GALLERY = [
   {
     id: 'gal-trophy',
