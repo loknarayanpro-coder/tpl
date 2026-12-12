@@ -17,7 +17,7 @@ CREATE OR REPLACE FUNCTION public.attach_player_document(
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_pin_hash TEXT;
@@ -277,7 +277,7 @@ CREATE OR REPLACE FUNCTION public.enforce_scorer_match_scope()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 BEGIN
   IF auth.uid() IS NOT NULL AND NOT public.is_admin(auth.uid()) THEN
@@ -306,7 +306,7 @@ CREATE OR REPLACE FUNCTION public.rate_limit_contact_message()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 BEGIN
   IF NOT public.check_rate_limit('contact:' || public.get_client_ip_hash(), 5, 900) THEN

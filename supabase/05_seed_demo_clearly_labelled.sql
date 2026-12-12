@@ -5,7 +5,9 @@
 -- Run only if you want sample 10 teams, players, auction, fixtures & scorecards.
 -- ============================================================================
 
-DO $$
+SET search_path TO public, extensions;
+
+DO $
 DECLARE
   t1 UUID; t2 UUID; t3 UUID; t4 UUID; t5 UUID;
   t6 UUID; t7 UUID; t8 UUID; t9 UUID; t10 UUID;

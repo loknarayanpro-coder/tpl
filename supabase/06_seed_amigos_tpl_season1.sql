@@ -4,7 +4,9 @@
 -- Run this in Supabase SQL Editor after 01..04 scripts.
 -- ============================================================================
 
-DO $$
+SET search_path TO public, extensions;
+
+DO $
 DECLARE
   v_team_id UUID;
   v_player_id UUID;
