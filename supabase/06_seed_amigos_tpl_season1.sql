@@ -6,7 +6,7 @@
 
 SET search_path TO public, extensions;
 
-DO $
+DO $$
 DECLARE
   v_team_id UUID;
   v_player_id UUID;

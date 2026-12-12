@@ -1538,7 +1538,7 @@ CREATE POLICY "admin_manage_storage" ON storage.objects
 
 SET search_path TO public, extensions;
 
-DO $
+DO $$
 DECLARE
   v_team_id UUID;
   v_player_id UUID;
