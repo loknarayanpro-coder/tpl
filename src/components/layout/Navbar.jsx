@@ -9,7 +9,6 @@ const PRIMARY_NAV = [
   { to: '/gallery', label: 'Videos & Gallery' },
   { to: '/matches', label: 'Matches' },
   { to: '/teams', label: 'Teams' },
-  { to: '/stats', label: 'Stats' },
   { to: '/auction', label: 'Auction' },
   { to: '/players', label: 'Players' },
 ];

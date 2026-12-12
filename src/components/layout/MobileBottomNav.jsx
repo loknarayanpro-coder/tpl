@@ -1,12 +1,12 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Home, Shield, Calendar, BarChart3, UserPlus } from 'lucide-react';
+import { Home, Shield, Calendar, Users, UserPlus } from 'lucide-react';
 
 const MOBILE_TABS = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/teams', label: 'Teams', icon: Shield },
   { to: '/matches', label: 'Matches', icon: Calendar },
-  { to: '/stats', label: 'Stats', icon: BarChart3 },
+  { to: '/players', label: 'Players', icon: Users },
   { to: '/register', label: 'Register', icon: UserPlus },
 ];
 

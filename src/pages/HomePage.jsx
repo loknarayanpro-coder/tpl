@@ -240,31 +240,9 @@ export function HomePage({ settings }) {
         )}
       </section>
 
-      {/* 3. Tournament Countdown & Quick Stats Strip */}
+      {/* 3. Tournament Countdown */}
       <section className="container page-section-sm">
-        <div className="grid grid-2" style={{ alignItems: 'stretch' }}>
-          <Countdown targetDatetime={settings?.start_datetime} seasonYear={settings?.season_year || 2026} />
-          <div className="tpl-card" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem', textAlign: 'center', alignContent: 'center' }}>
-            <div>
-              <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--gold-300)' }}>
-                {data.teams.length || settings?.team_count || 10}
-              </div>
-              <div style={{ fontSize: '0.74rem', color: 'var(--slate-400)', textTransform: 'uppercase' }}>Franchises</div>
-            </div>
-            <div>
-              <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--gold-300)' }}>
-                T{settings?.overs_per_innings || 20}
-              </div>
-              <div style={{ fontSize: '0.74rem', color: 'var(--slate-400)', textTransform: 'uppercase' }}>Format</div>
-            </div>
-            <div>
-              <div className="font-display" style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--gold-300)' }}>
-                {data.players.length}
-              </div>
-              <div style={{ fontSize: '0.74rem', color: 'var(--slate-400)', textTransform: 'uppercase' }}>Verified Players</div>
-            </div>
-          </div>
-        </div>
+        <Countdown targetDatetime={settings?.start_datetime} seasonYear={settings?.season_year || 2026} />
       </section>
 
       {/* 4. Featured Teams (10 Franchises with Team-Color Accent Glow) */}

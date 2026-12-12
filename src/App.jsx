@@ -19,7 +19,6 @@ import { AuctionPage } from './pages/AuctionPage';
 import { MatchesPage } from './pages/MatchesPage';
 import { FixturesPage } from './pages/FixturesPage';
 import { PointsTablePage } from './pages/PointsTablePage';
-import { StatsPage } from './pages/StatsPage';
 import { ScorecardPage } from './pages/ScorecardPage';
 import { NewsPage } from './pages/NewsPage';
 import { NewsDetailPage } from './pages/NewsDetailPage';
@@ -84,7 +83,6 @@ export default function App() {
                 <Route path="/matches/:id/scorecard" element={<ScorecardPage />} />
                 <Route path="/fixtures" element={<FixturesPage settings={settings} />} />
                 <Route path="/points-table" element={<PointsTablePage settings={settings} />} />
-                <Route path="/stats" element={<StatsPage />} />
                 <Route path="/news" element={<NewsPage />} />
                 <Route path="/news/:slug" element={<NewsDetailPage />} />
                 <Route path="/gallery" element={<GalleryPage />} />

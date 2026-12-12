@@ -46,7 +46,6 @@ export function Footer({ settings }) {
               <li><Link to="/matches">Match Centre</Link></li>
               <li><Link to="/fixtures">Fixtures & Schedule</Link></li>
               <li><Link to="/points-table">Points Table</Link></li>
-              <li><Link to="/stats">Player Statistics</Link></li>
             </ul>
           </div>
 
