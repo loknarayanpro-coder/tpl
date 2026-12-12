@@ -44,7 +44,7 @@ export function Navbar({ settings }) {
       <div className="container tpl-nav-inner">
         <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
           <Link to="/" onClick={() => setMobileOpen(false)} aria-label="Tirupati Premier League Home">
-            <TplLogo size={42} />
+            <TplLogo size={46} showText={false} />
           </Link>
 
           <ul className="tpl-nav-links">

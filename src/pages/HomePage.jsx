@@ -10,6 +10,7 @@ import { Countdown } from '../components/common/Countdown';
 import { CardSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { TeamEmblem } from '../assets/teamLogos';
+import { TplLogo } from '../assets/tplLogo';
 import { HeroRayBursts, HeroStadiumCenterpiece, BroadcastCardArtwork } from '../assets/broadcastArt';
 import { MatchCard } from '../components/cricket/MatchCard';
 import { PlayerCard } from '../components/cricket/PlayerCard';
@@ -122,10 +123,11 @@ export function HomePage({ settings }) {
           <div className="hero-featured-card animate-in">
             <HeroStadiumCenterpiece seasonYear={settings?.season_year || 2026} />
 
-            <div style={{ position: 'relative', zIndex: 2 }}>
+            <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
               <span className="badge badge-gold">
                 Official T20 League • {settings?.season_year || 2026}
               </span>
+              <TplLogo size={54} compact showText={false} />
             </div>
 
             <div className="hero-featured-overlay">

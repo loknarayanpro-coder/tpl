@@ -14,7 +14,7 @@ export function Footer({ settings }) {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <TplLogo size={46} />
+            <TplLogo size={58} showText={false} />
             <p style={{ color: 'var(--slate-400)', fontSize: '0.88rem', marginTop: '0.9rem', maxWidth: '34ch' }}>
               Official digital cricket management platform for the Tirupati Premier League (TPL) — 10 franchises, verified scorecards, and transparent talent recruitment.
             </p>

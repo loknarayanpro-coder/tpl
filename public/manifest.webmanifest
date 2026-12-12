@@ -1,7 +1,7 @@
 {
   "name": "Tirupati Premier League (TPL)",
-  "short_name": "TPL T20",
-  "description": "Official Tirupati Premier League T20 Cricket platform — Teams, Player Registration, Auction Results, Fixtures, Scorecards, Points Table & Stats.",
+  "short_name": "Amigos TPL",
+  "description": "Official Tirupati Premier League T20 Cricket platform — Teams, Player Registration, Auction Results, Fixtures, Scorecards & Points Table.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f3f6fc",
@@ -9,10 +9,16 @@
   "orientation": "portrait-primary",
   "icons": [
     {
+      "src": "/tpl-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     }
   ]
 }
