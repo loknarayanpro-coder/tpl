@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calendar } from 'lucide-react';
+import { Calendar, ExternalLink } from 'lucide-react';
 import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { MatchCard } from '../components/cricket/MatchCard';
@@ -7,6 +7,7 @@ import { CardSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { getMatches } from '../services/matchService';
 import { getTeams } from '../services/teamService';
+import { CRICHEROES_TOURNAMENT_URL } from '../db/season1Data';
 
 const STAGES = [
   { value: '', label: 'All Stages' },
@@ -53,10 +54,22 @@ export function FixturesPage({ settings }) {
       <section className="page-banner">
         <div className="container">
           <Breadcrumbs items={[{ label: 'Fixtures & Schedule' }]} />
-          <h1>Fixtures & Schedule</h1>
-          <p style={{ color: 'var(--slate-300)', margin: 0 }}>
-            Full TPL tournament schedule across League, Playoffs, Semi-Finals, and Final.
-          </p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem' }}>
+            <div>
+              <h1>Fixtures & Schedule</h1>
+              <p style={{ color: 'var(--slate-300)', margin: 0 }}>
+                Full TPL tournament schedule across League, Playoffs, Semi-Finals, and Final.
+              </p>
+            </div>
+            <a
+              href={CRICHEROES_TOURNAMENT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-gold btn-sm"
+            >
+              Follow Tournament on CricHeroes <ExternalLink size={14} />
+            </a>
+          </div>
         </div>
       </section>
 

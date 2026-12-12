@@ -4,10 +4,13 @@ import {
   SEASON1_SPONSORS,
   SEASON1_GALLERY,
   NDSPORT_AUCTION_URL,
+  CRICHEROES_TOURNAMENT_URL,
+  OFFICIAL_CONTACT_EMAIL,
+  OFFICIAL_CONTACT_PHONE,
 } from './season1Data';
 
 const DEMO_MODE_KEY = 'tpl_demo_preview_enabled';
-const DEMO_DATA_KEY = 'tpl_amigos_s1_data_v5';
+const DEMO_DATA_KEY = 'tpl_amigos_s1_data_v6';
 
 export function isDemoModeActive() {
   try {
@@ -196,10 +199,17 @@ function createInitialDemoData() {
     },
     official_documents: [],
     contact_info: {
-      email: 'contact@tirupatipremierleague.example',
-      phone: '+91 00000 00000',
+      email: OFFICIAL_CONTACT_EMAIL,
+      phone: OFFICIAL_CONTACT_PHONE,
       address: 'TPL Secretariat, Tirupati, Andhra Pradesh, India',
-      social: { instagram: '', youtube: '', twitter: '', facebook: '' },
+      social: {
+        cricheroes: CRICHEROES_TOURNAMENT_URL,
+        ndsport: NDSPORT_AUCTION_URL,
+        instagram: '',
+        youtube: '',
+        twitter: '',
+        facebook: '',
+      },
       faqs: [
         { q: 'Where can I view individual sold player auction profiles?', a: 'Click any sold player on the Auction Results page or Homepage Auction Updates to open their ND Sport profile.' },
         { q: 'How do I register as a player?', a: 'Complete the Player Registration Portal at /register and save your Registration ID and Verification Code.' },

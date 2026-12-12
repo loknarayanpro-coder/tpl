@@ -4,6 +4,7 @@ import { FileDown, Shield, Award, MapPin, Users } from 'lucide-react';
 import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { SponsorLogoBox } from '../components/common/SponsorLogoBox';
+import { OrganiserCard } from '../components/common/OrganiserCard';
 import { TPL_TROPHY_IMAGE, TPL_SCHEDULE_POSTER_IMAGE } from '../db/season1Data';
 import { getSponsors, getGallery } from '../services/contentService';
 import { sanitizeExternalUrl } from '../utils/validators';
@@ -75,30 +76,28 @@ export function AboutPage({ settings }) {
           </div>
         </div>
 
-        <div className="grid grid-2">
-          <div className="tpl-card">
-            <h3><Users size={18} style={{ verticalAlign: 'middle', color: 'var(--gold-400)' }} /> Organizing Committee</h3>
-            {(about.committee || []).length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-                {about.committee.map((m, i) => (
-                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.06)', paddingBottom: '0.4rem' }}>
-                    <span style={{ color: 'var(--gold-300)', fontWeight: 600 }}>{m.role}</span>
-                    <span style={{ color: 'var(--slate-200)' }}>{m.name}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p style={{ color: 'var(--slate-400)', margin: 0 }}>Organizing committee directory managed via Admin Dashboard.</p>
-            )}
+        <div className="tpl-card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
+            <h3 style={{ margin: 0 }}><Users size={18} style={{ verticalAlign: 'middle', color: 'var(--gold-400)' }} /> Organizing Committee & League Officials</h3>
+            <Link to="/contact" className="btn btn-outline btn-sm">Contact Secretariat</Link>
           </div>
+          {(about.committee || []).length > 0 ? (
+            <div className="grid grid-3">
+              {about.committee.map((m, i) => (
+                <OrganiserCard key={`${m.name}-${i}`} member={m} />
+              ))}
+            </div>
+          ) : (
+            <p style={{ color: 'var(--slate-400)', margin: 0 }}>Organizing committee directory managed via Admin Dashboard (/admin/content → Organisers).</p>
+          )}
+        </div>
 
-          <div className="tpl-card">
-            <h3><MapPin size={18} style={{ verticalAlign: 'middle', color: 'var(--gold-400)' }} /> Cricket Ground Information</h3>
-            <p style={{ color: 'var(--slate-200)', fontWeight: 600, marginBottom: '0.35rem' }}>
-              {settings?.venue_name} — {settings?.venue_city}
-            </p>
-            <p style={{ color: 'var(--slate-300)', margin: 0 }}>{about.ground_info}</p>
-          </div>
+        <div className="tpl-card">
+          <h3><MapPin size={18} style={{ verticalAlign: 'middle', color: 'var(--gold-400)' }} /> Cricket Ground Information</h3>
+          <p style={{ color: 'var(--slate-200)', fontWeight: 600, marginBottom: '0.35rem' }}>
+            {settings?.venue_name} — {settings?.venue_city}
+          </p>
+          <p style={{ color: 'var(--slate-300)', margin: 0 }}>{about.ground_info}</p>
         </div>
 
         {/* Downloadable Official Documents */}

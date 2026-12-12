@@ -1,17 +1,30 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send, HelpCircle } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, HelpCircle, ExternalLink } from 'lucide-react';
 import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { useToast } from '../components/common/ToastContext';
 import { validateContactForm, sanitizeExternalUrl } from '../utils/validators';
 import { submitContactMessage } from '../services/contentService';
+import {
+  OFFICIAL_CONTACT_EMAIL,
+  OFFICIAL_CONTACT_PHONE,
+  CRICHEROES_TOURNAMENT_URL,
+  NDSPORT_AUCTION_URL,
+} from '../db/season1Data';
 
 export function ContactPage({ settings }) {
   usePageMeta('Contact Us', 'Contact the Tirupati Premier League Secretariat and read frequently asked questions.');
   const toast = useToast();
   const info = settings?.contact_info || {};
   const faqs = info.faqs || [];
-  const social = Object.entries(info.social || {}).map(([k, v]) => [k, sanitizeExternalUrl(v)]).filter(([, v]) => Boolean(v));
+  const email = info.email && !info.email.includes('.example') ? info.email : OFFICIAL_CONTACT_EMAIL;
+  const phone = info.phone && !info.phone.includes('00000') ? info.phone : OFFICIAL_CONTACT_PHONE;
+  const mergedSocial = {
+    cricheroes: CRICHEROES_TOURNAMENT_URL,
+    ndsport: NDSPORT_AUCTION_URL,
+    ...(info.social || {}),
+  };
+  const social = Object.entries(mergedSocial).map(([k, v]) => [k, sanitizeExternalUrl(v)]).filter(([, v]) => Boolean(v));
 
   const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [errors, setErrors] = useState({});
@@ -90,10 +103,12 @@ export function ContactPage({ settings }) {
               <h3>Official Contact Details</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem', color: 'var(--slate-200)', fontSize: '0.92rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  <Mail size={17} color="var(--gold-400)" /> {info.email || 'contact@tirupatipremierleague.example'}
+                  <Mail size={17} color="var(--gold-400)" />
+                  <a href={`mailto:${email}`} style={{ fontWeight: 600 }}>{email}</a>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  <Phone size={17} color="var(--gold-400)" /> {info.phone || '+91 00000 00000 (Editable Placeholder)'}
+                  <Phone size={17} color="var(--gold-400)" />
+                  <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} style={{ fontWeight: 600 }}>{phone}</a>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}>
                   <MapPin size={17} color="var(--gold-400)" style={{ flexShrink: 0, marginTop: 3 }} />
@@ -101,12 +116,22 @@ export function ContactPage({ settings }) {
                 </div>
               </div>
               {social.length > 0 && (
-                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1rem' }}>
-                  {social.map(([net, url]) => (
-                    <a key={net} href={url} target="_blank" rel="noopener noreferrer" className="badge badge-blue" style={{ textTransform: 'capitalize' }}>
-                      {net}
-                    </a>
-                  ))}
+                <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap', marginTop: '1rem' }}>
+                  {social.map(([net, url]) => {
+                    const label = net === 'cricheroes' ? 'Follow on CricHeroes' : net === 'ndsport' ? 'ND Sport Auction' : net;
+                    return (
+                      <a
+                        key={net}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-outline btn-sm"
+                        style={{ textTransform: net === 'cricheroes' || net === 'ndsport' ? 'none' : 'capitalize' }}
+                      >
+                        {label} <ExternalLink size={13} />
+                      </a>
+                    );
+                  })}
                 </div>
               )}
             </div>

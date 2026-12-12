@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Save } from 'lucide-react';
+import { Plus, Trash2, Save, ArrowUp, ArrowDown, Edit3 } from 'lucide-react';
 import { usePageMeta } from '../../utils/seo';
 import { useToast } from '../../components/common/ToastContext';
 import {
@@ -13,7 +13,7 @@ import { uploadFileToBucket } from '../../services/storageService';
 import { formatDate } from '../../utils/formatters';
 
 export function AdminContent({ settings, onSettingsUpdated }) {
-  usePageMeta('Content & About TPL Management', 'Manage News, Announcements, Gallery, Sponsors, and About TPL information.');
+  usePageMeta('Content & About TPL Management', 'Manage News, Announcements, Gallery, Sponsors, Organisers, and About TPL information.');
   const toast = useToast();
   const [tab, setTab] = useState('news');
   const [news, setNews] = useState([]);
@@ -22,6 +22,8 @@ export function AdminContent({ settings, onSettingsUpdated }) {
   const [sponsors, setSponsors] = useState([]);
 
   const [aboutForm, setAboutForm] = useState(settings?.about_content || {});
+  const [newOrganiser, setNewOrganiser] = useState({ name: '', role: 'Chief Organiser', phone: '', bio: '', photo_url: '' });
+  const [editingOrgIdx, setEditingOrgIdx] = useState(null);
   const [newArticle, setNewArticle] = useState({ title: '', category: 'Tournament', excerpt: '', content: '', author_name: 'TPL Media Desk', image_url: '', is_published: true });
   const [newAnn, setNewAnn] = useState({ title: '', category: 'Tournament', body: '', is_pinned: false, is_published: true });
   const [newGallery, setNewGallery] = useState({ title: '', category: 'Tournament', media_type: 'image', media_url: '', caption: '', is_published: true });
@@ -43,6 +45,20 @@ export function AdminContent({ settings, onSettingsUpdated }) {
       const res = await uploadFileToBucket(bucket, file, 'media');
       setter(res.previewUrl || res.path);
       toast.success('Media uploaded.');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const committeeList = Array.isArray(aboutForm?.committee) ? aboutForm.committee : [];
+
+  const saveCommittee = async (nextCommittee, successMsg = 'Organisers updated.') => {
+    try {
+      const nextAbout = { ...(aboutForm || {}), committee: nextCommittee };
+      const updated = await updateTournamentSettings({ about_content: nextAbout });
+      setAboutForm(nextAbout);
+      onSettingsUpdated?.(updated);
+      toast.success(successMsg);
     } catch (err) {
       toast.error(err.message);
     }
@@ -73,6 +89,7 @@ export function AdminContent({ settings, onSettingsUpdated }) {
         <button type="button" className={`tab-btn ${tab === 'announcements' ? 'active' : ''}`} onClick={() => setTab('announcements')}>Announcements ({announcements.length})</button>
         <button type="button" className={`tab-btn ${tab === 'gallery' ? 'active' : ''}`} onClick={() => setTab('gallery')}>Gallery ({gallery.length})</button>
         <button type="button" className={`tab-btn ${tab === 'sponsors' ? 'active' : ''}`} onClick={() => setTab('sponsors')}>Sponsors ({sponsors.length})</button>
+        <button type="button" className={`tab-btn ${tab === 'organisers' ? 'active' : ''}`} onClick={() => setTab('organisers')}>Organisers ({committeeList.length})</button>
         <button type="button" className={`tab-btn ${tab === 'about' ? 'active' : ''}`} onClick={() => setTab('about')}>About TPL</button>
       </div>
 
@@ -311,6 +328,191 @@ export function AdminContent({ settings, onSettingsUpdated }) {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {tab === 'organisers' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <form
+            className="tpl-card tpl-card-gold"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!newOrganiser.name.trim() || !newOrganiser.role.trim()) {
+                toast.error('Please enter both name and role.');
+                return;
+              }
+              const entry = {
+                name: newOrganiser.name.trim(),
+                role: newOrganiser.role.trim(),
+                phone: newOrganiser.phone.trim(),
+                bio: newOrganiser.bio.trim(),
+                photo_url: newOrganiser.photo_url.trim(),
+              };
+              const next =
+                editingOrgIdx !== null
+                  ? committeeList.map((item, idx) => (idx === editingOrgIdx ? entry : item))
+                  : [...committeeList, entry];
+              await saveCommittee(next, editingOrgIdx !== null ? 'Organiser updated.' : 'Organiser added.');
+              setNewOrganiser({ name: '', role: 'Chief Organiser', phone: '', bio: '', photo_url: '' });
+              setEditingOrgIdx(null);
+            }}
+          >
+            <h3>{editingOrgIdx !== null ? 'Edit Organiser' : 'Add Organiser / Committee Member'}</h3>
+            <div className="form-grid">
+              <div className="form-group">
+                <label className="form-label">Full Name <span className="req">*</span></label>
+                <input
+                  required
+                  className="form-control"
+                  placeholder="e.g., Loknarayan Reddy"
+                  value={newOrganiser.name}
+                  onChange={(e) => setNewOrganiser({ ...newOrganiser, name: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Role / Designation <span className="req">*</span></label>
+                <input
+                  required
+                  list="tpl-organiser-roles"
+                  className="form-control"
+                  placeholder="e.g., Chief Organiser"
+                  value={newOrganiser.role}
+                  onChange={(e) => setNewOrganiser({ ...newOrganiser, role: e.target.value })}
+                />
+                <datalist id="tpl-organiser-roles">
+                  <option value="Founder & Chief Organiser" />
+                  <option value="Tournament President" />
+                  <option value="League Commissioner" />
+                  <option value="Vice President" />
+                  <option value="General Secretary" />
+                  <option value="Treasurer" />
+                  <option value="Technical & Match Director" />
+                  <option value="Media & Auction Coordinator" />
+                </datalist>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Phone Number (optional)</label>
+                <input
+                  type="tel"
+                  className="form-control"
+                  placeholder="+91 9XXXXXXXXX"
+                  value={newOrganiser.phone}
+                  onChange={(e) => setNewOrganiser({ ...newOrganiser, phone: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Upload Photo (optional)</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="form-control"
+                  onChange={(e) => uploadMedia('gallery-media', e.target.files?.[0], (url) => setNewOrganiser((p) => ({ ...p, photo_url: url })))}
+                />
+              </div>
+              <div className="form-group full">
+                <label className="form-label">Short Bio / Responsibility (optional)</label>
+                <input
+                  className="form-control"
+                  placeholder="e.g., Leads league operations, ground coordination, and player registrations."
+                  value={newOrganiser.bio}
+                  onChange={(e) => setNewOrganiser({ ...newOrganiser, bio: e.target.value })}
+                />
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '0.6rem', marginTop: '0.85rem', flexWrap: 'wrap' }}>
+              <button type="submit" className="btn btn-gold btn-sm">
+                <Plus size={14} /> {editingOrgIdx !== null ? 'Save Changes' : 'Add Organiser'}
+              </button>
+              {editingOrgIdx !== null && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => {
+                    setEditingOrgIdx(null);
+                    setNewOrganiser({ name: '', role: 'Chief Organiser', phone: '', bio: '', photo_url: '' });
+                  }}
+                >
+                  Cancel Edit
+                </button>
+              )}
+            </div>
+          </form>
+
+          {committeeList.length > 0 ? (
+            <div className="grid grid-3">
+              {committeeList.map((member, idx) => (
+                <div key={`${member.name}-${idx}`} className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                    {member.photo_url && (
+                      <img src={member.photo_url} alt={member.name} style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', border: '2px solid #93c5fd' }} />
+                    )}
+                    <div>
+                      <span className="badge badge-gold">{member.role}</span>
+                      <div style={{ fontWeight: 700, marginTop: '0.2rem' }}>{member.name}</div>
+                      {member.phone && <div style={{ fontSize: '0.78rem', color: 'var(--slate-400)' }}>{member.phone}</div>}
+                    </div>
+                  </div>
+                  {member.bio && <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--slate-300)' }}>{member.bio}</p>}
+                  <div style={{ display: 'flex', gap: '0.4rem', marginTop: 'auto', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      disabled={idx === 0}
+                      onClick={() => {
+                        const copy = [...committeeList];
+                        [copy[idx - 1], copy[idx]] = [copy[idx], copy[idx - 1]];
+                        saveCommittee(copy, 'Order updated.');
+                      }}
+                    >
+                      <ArrowUp size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      disabled={idx === committeeList.length - 1}
+                      onClick={() => {
+                        const copy = [...committeeList];
+                        [copy[idx], copy[idx + 1]] = [copy[idx + 1], copy[idx]];
+                        saveCommittee(copy, 'Order updated.');
+                      }}
+                    >
+                      <ArrowDown size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => {
+                        setEditingOrgIdx(idx);
+                        setNewOrganiser({
+                          name: member.name || '',
+                          role: member.role || 'Organiser',
+                          phone: member.phone || '',
+                          bio: member.bio || '',
+                          photo_url: member.photo_url || '',
+                        });
+                      }}
+                    >
+                      <Edit3 size={13} /> Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm"
+                      onClick={() => {
+                        const next = committeeList.filter((_, i) => i !== idx);
+                        saveCommittee(next, 'Organiser removed.');
+                      }}
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="tpl-card" style={{ color: 'var(--slate-400)', textAlign: 'center' }}>
+              No organisers added yet. Use the form above to add committee members.
+            </div>
+          )}
         </div>
       )}
 

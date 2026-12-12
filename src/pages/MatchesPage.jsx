@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Activity, Calendar, Trophy } from 'lucide-react';
+import { Activity, Calendar, Trophy, ExternalLink } from 'lucide-react';
 import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { MatchCard } from '../components/cricket/MatchCard';
 import { CardSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { getMatches } from '../services/matchService';
+import { CRICHEROES_TOURNAMENT_URL } from '../db/season1Data';
 
 export function MatchesPage({ settings }) {
   usePageMeta('Match Centre', 'Live match centre, upcoming matches, and verified completed match results for TPL.');
@@ -29,10 +30,22 @@ export function MatchesPage({ settings }) {
       <section className="page-banner">
         <div className="container">
           <Breadcrumbs items={[{ label: 'Match Centre' }]} />
-          <h1>Match Centre</h1>
-          <p style={{ color: 'var(--slate-300)', margin: 0 }}>
-            Official TPL upcoming matches, verified results, scorecards, and authorized live scoring updates.
-          </p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem' }}>
+            <div>
+              <h1>Match Centre</h1>
+              <p style={{ color: 'var(--slate-300)', margin: 0 }}>
+                Official TPL upcoming matches, verified results, scorecards, and authorized live scoring updates.
+              </p>
+            </div>
+            <a
+              href={CRICHEROES_TOURNAMENT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-gold btn-sm"
+            >
+              Follow Matches on CricHeroes <ExternalLink size={14} />
+            </a>
+          </div>
         </div>
       </section>
 

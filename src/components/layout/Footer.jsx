@@ -2,11 +2,23 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { TplLogo } from '../../assets/tplLogo';
 import { sanitizeExternalUrl } from '../../utils/validators';
-import { Mail, Phone, MapPin } from 'lucide-react';
+import {
+  OFFICIAL_CONTACT_EMAIL,
+  OFFICIAL_CONTACT_PHONE,
+  CRICHEROES_TOURNAMENT_URL,
+  NDSPORT_AUCTION_URL,
+} from '../../db/season1Data';
+import { Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
 
 export function Footer({ settings }) {
   const contact = settings?.contact_info || {};
-  const social = contact.social || {};
+  const social = {
+    cricheroes: CRICHEROES_TOURNAMENT_URL,
+    ndsport: NDSPORT_AUCTION_URL,
+    ...(contact.social || {}),
+  };
+  const email = contact.email && !contact.email.includes('.example') ? contact.email : OFFICIAL_CONTACT_EMAIL;
+  const phone = contact.phone && !contact.phone.includes('00000') ? contact.phone : OFFICIAL_CONTACT_PHONE;
   const year = new Date().getFullYear();
 
   return (
@@ -22,6 +34,7 @@ export function Footer({ settings }) {
               {Object.entries(social).map(([network, rawUrl]) => {
                 const safe = sanitizeExternalUrl(rawUrl);
                 if (!safe) return null;
+                const label = network === 'cricheroes' ? 'CricHeroes' : network === 'ndsport' ? 'ND Sport Auction' : network;
                 return (
                   <a
                     key={network}
@@ -29,9 +42,9 @@ export function Footer({ settings }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="badge badge-blue"
-                    style={{ textTransform: 'capitalize' }}
+                    style={{ textTransform: network === 'cricheroes' || network === 'ndsport' ? 'none' : 'capitalize', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
                   >
-                    {network}
+                    {label} <ExternalLink size={11} />
                   </a>
                 );
               })}
@@ -65,10 +78,12 @@ export function Footer({ settings }) {
             <div className="footer-heading">Secretariat</div>
             <ul className="footer-links">
               <li style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <Mail size={14} color="var(--gold-400)" /> {contact.email || 'contact@tirupatipremierleague.example'}
+                <Mail size={14} color="var(--gold-400)" />
+                <a href={`mailto:${email}`}>{email}</a>
               </li>
               <li style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <Phone size={14} color="var(--gold-400)" /> {contact.phone || '+91 00000 00000 (Placeholder)'}
+                <Phone size={14} color="var(--gold-400)" />
+                <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a>
               </li>
               <li style={{ display: 'flex', alignItems: 'flex-start', gap: '0.4rem' }}>
                 <MapPin size={14} color="var(--gold-400)" style={{ flexShrink: 0, marginTop: 3 }} />

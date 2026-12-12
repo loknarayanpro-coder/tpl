@@ -1,5 +1,11 @@
 import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { getDemoDb, saveDemoDb, isDemoModeActive } from '../db/demoStore';
+import {
+  NDSPORT_AUCTION_URL,
+  CRICHEROES_TOURNAMENT_URL,
+  OFFICIAL_CONTACT_EMAIL,
+  OFFICIAL_CONTACT_PHONE,
+} from '../db/season1Data';
 
 export const DEFAULT_SETTINGS = {
   id: 1,
@@ -39,18 +45,45 @@ export const DEFAULT_SETTINGS = {
   },
   official_documents: [],
   contact_info: {
-    email: 'contact@tirupatipremierleague.example',
-    phone: '+91 00000 00000 (Official Placeholder)',
+    email: OFFICIAL_CONTACT_EMAIL,
+    phone: OFFICIAL_CONTACT_PHONE,
     address: 'TPL Secretariat, Tirupati, Andhra Pradesh, India',
-    social: { instagram: '', youtube: '', twitter: '', facebook: '' },
+    social: {
+      cricheroes: CRICHEROES_TOURNAMENT_URL,
+      ndsport: NDSPORT_AUCTION_URL,
+      instagram: '',
+      youtube: '',
+      twitter: '',
+      facebook: '',
+    },
     faqs: [],
   },
 };
 
+function enrichContactSettings(row) {
+  if (!row) return DEFAULT_SETTINGS;
+  const info = row.contact_info || {};
+  const email = info.email && !info.email.includes('.example') ? info.email : OFFICIAL_CONTACT_EMAIL;
+  const phone = info.phone && !info.phone.includes('00000') ? info.phone : OFFICIAL_CONTACT_PHONE;
+  return {
+    ...row,
+    contact_info: {
+      ...info,
+      email,
+      phone,
+      social: {
+        cricheroes: CRICHEROES_TOURNAMENT_URL,
+        ndsport: NDSPORT_AUCTION_URL,
+        ...(info.social || {}),
+      },
+    },
+  };
+}
+
 export async function getTournamentSettings() {
   if (!isSupabaseConfigured || !supabase) {
     if (isDemoModeActive()) {
-      return getDemoDb().settings;
+      return enrichContactSettings(getDemoDb().settings);
     }
     return DEFAULT_SETTINGS;
   }
@@ -62,7 +95,7 @@ export async function getTournamentSettings() {
     .maybeSingle();
 
   if (error) throw error;
-  return data || DEFAULT_SETTINGS;
+  return enrichContactSettings(data);
 }
 
 export async function updateTournamentSettings(updates) {

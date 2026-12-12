@@ -11,6 +11,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { TeamEmblem } from '../assets/teamLogos';
 import { TplLogo } from '../assets/tplLogo';
 import { SponsorLogoBox } from '../components/common/SponsorLogoBox';
+import { OrganiserCard } from '../components/common/OrganiserCard';
 import { TPL_TROPHY_IMAGE, TPL_SCHEDULE_POSTER_IMAGE } from '../db/season1Data';
 import { HeroRayBursts, BroadcastCardArtwork } from '../assets/broadcastArt';
 import { MatchCard } from '../components/cricket/MatchCard';
@@ -494,6 +495,24 @@ export function HomePage({ settings }) {
         </section>
       )}
 
+      {/* 8B. Organizing Committee */}
+      {(settings?.about_content?.committee || []).length > 0 && (
+        <section className="container page-section-sm">
+          <div className="section-header">
+            <div>
+              <div className="section-eyebrow">Leadership</div>
+              <h2 className="section-title">Tournament Organisers</h2>
+            </div>
+            <Link to="/about" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>About TPL</Link>
+          </div>
+          <div className="grid grid-4">
+            {settings.about_content.committee.map((member, idx) => (
+              <OrganiserCard key={`${member.name}-${idx}`} member={member} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* 9. Sponsors & Partners */}
       <section className="container page-section">
         <div className="section-header">
@@ -526,11 +545,21 @@ export function HomePage({ settings }) {
 
         {socialLinks.length > 0 && (
           <div style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            {socialLinks.map(([net, url]) => (
-              <a key={net} href={url} target="_blank" rel="noopener noreferrer" className="badge badge-blue" style={{ textTransform: 'capitalize' }}>
-                {net}
-              </a>
-            ))}
+            {socialLinks.map(([net, url]) => {
+              const label = net === 'cricheroes' ? 'Follow on CricHeroes' : net === 'ndsport' ? 'ND Sport Auction Portal' : net;
+              return (
+                <a
+                  key={net}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="badge badge-blue"
+                  style={{ textTransform: net === 'cricheroes' || net === 'ndsport' ? 'none' : 'capitalize' }}
+                >
+                  {label}
+                </a>
+              );
+            })}
           </div>
         )}
       </section>
