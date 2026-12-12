@@ -119,16 +119,6 @@ export function HeroStadiumCenterpiece({ seasonYear = 2026 }) {
         TPL {seasonYear}
       </text>
 
-      {/* Championship Silver-White & Blue Trophy */}
-      <g transform="translate(565, 58)">
-        <ellipse cx="115" cy="242" rx="68" ry="12" fill="#93c5fd" fillOpacity="0.28" />
-        <path d="M72 34H158V104C158 148 139 178 115 184C91 178 72 148 72 104V34Z" fill="url(#silverCup)" fillOpacity="0.94" stroke="#ffffff" strokeWidth="2.5" />
-        <path d="M72 50H36C36 86 52 108 72 112M158 50H194C194 86 178 108 158 112" stroke="url(#silverCup)" strokeWidth="7" strokeLinecap="round" />
-        <rect x="103" y="184" width="24" height="36" fill="url(#silverCup)" />
-        <path d="M74 220H156L164 240H66L74 220Z" fill="url(#silverCup)" stroke="#ffffff" strokeWidth="1.8" />
-        <path d="M104 72V122M115 66V122M126 72V122" stroke="#0b2463" strokeWidth="3.5" strokeLinecap="round" opacity="0.5" />
-      </g>
-
       <rect width="900" height="460" fill="url(#scrimBottom)" />
     </svg>
   );
