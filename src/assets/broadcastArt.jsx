@@ -124,111 +124,66 @@ export function HeroStadiumCenterpiece({ seasonYear = 2026 }) {
   );
 }
 
+const CARD_MEDIA_MAP = {
+  registration: '/images/cards/player-entry.jpg',
+  auction: '/images/cards/auction-list.jpg',
+  teams: '/images/cards/franchises-squads.jpg',
+  match: '/images/cards/match-centre.jpg',
+  trophy: '/images/tpl-trophy.jpg',
+};
+
 /**
- * Distinct 16:9 Broadcast Card Thumbnails (Royal Blue & Crisp White)
+ * Custom 16:9 Broadcast Card Thumbnails (Generated Photography + Royal Blue Framing)
  */
-export function BroadcastCardArtwork({ variant = 'trophy', label = 'TPL 2026', badge = '' }) {
+export function BroadcastCardArtwork({ variant = 'trophy', label = 'TPL 2026', badge = '', compact = false }) {
+  const imageSrc = CARD_MEDIA_MAP[variant] || CARD_MEDIA_MAP.trophy;
+  const imgPosition = variant === 'registration' || variant === 'trophy' ? 'center 22%' : 'center center';
+
   return (
-    <svg
-      viewBox="0 0 320 180"
-      xmlns="http://www.w3.org/2000/svg"
-      style={{ width: '100%', height: '100%', display: 'block' }}
-      preserveAspectRatio="xMidYMid slice"
+    <div
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        overflow: 'hidden',
+        background: '#0b2463',
+      }}
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id={`bg-${variant}`} x1="0" y1="0" x2="1" y2="1">
-          {variant === 'auction' && (<><stop offset="0%" stopColor="#1d4ed8" /><stop offset="100%" stopColor="#0b2463" /></>)}
-          {variant === 'registration' && (<><stop offset="0%" stopColor="#2563eb" /><stop offset="100%" stopColor="#0f2c7a" /></>)}
-          {variant === 'teams' && (<><stop offset="0%" stopColor="#1e40af" /><stop offset="100%" stopColor="#081b4b" /></>)}
-          {variant === 'match' && (<><stop offset="0%" stopColor="#1644b0" /><stop offset="100%" stopColor="#091d52" /></>)}
-          {(variant === 'trophy' || !['auction', 'registration', 'teams', 'match'].includes(variant)) && (
-            <><stop offset="0%" stopColor="#2563eb" /><stop offset="100%" stopColor="#0b2463" /></>
+      <img
+        src={imageSrc}
+        alt=""
+        loading="lazy"
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition: imgPosition,
+          display: 'block',
+        }}
+      />
+      {!compact && label && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'linear-gradient(180deg, rgba(11,36,99,0.05) 35%, rgba(8,22,62,0.88) 100%)',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'flex-end',
+            padding: '0.6rem 0.75rem',
+          }}
+        >
+          {badge && (
+            <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#bfdbfe', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              {badge}
+            </span>
           )}
-        </linearGradient>
-      </defs>
-
-      <rect width="320" height="180" fill={`url(#bg-${variant})`} />
-
-      {variant === 'registration' && (
-        <g opacity="0.95">
-          <circle cx="255" cy="90" r="64" fill="#ffffff" fillOpacity="0.1" stroke="#93c5fd" strokeOpacity="0.45" />
-          <path d="M255 44L286 56V86C286 106 273 121 255 128C237 121 224 106 224 86V56L255 44Z" fill="#ffffff" fillOpacity="0.92" stroke="#93c5fd" strokeWidth="2" />
-          <path d="M244 86L252 94L268 76" stroke="#1d4ed8" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-        </g>
+          <span style={{ fontSize: '0.96rem', fontWeight: 800, color: '#ffffff', textTransform: 'uppercase', letterSpacing: '0.02em', lineHeight: 1.15 }}>
+            {label}
+          </span>
+        </div>
       )}
-
-      {variant === 'auction' && (
-        <g opacity="0.95">
-          <circle cx="245" cy="90" r="66" fill="#ffffff" fillOpacity="0.1" />
-          <rect x="215" y="54" width="52" height="24" rx="5" transform="rotate(-25 215 54)" fill="#ffffff" stroke="#93c5fd" strokeWidth="2" />
-          <rect x="242" y="75" width="12" height="62" rx="4" transform="rotate(-25 242 75)" fill="#dbeafe" />
-          <rect x="198" y="132" width="84" height="12" rx="6" fill="#93c5fd" fillOpacity="0.7" />
-        </g>
-      )}
-
-      {variant === 'teams' && (
-        <g opacity="0.95">
-          <circle cx="245" cy="90" r="62" fill="#ffffff" fillOpacity="0.1" />
-          {[
-            { x: 205, y: 48, c: '#ffffff' },
-            { x: 245, y: 42, c: '#93c5fd' },
-            { x: 285, y: 48, c: '#dbeafe' },
-            { x: 225, y: 92, c: '#60a5fa' },
-            { x: 265, y: 92, c: '#ffffff' },
-          ].map((s, idx) => (
-            <path
-              key={idx}
-              d={`M${s.x} ${s.y}L${s.x + 16} ${s.y + 6}V${s.y + 20}C${s.x + 16} ${s.y + 30} ${s.x + 8} ${s.y + 37} ${s.x} ${s.y + 40}C${s.x - 8} ${s.y + 37} ${s.x - 16} ${s.y + 30} ${s.x - 16} ${s.y + 20}V${s.y + 6}L${s.x} ${s.y}Z`}
-              fill={s.c}
-              stroke="#0b2463"
-              strokeWidth="1.4"
-              strokeOpacity="0.55"
-            />
-          ))}
-        </g>
-      )}
-
-      {variant === 'match' && (
-        <g opacity="0.95">
-          <path d="M170 180 L250 92 L320 180 Z" fill="#ffffff" fillOpacity="0.12" />
-          <path d="M235 66V134M250 60V134M265 66V134" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" />
-          <path d="M231 63L250 57L269 63" stroke="#93c5fd" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="288" cy="78" r="14" fill="#ffffff" stroke="#60a5fa" strokeWidth="2.5" />
-        </g>
-      )}
-
-      {(variant === 'trophy' || !['auction', 'registration', 'teams', 'match'].includes(variant)) && (
-        <g opacity="0.95">
-          <circle cx="248" cy="90" r="64" fill="#ffffff" fillOpacity="0.1" stroke="#93c5fd" strokeOpacity="0.4" />
-          <path d="M224 52H272V86C272 104 261 117 248 120C235 117 224 104 224 86V52Z" fill="#ffffff" stroke="#93c5fd" strokeWidth="2" />
-          <path d="M224 60H208C208 76 215 86 224 88M272 60H288C288 76 281 86 272 88" stroke="#dbeafe" strokeWidth="3.5" strokeLinecap="round" />
-          <path d="M248 120V138M230 138H266" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" />
-        </g>
-      )}
-
-      <text
-        x="18"
-        y="86"
-        fill="#bfdbfe"
-        fontSize="14"
-        fontWeight="700"
-        fontFamily="Barlow Condensed, sans-serif"
-        letterSpacing="1.6"
-      >
-        {(badge || 'TPL T20').toUpperCase()}
-      </text>
-      <text
-        x="18"
-        y="114"
-        fill="#ffffff"
-        fontSize="24"
-        fontWeight="800"
-        fontFamily="Barlow Condensed, sans-serif"
-        letterSpacing="0.6"
-      >
-        {label.toUpperCase().slice(0, 20)}
-      </text>
-    </svg>
+    </div>
   );
 }

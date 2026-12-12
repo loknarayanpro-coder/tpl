@@ -177,7 +177,7 @@ export function HomePage({ settings }) {
                   {story.title}
                 </div>
                 <div className="hero-story-thumb">
-                  <BroadcastCardArtwork variant={story.variant} label={story.artLabel} badge={story.artBadge} />
+                  <BroadcastCardArtwork variant={story.variant} label={story.artLabel} badge={story.artBadge} compact />
                 </div>
               </Link>
             ))}
