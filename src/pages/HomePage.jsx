@@ -80,13 +80,16 @@ export function HomePage({ settings }) {
     .map(([k, v]) => [k, sanitizeExternalUrl(v)])
     .filter(([, v]) => Boolean(v));
 
+  const registrationOpen = settings?.registration_open === true;
   const sidebarStories = [
     {
       to: '/register',
-      title: `TPL ${settings?.season_year || 2026} Player Registration Portal Open`,
+      title: registrationOpen
+        ? `TPL Season 2 Player Registration Portal Open`
+        : 'Registrations Temporarily Closed for Season 2 — Unlocking Soon',
       variant: 'registration',
-      artLabel: 'PLAYER ENTRY',
-      artBadge: 'APPLY NOW',
+      artLabel: 'SEASON 2 ENTRY',
+      artBadge: registrationOpen ? 'APPLY NOW' : 'UNLOCKING SOON',
     },
     {
       to: '/auction',
@@ -161,7 +164,7 @@ export function HomePage({ settings }) {
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', alignItems: 'center' }}>
                 <Link to="/register" className="btn btn-gold" style={{ borderRadius: '999px' }}>
-                  Register as a Player <ArrowRight size={16} />
+                  {registrationOpen ? 'Register as a Player' : 'Season 2 Registration Info'} <ArrowRight size={16} />
                 </Link>
                 <Link to="/teams" className="btn btn-outline" style={{ borderRadius: '999px' }}>
                   Explore Teams
@@ -185,6 +188,33 @@ export function HomePage({ settings }) {
           </div>
         </div>
       </section>
+
+      {/* Season 2 Registration Status Notice */}
+      {!registrationOpen && (
+        <section className="container" style={{ paddingTop: '1.25rem' }}>
+          <div
+            className="tpl-card tpl-card-gold"
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.85rem',
+              padding: '0.95rem 1.2rem',
+              borderLeft: '4px solid #1d4ed8',
+            }}
+          >
+            <div style={{ fontSize: '0.92rem', color: 'var(--navy-900)', fontWeight: 600 }}>
+              <span className="badge badge-gold" style={{ marginRight: '0.6rem' }}>Season 2</span>
+              Registrations are temporarily closed for Season 2 and will unlock soon. For more information, contact the organiser (
+              <a href="tel:+919100198100" style={{ color: '#1d4ed8', fontWeight: 700 }}>+91 9100198100</a>).
+            </div>
+            <Link to="/contact" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
+              Contact Organiser
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* 2. Latest News Horizontal Broadcast Carousel */}
       <section className="container page-section-sm" style={{ paddingTop: '2rem' }}>

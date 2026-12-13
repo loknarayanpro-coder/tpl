@@ -134,6 +134,12 @@ export function RegisterPage({ settings }) {
   };
 
   if (!registrationOpen) {
+    const primaryOrg = (settings?.about_content?.committee || []).find((m) => m.phone || m.email) || {
+      name: 'Karthik Mathaiah',
+      phone: settings?.contact_info?.phone || '+91 9100198100',
+      email: settings?.contact_info?.email || 'manatirupaticricketplayers@gmail.com',
+    };
+    const telHref = primaryOrg.phone ? `tel:${String(primaryOrg.phone).replace(/[^+\d]/g, '')}` : null;
     return (
       <div>
         <section className="page-banner">
@@ -143,13 +149,42 @@ export function RegisterPage({ settings }) {
           </div>
         </section>
         <section className="container page-section">
-          <div className="tpl-card tpl-card-gold" style={{ maxWidth: 640, margin: '0 auto', textAlign: 'center', padding: '2.5rem' }}>
-            <ShieldAlert size={42} color="var(--gold-400)" style={{ margin: '0 auto 1rem' }} />
-            <h2>Player Registrations Currently Closed</h2>
-            <p style={{ color: 'var(--slate-300)' }}>
-              Registrations for the current TPL window are closed. Already applied? Track your application status below.
+          <div className="tpl-card tpl-card-gold" style={{ maxWidth: 660, margin: '0 auto', textAlign: 'center', padding: '2.25rem 1.5rem' }}>
+            <ShieldAlert size={44} color="var(--gold-400)" style={{ margin: '0 auto 0.9rem' }} />
+            <span className="badge badge-gold" style={{ marginBottom: '0.7rem' }}>Season 2 Update</span>
+            <h2 style={{ marginBottom: '0.6rem' }}>Registrations Are Temporarily Closed for Season 2</h2>
+            <p style={{ color: 'var(--slate-300)', fontSize: '0.96rem', maxWidth: '48ch', margin: '0 auto 1.25rem' }}>
+              Player registrations for Season 2 will unlock soon. For more information, please contact the tournament organiser.
             </p>
-            <Link to="/register/status" className="btn btn-gold">Check Application Status</Link>
+            <div
+              style={{
+                background: '#eef4ff',
+                border: '1px solid #bfdbfe',
+                borderRadius: '12px',
+                padding: '0.95rem 1.1rem',
+                margin: '0 auto 1.35rem',
+                maxWidth: 420,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.35rem',
+              }}
+            >
+              <div style={{ fontWeight: 800, color: '#0b2463' }}>{primaryOrg.name || 'Tournament Organiser'}</div>
+              {telHref && (
+                <a href={telHref} style={{ color: '#1d4ed8', fontWeight: 700, fontSize: '0.94rem' }}>
+                  Phone: {primaryOrg.phone}
+                </a>
+              )}
+              {primaryOrg.email && (
+                <a href={`mailto:${primaryOrg.email}`} style={{ color: '#0b2463', fontWeight: 600, fontSize: '0.86rem', wordBreak: 'break-word' }}>
+                  Email: {primaryOrg.email}
+                </a>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: '0.65rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <Link to="/contact" className="btn btn-gold">Contact Organiser</Link>
+              <Link to="/register/status" className="btn btn-outline">Check Application Status</Link>
+            </div>
           </div>
         </section>
       </div>

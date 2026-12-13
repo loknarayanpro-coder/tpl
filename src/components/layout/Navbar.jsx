@@ -119,11 +119,9 @@ export function Navbar({ settings }) {
             </button>
           )}
 
-          {settings?.registration_open !== false && (
-            <Link to="/register" className="btn btn-gold btn-sm" style={{ minHeight: 36, borderRadius: '999px' }}>
-              Register
-            </Link>
-          )}
+          <Link to="/register" className="btn btn-gold btn-sm" style={{ minHeight: 36, borderRadius: '999px' }}>
+            {settings?.registration_open ? 'Register' : 'Season 2 Reg'}
+          </Link>
 
           {isScorerOrAdmin ? (
             <Link to="/admin" className="btn btn-royal btn-sm" style={{ minHeight: 36, borderRadius: '999px' }}>
@@ -177,7 +175,7 @@ export function Navbar({ settings }) {
             </NavLink>
           ))}
           <Link to="/register" onClick={() => setMobileOpen(false)} className="btn btn-gold" style={{ marginTop: '0.5rem' }}>
-            Register as a Player
+            {settings?.registration_open ? 'Register as a Player' : 'Season 2 Registration Info'}
           </Link>
           {isScorerOrAdmin ? (
             <Link to="/admin" onClick={() => setMobileOpen(false)} className="btn btn-royal">

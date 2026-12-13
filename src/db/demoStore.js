@@ -11,7 +11,7 @@ import {
 } from './season1Data';
 
 const DEMO_MODE_KEY = 'tpl_demo_preview_enabled';
-const DEMO_DATA_KEY = 'tpl_s1_data_v8';
+const DEMO_DATA_KEY = 'tpl_s1_data_v9';
 
 export function isDemoModeActive() {
   try {
@@ -98,8 +98,8 @@ function createInitialDemoData() {
     },
     {
       id: 'an2',
-      title: 'Player Registration Portal Open',
-      body: 'Aspiring cricketers can submit applications online through the TPL Player Registration Portal.',
+      title: 'Season 2 Player Registrations — Unlocking Soon',
+      body: 'Registrations are temporarily closed for Season 2 and will unlock soon. For more information, contact the organiser (+91 9100198100).',
       category: 'Registration',
       priority: 2,
       is_pinned: false,
@@ -135,10 +135,10 @@ function createInitialDemoData() {
     },
     {
       id: 'n3',
-      title: 'Player Registration Portal Open for Upcoming Trials',
+      title: 'Season 2 Player Registrations Opening Soon',
       slug: 'player-registration-portal-open',
-      excerpt: 'Register online and track your application status securely using your Registration ID and Verification Code.',
-      content: 'Players can apply via /register and monitor application status at /register/status.',
+      excerpt: 'Registrations are temporarily closed for Season 2 and will unlock soon. Contact the organiser for details.',
+      content: 'Registrations are temporarily closed for Season 2 and will unlock soon. For more information, contact Karthik Mathaiah at +91 9100198100 or manatirupaticricketplayers@gmail.com.',
       category: 'Registration',
       author_name: 'TPL Media Desk',
       is_featured: false,
@@ -174,11 +174,12 @@ function createInitialDemoData() {
     points_loss: 0,
     points_no_result: 1,
     playoff_spots: 4,
-    registration_open: true,
+    registration_open: false,
     live_scoring_enabled: false,
     maintenance_mode: false,
     maintenance_message: 'Scheduled maintenance in progress.',
     about_content: {
+      registration_configured: true,
       introduction: 'Tirupati Premier League (TPL) unites 10 competitive franchises and 200 auctioned players in a premier T20 cricket championship.',
       vision: 'To build a transparent, merit-driven cricket ecosystem that discovers grassroots talent and delivers thrilling T20 cricket.',
       mission: 'Provide professional infrastructure, fair player selection, verified scoring, and structured franchise competition across 10 teams.',

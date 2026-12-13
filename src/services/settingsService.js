@@ -23,7 +23,7 @@ export const DEFAULT_SETTINGS = {
   points_loss: 0,
   points_no_result: 1,
   playoff_spots: 4,
-  registration_open: true,
+  registration_open: false,
   live_scoring_enabled: false,
   maintenance_mode: false,
   maintenance_message: 'The Tirupati Premier League portal is undergoing scheduled maintenance.',
@@ -91,10 +91,12 @@ function enrichContactSettings(row) {
   const introduction = !rawIntro || /amigos tpl/i.test(rawIntro)
     ? DEFAULT_SETTINGS.about_content.introduction
     : rawIntro;
+  const registrationOpen = Boolean(about.registration_configured) ? Boolean(row.registration_open) : false;
 
   return {
     ...row,
     tagline,
+    registration_open: registrationOpen,
     about_content: {
       ...about,
       introduction,

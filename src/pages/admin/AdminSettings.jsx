@@ -40,6 +40,10 @@ export function AdminSettings({ settings, onSettingsUpdated }) {
         live_scoring_enabled: Boolean(form.live_scoring_enabled),
         maintenance_mode: Boolean(form.maintenance_mode),
         maintenance_message: form.maintenance_message,
+        about_content: {
+          ...(form.about_content || {}),
+          registration_configured: true,
+        },
         contact_info: form.contact_info,
       });
       onSettingsUpdated?.(updated);
