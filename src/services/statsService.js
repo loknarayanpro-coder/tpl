@@ -1,7 +1,23 @@
 import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { getDemoDb, isDemoModeActive } from '../db/demoStore';
-import { resolveTeamLogoUrl } from '../db/season1Data';
+import { resolveTeamLogoUrl, SEASON1_TEAMS, SEASON1_POINTS_TABLE } from '../db/season1Data';
 import { calcNetRunRate, ballsToOversString } from '../utils/cricketMath';
+
+function mapSeason1Standings(teamsSource = []) {
+  const byCode = new Map(
+    (teamsSource.length > 0 ? teamsSource : SEASON1_TEAMS).map((t) => [
+      String(t.short_code || '').toUpperCase(),
+      {
+        ...t,
+        logo_url: resolveTeamLogoUrl({ logoUrl: t.logo_url, slug: t.slug, shortCode: t.short_code }),
+      },
+    ])
+  );
+  return SEASON1_POINTS_TABLE.map((row) => ({
+    ...row,
+    team: byCode.get(row.short_code) || SEASON1_TEAMS.find((t) => t.short_code === row.short_code) || {},
+  }));
+}
 
 export async function getPointsTable(season = 2026) {
   if (!isSupabaseConfigured || !supabase) {
@@ -11,6 +27,9 @@ export async function getPointsTable(season = 2026) {
     const leagueMatches = db.matches.filter(
       (m) => m.is_verified && ['league', 'group_a', 'group_b'].includes(m.stage) && ['completed', 'no_result'].includes(m.status)
     );
+    if (leagueMatches.length === 0) {
+      return mapSeason1Standings(db.teams);
+    }
 
     const rows = db.teams.filter((t) => t.is_published).map((team) => {
       const teamMatches = leagueMatches.filter((m) => m.team_a_id === team.id || m.team_b_id === team.id);
@@ -74,20 +93,28 @@ export async function getPointsTable(season = 2026) {
     .order('net_run_rate', { ascending: false });
 
   if (error) throw error;
-  if (data && data.length > 0) {
-    return data.map((row) => ({
-      ...row,
-      team: row.team
-        ? {
-            ...row.team,
-            logo_url: resolveTeamLogoUrl({
-              logoUrl: row.team.logo_url,
-              slug: row.team.slug,
-              shortCode: row.team.short_code,
-            }),
-          }
-        : row.team,
-    }));
+  const hasRecordedMatches = (data || []).some((row) => Number(row.matches_played || 0) > 0);
+  if (data && data.length > 0 && hasRecordedMatches) {
+    const metaByCode = new Map(SEASON1_POINTS_TABLE.map((s) => [s.short_code, s]));
+    return data.map((row) => {
+      const code = String(row.team?.short_code || '').toUpperCase();
+      const s1 = metaByCode.get(code);
+      return {
+        ...row,
+        group_name: row.group_name || s1?.group_name || '',
+        last_5: row.last_5 || s1?.last_5 || '',
+        team: row.team
+          ? {
+              ...row.team,
+              logo_url: resolveTeamLogoUrl({
+                logoUrl: row.team.logo_url,
+                slug: row.team.slug,
+                shortCode: row.team.short_code,
+              }),
+            }
+          : row.team,
+      };
+    });
   }
 
   const { data: pubTeams } = await supabase
@@ -96,24 +123,7 @@ export async function getPointsTable(season = 2026) {
     .eq('is_published', true)
     .order('name');
 
-  return (pubTeams || []).map((t) => ({
-    team_id: t.id,
-    team: {
-      ...t,
-      logo_url: resolveTeamLogoUrl({ logoUrl: t.logo_url, slug: t.slug, shortCode: t.short_code }),
-    },
-    matches_played: 0,
-    won: 0,
-    lost: 0,
-    no_result: 0,
-    runs_for: 0,
-    balls_faced: 0,
-    runs_against: 0,
-    balls_bowled: 0,
-    points: 0,
-    net_run_rate: 0,
-    is_qualified: false,
-  }));
+  return mapSeason1Standings(pubTeams || []);
 }
 
 export async function getPlayerStatistics() {

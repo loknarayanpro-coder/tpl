@@ -384,6 +384,19 @@ export const SEASON1_SPONSORS = [
   },
 ];
 
+export const SEASON1_POINTS_TABLE = [
+  { team_id: 't-r11', short_code: 'R11', group_name: 'Pool A', matches_played: 4, won: 4, lost: 0, no_result: 0, runs_for: 494, balls_faced: 331, runs_against: 408, balls_bowled: 408, points: 8, net_run_rate: 2.955, is_qualified: true, last_5: 'W-W-W-W' },
+  { team_id: 't-sks', short_code: 'SKS', group_name: 'Pool B', matches_played: 4, won: 3, lost: 0, no_result: 1, runs_for: 445, balls_faced: 340, runs_against: 382, balls_bowled: 360, points: 7, net_run_rate: 1.486, is_qualified: true, last_5: 'W-W-W' },
+  { team_id: 't-aec', short_code: 'AEC', group_name: 'Pool A', matches_played: 4, won: 3, lost: 1, no_result: 0, runs_for: 482, balls_faced: 359, runs_against: 470, balls_bowled: 390, points: 6, net_run_rate: 0.825, is_qualified: true, last_5: 'W-W-L-W' },
+  { team_id: 't-pvt', short_code: 'PVT', group_name: 'Pool B', matches_played: 4, won: 2, lost: 1, no_result: 1, runs_for: 428, balls_faced: 325, runs_against: 350, balls_bowled: 337, points: 5, net_run_rate: 1.670, is_qualified: true, last_5: 'W-W-L' },
+  { team_id: 't-ptc', short_code: 'PTC', group_name: 'Pool B', matches_played: 4, won: 1, lost: 2, no_result: 1, runs_for: 398, balls_faced: 349, runs_against: 423, balls_bowled: 356, points: 3, net_run_rate: -0.287, is_qualified: false, last_5: 'L-W-L' },
+  { team_id: 't-srr', short_code: 'SRR', group_name: 'Pool B', matches_played: 4, won: 1, lost: 2, no_result: 1, runs_for: 380, balls_faced: 351, runs_against: 458, balls_bowled: 340, points: 3, net_run_rate: -1.587, is_qualified: false, last_5: 'L-L-W' },
+  { team_id: 't-sac', short_code: 'SAC', group_name: 'Pool A', matches_played: 4, won: 1, lost: 2, no_result: 1, runs_for: 353, balls_faced: 288, runs_against: 328, balls_bowled: 278, points: 3, net_run_rate: 0.275, is_qualified: false, last_5: 'L-L-W' },
+  { team_id: 't-csk', short_code: 'CSK', group_name: 'Pool B', matches_played: 4, won: 1, lost: 3, no_result: 0, runs_for: 589, balls_faced: 464, runs_against: 627, balls_bowled: 436, points: 2, net_run_rate: -1.012, is_qualified: false, last_5: 'L-W-L-L' },
+  { team_id: 't-dcc', short_code: 'DCC', group_name: 'Pool A', matches_played: 4, won: 1, lost: 3, no_result: 0, runs_for: 372, balls_faced: 352, runs_against: 439, balls_bowled: 362, points: 2, net_run_rate: -0.935, is_qualified: false, last_5: 'L-W-L-L' },
+  { team_id: 't-rkt', short_code: 'RKT', group_name: 'Pool A', matches_played: 4, won: 0, lost: 3, no_result: 1, runs_for: 358, balls_faced: 360, runs_against: 414, balls_bowled: 252, points: 1, net_run_rate: -3.890, is_qualified: false, last_5: 'L-L-L' },
+];
+
 export const SEASON1_ORGANISERS = [
   {
     name: 'Karthik Mathaiah',

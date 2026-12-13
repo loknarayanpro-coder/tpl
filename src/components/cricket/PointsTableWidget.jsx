@@ -54,14 +54,21 @@ export function PointsTableWidget({ rows = [], compact = false }) {
                       size={28}
                       name={t.name}
                     />
-                    <span>{compact ? (t.short_code || t.name) : t.name}</span>
+                    <span style={{ display: 'inline-flex', flexDirection: 'column', lineHeight: 1.2 }}>
+                      <span>{compact ? (t.short_code || t.name) : t.name}</span>
+                      {row.group_name && (
+                        <span style={{ fontSize: '0.7rem', color: 'var(--slate-400)', fontWeight: 600 }}>
+                          {row.group_name}
+                        </span>
+                      )}
+                    </span>
                   </Link>
                 </td>
                 <td>{row.matches_played}</td>
                 <td><strong style={{ color: '#059669' }}>{row.won}</strong></td>
                 <td><strong style={{ color: row.lost > 0 ? '#dc2626' : 'inherit' }}>{row.lost}</strong></td>
                 <td>{row.no_result}</td>
-                <td style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                <td style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', fontWeight: 600 }}>
                   {formatTeamScore(row.runs_for, row.balls_faced)}
                 </td>
                 {!compact && (

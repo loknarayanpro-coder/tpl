@@ -26,4 +26,54 @@ VALUES
   ('10 Official Franchises Ready for TPL Season 1', '10-official-franchises-ready-season-1', 'Meet all 10 teams competing in the Tirupati Premier League.', 'Browse each franchise page under /teams to inspect their full roster and category breakdown.', 'Team', 'TPL Media Desk', FALSE, TRUE)
 ON CONFLICT (slug) DO NOTHING;
 
-SELECT public.recalculate_points_table(2026);
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.matches WHERE is_verified = TRUE LIMIT 1) THEN
+    PERFORM public.recalculate_points_table(2026);
+  ELSE
+    INSERT INTO public.points_table (
+      season, team_id, matches_played, won, lost, no_result,
+      points, runs_for, balls_faced, runs_against, balls_bowled, net_run_rate, is_qualified
+    )
+    SELECT
+      2026,
+      t.id,
+      s.matches_played,
+      s.won,
+      s.lost,
+      s.no_result,
+      s.points,
+      s.runs_for,
+      s.balls_faced,
+      s.runs_against,
+      s.balls_bowled,
+      s.net_run_rate,
+      s.is_qualified
+    FROM (
+      VALUES
+        ('R11', 4, 4, 0, 0, 8, 494, 331, 408, 408, 2.955::numeric(7,3), TRUE),
+        ('SKS', 4, 3, 0, 1, 7, 445, 340, 382, 360, 1.486::numeric(7,3), TRUE),
+        ('AEC', 4, 3, 1, 0, 6, 482, 359, 470, 390, 0.825::numeric(7,3), TRUE),
+        ('PVT', 4, 2, 1, 1, 5, 428, 325, 350, 337, 1.670::numeric(7,3), TRUE),
+        ('PTC', 4, 1, 2, 1, 3, 398, 349, 423, 356, -0.287::numeric(7,3), FALSE),
+        ('SRR', 4, 1, 2, 1, 3, 380, 351, 458, 340, -1.587::numeric(7,3), FALSE),
+        ('SAC', 4, 1, 2, 1, 3, 353, 288, 328, 278, 0.275::numeric(7,3), FALSE),
+        ('CSK', 4, 1, 3, 0, 2, 589, 464, 627, 436, -1.012::numeric(7,3), FALSE),
+        ('DCC', 4, 1, 3, 0, 2, 372, 352, 439, 362, -0.935::numeric(7,3), FALSE),
+        ('RKT', 4, 0, 3, 1, 1, 358, 360, 414, 252, -3.890::numeric(7,3), FALSE)
+    ) AS s(short_code, matches_played, won, lost, no_result, points, runs_for, balls_faced, runs_against, balls_bowled, net_run_rate, is_qualified)
+    JOIN public.teams t ON t.short_code = s.short_code
+    ON CONFLICT (season, team_id) DO UPDATE SET
+      matches_played = EXCLUDED.matches_played,
+      won = EXCLUDED.won,
+      lost = EXCLUDED.lost,
+      no_result = EXCLUDED.no_result,
+      points = EXCLUDED.points,
+      runs_for = EXCLUDED.runs_for,
+      balls_faced = EXCLUDED.balls_faced,
+      runs_against = EXCLUDED.runs_against,
+      balls_bowled = EXCLUDED.balls_bowled,
+      net_run_rate = EXCLUDED.net_run_rate,
+      is_qualified = EXCLUDED.is_qualified;
+  END IF;
+END $$;
