@@ -1,5 +1,5 @@
 import React from 'react';
-import { Phone, ShieldCheck } from 'lucide-react';
+import { Phone, Mail, ShieldCheck } from 'lucide-react';
 
 function getInitials(name = '') {
   return String(name)
@@ -14,6 +14,7 @@ export function OrganiserCard({ member }) {
   if (!member) return null;
   const initials = getInitials(member.name);
   const telHref = member.phone ? `tel:${String(member.phone).replace(/[^+\d]/g, '')}` : null;
+  const mailHref = member.email ? `mailto:${String(member.email).trim()}` : null;
 
   return (
     <div className="tpl-card tpl-card-hover organiser-card">
@@ -42,22 +43,42 @@ export function OrganiserCard({ member }) {
             {member.bio}
           </p>
         )}
-        {telHref && (
-          <a
-            href={telHref}
-            style={{
-              marginTop: '0.2rem',
-              fontSize: '0.84rem',
-              color: '#1d4ed8',
-              fontWeight: 700,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              alignSelf: 'flex-start',
-            }}
-          >
-            <Phone size={14} /> {member.phone}
-          </a>
+        {(telHref || mailHref) && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.28rem', marginTop: '0.2rem' }}>
+            {telHref && (
+              <a
+                href={telHref}
+                style={{
+                  fontSize: '0.84rem',
+                  color: '#1d4ed8',
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  alignSelf: 'flex-start',
+                }}
+              >
+                <Phone size={14} /> {member.phone}
+              </a>
+            )}
+            {mailHref && (
+              <a
+                href={mailHref}
+                style={{
+                  fontSize: '0.8rem',
+                  color: '#0b2463',
+                  fontWeight: 600,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  alignSelf: 'flex-start',
+                  wordBreak: 'break-word',
+                }}
+              >
+                <Mail size={14} color="#1d4ed8" /> {member.email}
+              </a>
+            )}
+          </div>
         )}
       </div>
     </div>

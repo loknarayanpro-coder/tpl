@@ -26,7 +26,7 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
       >
         <img
           src="/tpl-logo.jpg"
-          alt="Amigos TPL — Tirupati Premier League Season 1"
+          alt="Tirupati Premier League (TPL) — Season 1"
           style={{
             height,
             width: 'auto',
@@ -46,7 +46,7 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
               color: '#ffffff',
             }}
           >
-            AMIGOS <span style={{ color: '#93c5fd' }}>TPL</span>
+            TIRUPATI <span style={{ color: '#93c5fd' }}>TPL</span>
           </div>
           <div
             style={{
@@ -57,7 +57,7 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
               textTransform: 'uppercase',
             }}
           >
-            Season 1
+            Premier League
           </div>
         </div>
       )}

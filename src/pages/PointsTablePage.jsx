@@ -26,7 +26,7 @@ export function PointsTablePage({ settings }) {
           <Breadcrumbs items={[{ label: 'Points Table' }]} />
           <h1>Official Points Table</h1>
           <p style={{ color: 'var(--slate-300)', margin: 0 }}>
-            Standings automatically computed from verified match results (Win: {settings?.points_win ?? 2} pts, NR: {settings?.points_no_result ?? 1} pt). Top {settings?.playoff_spots ?? 4} qualify for Playoffs.
+            Ranked by Points, Wins, Team Score (Runs For), and Net Run Rate (Win: {settings?.points_win ?? 2} pts, NR: {settings?.points_no_result ?? 1} pt). Top {settings?.playoff_spots ?? 4} qualify for Playoffs.
           </p>
         </div>
       </section>

@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { getDemoDb, isDemoModeActive } from '../db/demoStore';
+import { resolveTeamLogoUrl } from '../db/season1Data';
 import { calcNetRunRate, ballsToOversString } from '../utils/cricketMath';
 
 export async function getPointsTable(season = 2026) {
@@ -46,13 +47,17 @@ export async function getPointsTable(season = 2026) {
         won,
         lost,
         no_result: nr,
+        runs_for: runsFor,
+        balls_faced: ballsFaced,
+        runs_against: runsAgainst,
+        balls_bowled: ballsBowled,
         points: pts,
         net_run_rate: nrr,
         is_qualified: false,
       };
     });
 
-    rows.sort((a, b) => b.points - a.points || b.won - a.won || b.net_run_rate - a.net_run_rate);
+    rows.sort((a, b) => b.points - a.points || b.won - a.won || b.runs_for - a.runs_for || b.net_run_rate - a.net_run_rate);
     return rows.map((r, idx) => ({
       ...r,
       is_qualified: r.matches_played > 0 && idx < (settings.playoff_spots || 4),
@@ -65,10 +70,50 @@ export async function getPointsTable(season = 2026) {
     .eq('season', season)
     .order('points', { ascending: false })
     .order('won', { ascending: false })
+    .order('runs_for', { ascending: false })
     .order('net_run_rate', { ascending: false });
 
   if (error) throw error;
-  return data || [];
+  if (data && data.length > 0) {
+    return data.map((row) => ({
+      ...row,
+      team: row.team
+        ? {
+            ...row.team,
+            logo_url: resolveTeamLogoUrl({
+              logoUrl: row.team.logo_url,
+              slug: row.team.slug,
+              shortCode: row.team.short_code,
+            }),
+          }
+        : row.team,
+    }));
+  }
+
+  const { data: pubTeams } = await supabase
+    .from('teams')
+    .select('*')
+    .eq('is_published', true)
+    .order('name');
+
+  return (pubTeams || []).map((t) => ({
+    team_id: t.id,
+    team: {
+      ...t,
+      logo_url: resolveTeamLogoUrl({ logoUrl: t.logo_url, slug: t.slug, shortCode: t.short_code }),
+    },
+    matches_played: 0,
+    won: 0,
+    lost: 0,
+    no_result: 0,
+    runs_for: 0,
+    balls_faced: 0,
+    runs_against: 0,
+    balls_bowled: 0,
+    points: 0,
+    net_run_rate: 0,
+    is_qualified: false,
+  }));
 }
 
 export async function getPlayerStatistics() {

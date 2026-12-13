@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Trophy, Users, Calendar, Newspaper, Gavel, Megaphone,
-  ShieldCheck, ChevronLeft, ChevronRight,
+  ShieldCheck, ChevronLeft, ChevronRight, ExternalLink,
 } from 'lucide-react';
 import { usePageMeta } from '../utils/seo';
 import { Countdown } from '../components/common/Countdown';
@@ -12,7 +12,7 @@ import { TeamEmblem } from '../assets/teamLogos';
 import { TplLogo } from '../assets/tplLogo';
 import { SponsorLogoBox } from '../components/common/SponsorLogoBox';
 import { OrganiserCard } from '../components/common/OrganiserCard';
-import { TPL_TROPHY_IMAGE, TPL_SCHEDULE_POSTER_IMAGE } from '../db/season1Data';
+import { TPL_TROPHY_IMAGE, TPL_SCHEDULE_POSTER_IMAGE, NDSPORT_AUCTION_URL } from '../db/season1Data';
 import { HeroRayBursts, BroadcastCardArtwork } from '../assets/broadcastArt';
 import { MatchCard } from '../components/cricket/MatchCard';
 import { PlayerCard } from '../components/cricket/PlayerCard';
@@ -125,7 +125,7 @@ export function HomePage({ settings }) {
           <div className="hero-featured-card animate-in">
             <img
               src={TPL_TROPHY_IMAGE}
-              alt="Amigos TPL Season 1 Championship Trophy"
+              alt="Tirupati Premier League Season 1 Championship Trophy"
               className="hero-cup-bg"
             />
             <div className="hero-cup-scrim" aria-hidden="true" />
@@ -323,14 +323,14 @@ export function HomePage({ settings }) {
             <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#0b2463', aspectRatio: '16 / 10' }}>
               <img
                 src={TPL_TROPHY_IMAGE}
-                alt="Amigos TPL Season 1 Championship Trophy"
+                alt="Tirupati Premier League Season 1 Championship Trophy"
                 loading="lazy"
                 style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 22%', display: 'block' }}
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
               <div>
-                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--navy-900)' }}>Amigos TPL Season 1 Champions Cup</div>
+                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--navy-900)' }}>TPL Season 1 Champions Cup</div>
                 <div style={{ fontSize: '0.84rem', color: 'var(--slate-400)' }}>10 franchises competing for the coveted Season 1 trophy.</div>
               </div>
               <span className="badge badge-gold">Trophy</span>
@@ -341,7 +341,7 @@ export function HomePage({ settings }) {
             <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#081b4b', aspectRatio: '16 / 10' }}>
               <img
                 src={TPL_SCHEDULE_POSTER_IMAGE}
-                alt="Amigos TPL Season 1 Match Schedule & Groups"
+                alt="Tirupati Premier League Season 1 Match Schedule & Groups"
                 loading="lazy"
                 style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center center', display: 'block' }}
               />
@@ -415,63 +415,94 @@ export function HomePage({ settings }) {
         )}
       </section>
 
-      {/* 6. Points Table Preview & Auction Updates */}
+      {/* 6A. Full-Width Points Table (Ranked by Points, Wins & Team Score) */}
       <section className="container page-section">
-        <div className="grid grid-2" style={{ gap: '2rem', alignItems: 'start' }}>
+        <div className="section-header">
           <div>
-            <div className="section-header">
-              <div>
-                <div className="section-eyebrow">Standings</div>
-                <h2 className="section-title">Points Table</h2>
-              </div>
-              <Link to="/points-table" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>Full Table</Link>
-            </div>
-            {data.points.length > 0 ? (
-              <PointsTableWidget rows={data.points} compact />
-            ) : (
-              <EmptyState icon={Trophy} title="Standings Awaiting Results" description="Points and NRR calculate automatically from verified league matches." />
-            )}
+            <div className="section-eyebrow">Team Score, Wins & Losses</div>
+            <h2 className="section-title">Points Table</h2>
           </div>
+          <Link to="/points-table" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>Full Table</Link>
+        </div>
+        {data.points.length > 0 ? (
+          <PointsTableWidget rows={data.points} />
+        ) : (
+          <EmptyState icon={Trophy} title="Standings Awaiting Results" description="Points, Won/Lost counts, Team Score, and NRR update automatically from verified matches." />
+        )}
+      </section>
 
+      {/* 6B. Auction Updates & Direct External Tab */}
+      <section className="container page-section-sm">
+        <div className="section-header">
           <div>
-            <div className="section-header">
-              <div>
-                <div className="section-eyebrow">Published Results</div>
-                <h2 className="section-title">Auction Updates</h2>
-              </div>
-              <Link to="/auction" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>Full Auction</Link>
-            </div>
-            {topAuction.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                {topAuction.map((item) => (
-                  <Link
-                    key={item.id}
-                    to={`/players/${item.player_id}`}
-                    className="tpl-card tpl-card-hover"
-                    style={{ padding: '0.85rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}
-                  >
-                    <div>
-                      <div style={{ fontWeight: 700 }}>
-                        {item.player?.full_name}
-                      </div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--slate-400)' }}>
-                        {item.playing_category} • {item.team?.name || 'Franchise'}
-                      </div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <div className="font-display" style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--gold-300)' }}>
-                        {formatCurrencyINR(item.sold_price)}
-                      </div>
-                      <span className="badge badge-green">Sold</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <EmptyState icon={Gavel} title="Auction Results Pending" description="Published auction signings appear here." />
-            )}
+            <div className="section-eyebrow">Published Results</div>
+            <h2 className="section-title">Auction Updates</h2>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+            <Link to="/auction" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
+              All Sold Players
+            </Link>
+            <a
+              href={NDSPORT_AUCTION_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-gold btn-sm"
+              style={{ borderRadius: '999px' }}
+            >
+              For More Auction Data — Click Here <ExternalLink size={14} />
+            </a>
           </div>
         </div>
+        {topAuction.length > 0 ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div className="grid grid-2" style={{ gap: '0.75rem' }}>
+              {topAuction.map((item) => (
+                <Link
+                  key={item.id}
+                  to={`/players/${item.player_id}`}
+                  className="tpl-card tpl-card-hover"
+                  style={{ padding: '0.85rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 700 }}>
+                      {item.player?.full_name}
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--slate-400)' }}>
+                      {item.playing_category} • {item.team?.name || 'Franchise'}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div className="font-display" style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--gold-300)' }}>
+                      {formatCurrencyINR(item.sold_price)}
+                    </div>
+                    <span className="badge badge-green">Sold</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <a
+              href={NDSPORT_AUCTION_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tpl-card tpl-card-hover"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.55rem',
+                padding: '0.85rem 1rem',
+                background: 'linear-gradient(135deg, #1d4ed8, #0b2463)',
+                color: '#ffffff',
+                fontWeight: 700,
+                textAlign: 'center',
+              }}
+            >
+              For More Auction Data — Click Here to View Full Auction Page <ExternalLink size={16} />
+            </a>
+          </div>
+        ) : (
+          <EmptyState icon={Gavel} title="Auction Results Pending" description="Published auction signings appear here." />
+        )}
       </section>
 
       {/* 7. Featured Players */}

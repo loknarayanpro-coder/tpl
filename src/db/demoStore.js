@@ -11,7 +11,7 @@ import {
 } from './season1Data';
 
 const DEMO_MODE_KEY = 'tpl_demo_preview_enabled';
-const DEMO_DATA_KEY = 'tpl_amigos_s1_data_v7';
+const DEMO_DATA_KEY = 'tpl_s1_data_v8';
 
 export function isDemoModeActive() {
   try {
@@ -37,7 +37,7 @@ function createInitialDemoData() {
 
   const teams = SEASON1_TEAMS.map((t) => ({
     ...t,
-    description: `${t.name} — Official Amigos TPL Season 1 Franchise.`,
+    description: `${t.name} — Official Tirupati Premier League Franchise.`,
     captain_player_id: null,
     vice_captain_player_id: null,
     is_published: true,
@@ -59,7 +59,7 @@ function createInitialDemoData() {
       batting_style: 'Right hand',
       bowling_style: bowlingStyle,
       years_experience: 4,
-      previous_club: 'Amigos TPL Season 1',
+      previous_club: 'TPL Season 1',
       preferred_position: role,
       current_team_id: teamId,
       jersey_number: uid,
@@ -88,8 +88,8 @@ function createInitialDemoData() {
   const announcements = [
     {
       id: 'an1',
-      title: 'Amigos TPL Season 1 — Sold Players Published',
-      body: `All ${players.length} sold players across 10 franchises are live in the Player Directory & Auction Results. Click any sold player to view on ND Sport.`,
+      title: 'TPL Season 1 — Sold Players Published',
+      body: `All ${players.length} sold players across 10 franchises are live in the Player Directory & Auction Results.`,
       category: 'Auction',
       priority: 1,
       is_pinned: true,
@@ -111,10 +111,10 @@ function createInitialDemoData() {
   const news = [
     {
       id: 'n1',
-      title: 'Amigos TPL Season 1: 10 Franchises & 200 Sold Players Confirmed',
-      slug: 'amigos-tpl-season-1-sold-players-confirmed',
+      title: 'Tirupati Premier League Season 1: 10 Franchises & 200 Sold Players Confirmed',
+      slug: 'tpl-season-1-sold-players-confirmed',
       excerpt: 'Explore the complete Season 1 franchise rosters and auction results.',
-      content: `Amigos TPL Season 1 features 10 competitive franchises and ${players.length} auctioned players. Visit the Auction Results or Teams pages to explore squads and direct ND Sport player profiles.`,
+      content: `Tirupati Premier League (TPL) Season 1 features 10 competitive franchises and ${players.length} auctioned players. Visit the Auction Results or Teams pages to explore squads and player profiles.`,
       category: 'Auction',
       author_name: 'TPL Media Desk',
       is_featured: true,
@@ -123,10 +123,10 @@ function createInitialDemoData() {
     },
     {
       id: 'n2',
-      title: 'Top Auction Signings Lead Amigos TPL Season 1 Squads',
-      slug: 'top-auction-signings-amigos-tpl-season-1',
+      title: 'Top Auction Signings Lead TPL Season 1 Squads',
+      slug: 'top-auction-signings-tpl-season-1',
       excerpt: 'Sasank Srivats (35,000), Bhaskar Reddy Kotte (35,000), and A Surya (31,000) headline Season 1.',
-      content: 'Franchises invested strongly in experienced wicketkeepers and all-rounders ahead of Amigos TPL Season 1.',
+      content: 'Franchises invested strongly in experienced wicketkeepers and all-rounders ahead of Tirupati Premier League Season 1.',
       category: 'Auction',
       author_name: 'TPL Media Desk',
       is_featured: false,
@@ -147,7 +147,7 @@ function createInitialDemoData() {
     },
     {
       id: 'n4',
-      title: '10 Official Franchises Ready for Amigos TPL Season 1',
+      title: '10 Official Franchises Ready for TPL Season 1',
       slug: '10-official-franchises-ready-season-1',
       excerpt: 'Meet all 10 teams competing in the Tirupati Premier League.',
       content: 'Browse each franchise page under /teams to inspect their full roster and category breakdown.',
@@ -163,7 +163,7 @@ function createInitialDemoData() {
     id: 1,
     tournament_name: 'Tirupati Premier League',
     short_name: 'TPL',
-    tagline: 'AMIGOS TPL SEASON 1 • THE BATTLE BEGINS',
+    tagline: 'THE BATTLE BEGINS',
     season_year: 2026,
     start_datetime: futureDate,
     venue_name: 'Tirupati TPL Cricket Ground',
@@ -179,7 +179,7 @@ function createInitialDemoData() {
     maintenance_mode: false,
     maintenance_message: 'Scheduled maintenance in progress.',
     about_content: {
-      introduction: 'Amigos TPL Season 1 (Tirupati Premier League) unites 10 competitive franchises and 200 auctioned players in a premier T20 cricket championship.',
+      introduction: 'Tirupati Premier League (TPL) unites 10 competitive franchises and 200 auctioned players in a premier T20 cricket championship.',
       vision: 'To build a transparent, merit-driven cricket ecosystem that discovers grassroots talent and delivers thrilling T20 cricket.',
       mission: 'Provide professional infrastructure, fair player selection, verified scoring, and structured franchise competition across 10 teams.',
       objectives: [
@@ -187,7 +187,7 @@ function createInitialDemoData() {
         'Provide a structured franchise pathway for emerging district and state players.',
         'Maintain strict integrity in player registration, auction reporting, and match scoring.',
       ],
-      history: 'Amigos TPL Season 1 brings together 10 regional franchises in an exciting T20 championship.',
+      history: 'Tirupati Premier League Season 1 brings together 10 regional franchises in an exciting T20 championship.',
       format: '10 franchises compete in the league stage followed by Playoffs and the Grand Final.',
       playing_conditions: 'Standard 20-overs-per-side T20 rules apply, including powerplay restrictions (overs 1-6).',
       rules: 'All participants must adhere to the TPL Code of Conduct, age verification standards, and fair play charter.',

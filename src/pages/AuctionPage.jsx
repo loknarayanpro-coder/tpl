@@ -129,6 +129,15 @@ export function AuctionPage() {
             <button type="button" className={`tab-btn ${viewMode === 'cards' ? 'active' : ''}`} onClick={() => setViewMode('cards')}>Player Cards</button>
             <button type="button" className={`tab-btn ${viewMode === 'table' ? 'active' : ''}`} onClick={() => setViewMode('table')}>Team-wise Table</button>
             <button type="button" className={`tab-btn ${viewMode === 'squads' ? 'active' : ''}`} onClick={() => setViewMode('squads')}>Final Squads</button>
+            <a
+              href={NDSPORT_AUCTION_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tab-btn"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', background: '#0b2463', color: '#ffffff', borderColor: '#1d4ed8' }}
+            >
+              For More Auction Data — Click Here <ExternalLink size={13} />
+            </a>
           </div>
         </div>
 

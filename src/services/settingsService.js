@@ -65,14 +65,16 @@ function isPlaceholderCommittee(list) {
   if (!Array.isArray(list) || list.length === 0) return true;
   const genericNames = new Set([
     'amigos tpl organizing committee',
+    'amigos tpl organiser',
+    'amigos tpl co-organiser',
     'nd sport',
     'to be announced',
     'to be announced by tpl committee',
   ]);
   return list.every((m) => {
-    if (m?.photo_url) return false;
     const lower = String(m?.name || '').trim().toLowerCase();
-    return !lower || genericNames.has(lower) || lower.includes('to be announced');
+    if (!lower || genericNames.has(lower) || lower.includes('to be announced')) return true;
+    return false;
   });
 }
 
@@ -83,11 +85,19 @@ function enrichContactSettings(row) {
   const email = info.email && !info.email.includes('.example') ? info.email : OFFICIAL_CONTACT_EMAIL;
   const phone = info.phone && !info.phone.includes('00000') ? info.phone : OFFICIAL_CONTACT_PHONE;
   const committee = isPlaceholderCommittee(about.committee) ? SEASON1_ORGANISERS : about.committee;
+  const rawTagline = String(row.tagline || '').trim();
+  const tagline = !rawTagline || /amigos/i.test(rawTagline) ? 'THE BATTLE BEGINS' : rawTagline;
+  const rawIntro = String(about.introduction || '').trim();
+  const introduction = !rawIntro || /amigos tpl/i.test(rawIntro)
+    ? DEFAULT_SETTINGS.about_content.introduction
+    : rawIntro;
 
   return {
     ...row,
+    tagline,
     about_content: {
       ...about,
+      introduction,
       committee,
     },
     contact_info: {

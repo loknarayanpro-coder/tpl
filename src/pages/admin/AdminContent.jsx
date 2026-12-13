@@ -22,7 +22,7 @@ export function AdminContent({ settings, onSettingsUpdated }) {
   const [sponsors, setSponsors] = useState([]);
 
   const [aboutForm, setAboutForm] = useState(settings?.about_content || {});
-  const [newOrganiser, setNewOrganiser] = useState({ name: '', role: 'Chief Organiser', phone: '', bio: '', photo_url: '' });
+  const [newOrganiser, setNewOrganiser] = useState({ name: '', role: 'Tournament Organiser & Coordinator', phone: '', email: '', bio: '', photo_url: '' });
   const [editingOrgIdx, setEditingOrgIdx] = useState(null);
   const [newArticle, setNewArticle] = useState({ title: '', category: 'Tournament', excerpt: '', content: '', author_name: 'TPL Media Desk', image_url: '', is_published: true });
   const [newAnn, setNewAnn] = useState({ title: '', category: 'Tournament', body: '', is_pinned: false, is_published: true });
@@ -345,6 +345,7 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                 name: newOrganiser.name.trim(),
                 role: newOrganiser.role.trim(),
                 phone: newOrganiser.phone.trim(),
+                email: newOrganiser.email.trim(),
                 bio: newOrganiser.bio.trim(),
                 photo_url: newOrganiser.photo_url.trim(),
               };
@@ -353,7 +354,7 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                   ? committeeList.map((item, idx) => (idx === editingOrgIdx ? entry : item))
                   : [...committeeList, entry];
               await saveCommittee(next, editingOrgIdx !== null ? 'Organiser updated.' : 'Organiser added.');
-              setNewOrganiser({ name: '', role: 'Chief Organiser', phone: '', bio: '', photo_url: '' });
+              setNewOrganiser({ name: '', role: 'Tournament Organiser & Coordinator', phone: '', email: '', bio: '', photo_url: '' });
               setEditingOrgIdx(null);
             }}
           >
@@ -401,6 +402,16 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                 />
               </div>
               <div className="form-group">
+                <label className="form-label">Email Address (optional)</label>
+                <input
+                  type="email"
+                  className="form-control"
+                  placeholder="coordinator@example.com"
+                  value={newOrganiser.email}
+                  onChange={(e) => setNewOrganiser({ ...newOrganiser, email: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
                 <label className="form-label">Upload Photo (optional)</label>
                 <input
                   type="file"
@@ -429,7 +440,7 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                   className="btn btn-outline btn-sm"
                   onClick={() => {
                     setEditingOrgIdx(null);
-                    setNewOrganiser({ name: '', role: 'Chief Organiser', phone: '', bio: '', photo_url: '' });
+                    setNewOrganiser({ name: '', role: 'Tournament Organiser & Coordinator', phone: '', email: '', bio: '', photo_url: '' });
                   }}
                 >
                   Cancel Edit
@@ -450,6 +461,7 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                       <span className="badge badge-gold">{member.role}</span>
                       <div style={{ fontWeight: 700, marginTop: '0.2rem' }}>{member.name}</div>
                       {member.phone && <div style={{ fontSize: '0.78rem', color: 'var(--slate-400)' }}>{member.phone}</div>}
+                      {member.email && <div style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>{member.email}</div>}
                     </div>
                   </div>
                   {member.bio && <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--slate-300)' }}>{member.bio}</p>}
@@ -487,6 +499,7 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                           name: member.name || '',
                           role: member.role || 'Organiser',
                           phone: member.phone || '',
+                          email: member.email || '',
                           bio: member.bio || '',
                           photo_url: member.photo_url || '',
                         });

@@ -1,10 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { TeamEmblem } from '../../assets/teamLogos';
-import { formatNRR } from '../../utils/cricketMath';
+import { formatNRR, ballsToOversString } from '../../utils/cricketMath';
+
+function formatTeamScore(runs, balls) {
+  const r = Number(runs || 0);
+  const b = Number(balls || 0);
+  if (r === 0 && b === 0) return '—';
+  return `${r} (${ballsToOversString(b)} ov)`;
+}
 
 export function PointsTableWidget({ rows = [], compact = false }) {
-  const displayRows = compact ? rows.slice(0, 6) : rows;
+  const displayRows = compact ? rows.slice(0, 10) : rows;
 
   return (
     <div className="data-table-wrap">
@@ -17,6 +24,8 @@ export function PointsTableWidget({ rows = [], compact = false }) {
             <th>W</th>
             <th>L</th>
             <th>NR</th>
+            <th>Team Score</th>
+            {!compact && <th>Against</th>}
             <th>Pts</th>
             <th>NRR</th>
             {!compact && <th>Status</th>}
@@ -49,9 +58,17 @@ export function PointsTableWidget({ rows = [], compact = false }) {
                   </Link>
                 </td>
                 <td>{row.matches_played}</td>
-                <td>{row.won}</td>
-                <td>{row.lost}</td>
+                <td><strong style={{ color: '#059669' }}>{row.won}</strong></td>
+                <td><strong style={{ color: row.lost > 0 ? '#dc2626' : 'inherit' }}>{row.lost}</strong></td>
                 <td>{row.no_result}</td>
+                <td style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                  {formatTeamScore(row.runs_for, row.balls_faced)}
+                </td>
+                {!compact && (
+                  <td style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                    {formatTeamScore(row.runs_against, row.balls_bowled)}
+                  </td>
+                )}
                 <td><strong style={{ color: 'var(--gold-300)' }}>{row.points}</strong></td>
                 <td style={{ fontVariantNumeric: 'tabular-nums' }}>{formatNRR(row.net_run_rate)}</td>
                 {!compact && (
