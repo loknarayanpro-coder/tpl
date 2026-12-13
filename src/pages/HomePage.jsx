@@ -189,6 +189,60 @@ export function HomePage({ settings }) {
         </div>
       </section>
 
+      {/* Highlighted Official Tournament Websites Strip */}
+      {socialLinks.length > 0 && (
+        <section className="container" style={{ paddingTop: '1.25rem' }}>
+          <div
+            className="tpl-card"
+            style={{
+              background: 'linear-gradient(135deg, #0b2463 0%, #1644b0 100%)',
+              color: '#ffffff',
+              border: '1px solid #3b82f6',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.85rem',
+              padding: '0.95rem 1.25rem',
+              boxShadow: '0 10px 28px rgba(11, 36, 99, 0.22)',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#93c5fd' }}>
+                Official TPL Websites
+              </div>
+              <div style={{ fontWeight: 700, fontSize: '0.98rem', color: '#ffffff' }}>
+                For more details, live match updates & auction data, view these official websites:
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+              {socialLinks.map(([net, url]) => {
+                const label = net === 'cricheroes' ? 'Follow on CricHeroes' : net === 'ndsport' ? 'ND Sport Auction Portal' : net;
+                return (
+                  <a
+                    key={net}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-sm"
+                    style={{
+                      background: '#ffffff',
+                      color: '#0b2463',
+                      borderRadius: '999px',
+                      fontWeight: 700,
+                      border: '1px solid #bfdbfe',
+                      textTransform: net === 'cricheroes' || net === 'ndsport' ? 'none' : 'capitalize',
+                    }}
+                  >
+                    {label} <ExternalLink size={13} />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Season 2 Registration Status Notice */}
       {!registrationOpen && (
         <section className="container" style={{ paddingTop: '1.25rem' }}>
@@ -601,26 +655,6 @@ export function HomePage({ settings }) {
         ) : (
           <div className="tpl-card" style={{ textAlign: 'center', color: 'var(--slate-400)' }}>
             Official TPL sponsor announcements coming soon. <Link to="/contact" style={{ color: 'var(--gold-300)', textDecoration: 'underline' }}>Partner with TPL</Link>.
-          </div>
-        )}
-
-        {socialLinks.length > 0 && (
-          <div style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            {socialLinks.map(([net, url]) => {
-              const label = net === 'cricheroes' ? 'Follow on CricHeroes' : net === 'ndsport' ? 'ND Sport Auction Portal' : net;
-              return (
-                <a
-                  key={net}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="badge badge-blue"
-                  style={{ textTransform: net === 'cricheroes' || net === 'ndsport' ? 'none' : 'capitalize' }}
-                >
-                  {label}
-                </a>
-              );
-            })}
           </div>
         )}
       </section>
