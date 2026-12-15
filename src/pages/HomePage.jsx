@@ -330,37 +330,10 @@ export function HomePage({ settings }) {
           {/* Separate Card 1: WINNERS (Auto-Swapping Catalogue) — SKS BCA Tiruchanoor */}
           <div
             className="catalogue-card"
-            style={{ display: 'flex', flexDirection: 'column', borderTop: '4px solid #1d4ed8' }}
+            style={{ borderTop: '4px solid #1d4ed8' }}
             onMouseEnter={() => setWinnerPaused(true)}
             onMouseLeave={() => setWinnerPaused(false)}
           >
-            <div style={{ padding: '0.8rem 1rem', background: '#ffffff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', borderBottom: '1px solid #dbe6fb' }}>
-              <span className="badge badge-gold">
-                <Trophy size={12} style={{ marginRight: 4 }} /> Season 1 Winners (Blue Jersey)
-              </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <span className="badge badge-green">₹1,50,000 Champions</span>
-                <button
-                  type="button"
-                  className="carousel-circle-btn"
-                  style={{ width: 28, height: 28 }}
-                  onClick={() => setWinnerIdx((prev) => (prev - 1 + winnerSlides.length) % winnerSlides.length)}
-                  aria-label="Previous winner photo"
-                >
-                  <ChevronLeft size={15} />
-                </button>
-                <button
-                  type="button"
-                  className="carousel-circle-btn"
-                  style={{ width: 28, height: 28 }}
-                  onClick={() => setWinnerIdx((prev) => (prev + 1) % winnerSlides.length)}
-                  aria-label="Next winner photo"
-                >
-                  <ChevronRight size={15} />
-                </button>
-              </div>
-            </div>
-
             <div className="catalogue-stage">
               {winnerSlides.map((slide, idx) => (
                 <button
@@ -370,39 +343,88 @@ export function HomePage({ settings }) {
                   onClick={() => setLightboxPhoto({ src: slide.src, title: slide.title })}
                   aria-label={`View ${slide.title}`}
                 >
-                  <img src={slide.src} alt={slide.title} />
+                  {idx === 0 && (
+                    <img
+                      src={slide.src}
+                      alt=""
+                      aria-hidden="true"
+                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(18px) brightness(0.65)', transform: 'scale(1.1)' }}
+                    />
+                  )}
+                  <img
+                    src={slide.src}
+                    alt={slide.title}
+                    style={{ position: 'relative', objectFit: idx === 0 ? 'contain' : 'cover' }}
+                  />
                 </button>
               ))}
-              <div style={{ position: 'absolute', top: '0.65rem', right: '0.75rem', zIndex: 2, pointerEvents: 'none' }}>
-                <span className="badge badge-blue" style={{ background: 'rgba(11, 36, 99, 0.88)', color: '#ffffff', border: '1px solid rgba(191, 219, 254, 0.5)' }}>
+
+              {/* Clean floating top badge & bottom slide controls */}
+              <div style={{ position: 'absolute', top: '0.75rem', left: '0.85rem', right: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 2, pointerEvents: 'none' }}>
+                <span className="badge badge-gold" style={{ boxShadow: '0 4px 12px rgba(0,0,0,0.28)' }}>
+                  <Trophy size={12} style={{ marginRight: 4 }} /> Winners • ₹1,50,000
+                </span>
+                <span className="badge badge-blue" style={{ background: 'rgba(11, 36, 99, 0.85)', color: '#ffffff', border: '1px solid rgba(255,255,255,0.28)' }}>
                   {winnerSlides[winnerIdx].label} ({winnerIdx + 1}/{winnerSlides.length})
                 </span>
               </div>
+
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  padding: '1.4rem 0.85rem 0.65rem',
+                  background: 'linear-gradient(180deg, rgba(6, 20, 58, 0) 0%, rgba(6, 20, 58, 0.78) 100%)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  zIndex: 2,
+                }}
+              >
+                <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
+                  {winnerSlides.map((slide, idx) => (
+                    <button
+                      key={slide.src}
+                      type="button"
+                      className={`catalogue-dot ${idx === winnerIdx ? 'active' : ''}`}
+                      onClick={() => setWinnerIdx(idx)}
+                      aria-label={`Show ${slide.label}`}
+                    />
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: '0.35rem' }}>
+                  <button
+                    type="button"
+                    className="carousel-circle-btn"
+                    style={{ width: 28, height: 28, background: 'rgba(255,255,255,0.92)' }}
+                    onClick={() => setWinnerIdx((prev) => (prev - 1 + winnerSlides.length) % winnerSlides.length)}
+                    aria-label="Previous winner photo"
+                  >
+                    <ChevronLeft size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="carousel-circle-btn"
+                    style={{ width: 28, height: 28, background: 'rgba(255,255,255,0.92)' }}
+                    onClick={() => setWinnerIdx((prev) => (prev + 1) % winnerSlides.length)}
+                    aria-label="Next winner photo"
+                  >
+                    <ChevronRight size={15} />
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div className="catalogue-thumb-strip" style={{ padding: '0.5rem 0.75rem' }}>
-              {winnerSlides.map((slide, idx) => (
-                <button
-                  key={slide.src}
-                  type="button"
-                  className={`catalogue-thumb-btn ${idx === winnerIdx ? 'active' : ''}`}
-                  style={{ padding: '0.28rem 0.42rem' }}
-                  onClick={() => setWinnerIdx(idx)}
-                >
-                  <img src={slide.src} alt={slide.label} style={{ width: 38, height: 28 }} />
-                  <span style={{ fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {slide.label}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <div className="catalogue-caption-bar" style={{ marginTop: 'auto' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                <TeamEmblem shortCode="SKS" size={42} name="SKS BCA Tiruchanoor" />
+            <div className="catalogue-body">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                <TeamEmblem shortCode="SKS" size={44} name="SKS BCA Tiruchanoor" />
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#ffffff' }}>SKS BCA Tiruchanoor</div>
-                  <div style={{ fontSize: '0.78rem', color: '#dbeafe' }}>{winnerSlides[winnerIdx].label} • TPL Season 1 Champions</div>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#1d4ed8' }}>
+                    Season 1 Champions • Blue Jersey
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: '1.08rem', color: 'var(--navy-900)' }}>SKS BCA Tiruchanoor</div>
                 </div>
               </div>
               <Link to="/teams/sks-tiruchanoor" className="btn btn-gold btn-sm" style={{ borderRadius: '999px' }}>
@@ -412,13 +434,8 @@ export function HomePage({ settings }) {
           </div>
 
           {/* Separate Card 2: RUNNERS-UP — Pai Viceroy Tirupati (Yellow Jersey) */}
-          <div className="catalogue-card" style={{ display: 'flex', flexDirection: 'column', borderTop: '4px solid #0b2463' }}>
-            <div style={{ padding: '0.8rem 1rem', background: '#ffffff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', borderBottom: '1px solid #dbe6fb' }}>
-              <span className="badge badge-blue">Season 1 Runners-Up (Yellow Jersey)</span>
-              <span className="badge badge-slate">₹75,000 Runners-Up</span>
-            </div>
-
-            <div className="catalogue-stage" style={{ flex: 1 }}>
+          <div className="catalogue-card" style={{ borderTop: '4px solid #0b2463' }}>
+            <div className="catalogue-stage">
               <button
                 type="button"
                 className="catalogue-slide active"
@@ -427,30 +444,28 @@ export function HomePage({ settings }) {
               >
                 <img src={SEASON1_RUNNERS_PHOTO} alt="Pai Viceroy Tirupati — Season 1 Runners-Up (Yellow Jersey)" />
               </button>
+
+              <div style={{ position: 'absolute', top: '0.75rem', left: '0.85rem', right: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 2, pointerEvents: 'none' }}>
+                <span className="badge badge-blue" style={{ background: '#0b2463', color: '#ffffff', border: '1px solid rgba(255,255,255,0.28)', boxShadow: '0 4px 12px rgba(0,0,0,0.28)' }}>
+                  Runners-Up • ₹75,000
+                </span>
+                <span className="badge badge-blue" style={{ background: 'rgba(11, 36, 99, 0.85)', color: '#ffffff', border: '1px solid rgba(255,255,255,0.28)' }}>
+                  Final Stage
+                </span>
+              </div>
             </div>
 
-            <div
-              style={{
-                padding: '0.62rem 0.95rem',
-                background: '#f8fbff',
-                borderTop: '1px solid #dbe6fb',
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                color: 'var(--navy-900)',
-              }}
-            >
-              Finalist presentation — Pai Viceroy Tirupati receiving the ₹75,000 Runners-Up cheque.
-            </div>
-
-            <div className="catalogue-caption-bar" style={{ marginTop: 'auto' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                <TeamEmblem shortCode="PVT" size={42} name="Pai Viceroy Tirupati" />
+            <div className="catalogue-body">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                <TeamEmblem shortCode="PVT" size={44} name="Pai Viceroy Tirupati" />
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#ffffff' }}>Pai Viceroy Tirupati</div>
-                  <div style={{ fontSize: '0.78rem', color: '#dbeafe' }}>Yellow Jersey • TPL Season 1 Runners-Up</div>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#1d4ed8' }}>
+                    Season 1 Runners-Up • Yellow Jersey
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: '1.08rem', color: 'var(--navy-900)' }}>Pai Viceroy Tirupati</div>
                 </div>
               </div>
-              <Link to="/teams/pai-viceroy-tirupati" className="btn btn-outline btn-sm" style={{ borderRadius: '999px', background: '#ffffff', color: '#0b2463' }}>
+              <Link to="/teams/pai-viceroy-tirupati" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
                 View Squad <ArrowRight size={14} />
               </Link>
             </div>
