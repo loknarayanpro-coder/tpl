@@ -1011,7 +1011,7 @@
 .catalogue-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   max-height: 410px;
   background: #06143a;
   overflow: hidden;
@@ -1019,8 +1019,8 @@
 
 @media (max-width: 640px) {
   .catalogue-stage {
-    aspect-ratio: 4 / 3;
-    max-height: 290px;
+    aspect-ratio: 3 / 2;
+    max-height: 280px;
   }
 }
 
@@ -1049,10 +1049,35 @@
 .catalogue-slide img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center center;
-  background: radial-gradient(circle at center, #0f328a 0%, #06143a 100%);
   display: block;
+}
+
+.countdown-teaser-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 1.15rem;
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .countdown-teaser-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.teaser-poster-card {
+  padding: 0;
+  overflow: hidden;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1 / 1;
+  justify-self: center;
+  display: block;
+  border-radius: var(--radius-lg);
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 12px 30px rgba(11, 36, 99, 0.14);
 }
 
 .catalogue-caption-bar {

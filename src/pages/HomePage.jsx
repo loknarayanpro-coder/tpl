@@ -519,7 +519,7 @@ export function HomePage({ settings }) {
 
       {/* 3. TPL 2027 Countdown & Season 2 Coming Soon Poster */}
       <section className="container page-section-sm">
-        <div className="grid grid-2" style={{ gap: '1.15rem', alignItems: 'stretch' }}>
+        <div className="countdown-teaser-grid">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', justifyContent: 'center' }}>
             <Countdown targetDatetime={settings?.start_datetime} seasonYear={settings?.season_year || 2027} />
             <div className="tpl-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
@@ -535,14 +535,20 @@ export function HomePage({ settings }) {
             </div>
           </div>
 
-          <Link to="/gallery" className="tpl-card tpl-card-hover" style={{ padding: '0.65rem', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#081b4b' }}>
+          <button
+            type="button"
+            onClick={() => setLightboxPhoto({ src: SEASON2_TEASER_IMAGE, title: 'TPL Season 2 — Announcement is Very Soon!' })}
+            className="tpl-card tpl-card-hover teaser-poster-card"
+            style={{ cursor: 'pointer', background: '#081b4b' }}
+            aria-label="View TPL Season 2 Teaser Poster"
+          >
             <img
               src={SEASON2_TEASER_IMAGE}
               alt="TPL Season 2 Tirupati Premier League — Announcement Very Soon"
               loading="lazy"
-              style={{ width: '100%', maxHeight: 300, objectFit: 'contain', borderRadius: '10px', display: 'block' }}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             />
-          </Link>
+          </button>
         </div>
       </section>
 
