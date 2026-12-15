@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Printer, Shield, Users } from 'lucide-react';
+import { Printer, Shield, Users, X } from 'lucide-react';
 import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { TeamEmblem, TeamJersey } from '../assets/teamLogos';
@@ -12,6 +12,7 @@ import {
   SEASON1_WINNERS_POSTER,
   SEASON1_WINNERS_PHOTO_1,
   SEASON1_WINNERS_PHOTO_2,
+  SEASON1_WINNERS_PHOTO_3,
   SEASON1_RUNNERS_PHOTO,
 } from '../db/season1Data';
 import { getTeamDetailBySlug } from '../services/teamService';
@@ -22,6 +23,7 @@ export function TeamDetailPage({ settings }) {
   const { slug } = useParams();
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [lightboxPhoto, setLightboxPhoto] = useState(null);
 
   useEffect(() => {
     setLoading(true);
@@ -87,7 +89,9 @@ export function TeamDetailPage({ settings }) {
                   <span className="badge badge-blue">{squad.length} Squad Members</span>
                 </div>
                 <h1 style={{ margin: '0.35rem 0 0.25rem' }}>{team.name}</h1>
-                <p style={{ color: 'var(--slate-200)', margin: 0, maxWidth: '58ch' }}>{team.description}</p>
+                <p style={{ color: 'var(--slate-200)', margin: 0, maxWidth: '58ch' }}>
+                  {(team.description || '').replace(/Amigos TPL/gi, 'TPL')}
+                </p>
               </div>
             </div>
 
@@ -108,39 +112,74 @@ export function TeamDetailPage({ settings }) {
 
       <section className="container page-section" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
         {team.slug === 'sks-tiruchanoor' && (
-          <div className="tpl-card tpl-card-gold" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+          <div className="tpl-card tpl-card-gold" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div>
                 <div className="section-eyebrow">Official TPL Honours</div>
-                <h2 className="section-title" style={{ margin: 0 }}>TPL Season 1 Champions — ₹1,50,000 Winners</h2>
+                <h2 className="section-title" style={{ margin: 0 }}>SKS BCA Tiruchanoor — Season 1 Champions</h2>
               </div>
-              <span className="badge badge-gold">Blue Jersey Champions</span>
+              <span className="badge badge-gold">₹1,50,000 Champions</span>
             </div>
+
+            <div className="poster-spotlight-grid" style={{ marginBottom: 0 }}>
+              <button
+                type="button"
+                onClick={() => setLightboxPhoto({ src: SEASON1_WINNERS_POSTER, title: 'SKS BCA Tiruchanoor — Season 1 Champions Poster' })}
+                style={{ border: '1px solid #bfdbfe', padding: 0, borderRadius: '12px', overflow: 'hidden', aspectRatio: '3 / 2', background: '#0b2463', cursor: 'pointer' }}
+              >
+                <img src={SEASON1_WINNERS_POSTER} alt="SKS BCA Tiruchanoor — Season 1 Champions Poster" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              </button>
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '0.65rem', padding: '0.25rem 0.5rem' }}>
+                <div style={{ fontWeight: 800, fontSize: '1.15rem', color: 'var(--navy-900)' }}>TPL Season 1 Winners</div>
+                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--slate-400)', lineHeight: 1.55 }}>
+                  SKS BCA Tiruchanoor captured the inaugural Tirupati Premier League Season 1 title, lifting the Championship Trophy and winning the ₹1,50,000 top prize.
+                </p>
+              </div>
+            </div>
+
             <div className="grid grid-3" style={{ gap: '0.85rem' }}>
               {[
-                { src: SEASON1_WINNERS_POSTER, alt: 'SKS BCA Tiruchanoor — Season 1 Champions Poster' },
                 { src: SEASON1_WINNERS_PHOTO_1, alt: 'SKS BCA Tiruchanoor — Trophy & ₹1,50,000 Cheque' },
-                { src: SEASON1_WINNERS_PHOTO_2, alt: 'SKS BCA Tiruchanoor — Stage Celebration' },
+                { src: SEASON1_WINNERS_PHOTO_2, alt: 'SKS BCA Tiruchanoor — Trophy Lift on Stage' },
+                { src: SEASON1_WINNERS_PHOTO_3, alt: 'SKS BCA Tiruchanoor — Stage Celebration' },
               ].map((img) => (
-                <div key={img.src} style={{ borderRadius: '10px', overflow: 'hidden', border: '1px solid #bfdbfe', aspectRatio: '4 / 3', background: '#0b2463' }}>
+                <button
+                  key={img.src}
+                  type="button"
+                  onClick={() => setLightboxPhoto({ src: img.src, title: img.alt })}
+                  style={{ border: '1px solid #bfdbfe', padding: 0, borderRadius: '10px', overflow: 'hidden', aspectRatio: '16 / 9', background: '#0b2463', cursor: 'pointer' }}
+                >
                   <img src={img.src} alt={img.alt} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                </div>
+                </button>
               ))}
             </div>
           </div>
         )}
 
         {team.slug === 'pai-viceroy-tirupati' && (
-          <div className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', borderTop: '4px solid #1d4ed8' }}>
+          <div className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', borderTop: '4px solid #1d4ed8' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div>
                 <div className="section-eyebrow">Official TPL Honours</div>
-                <h2 className="section-title" style={{ margin: 0 }}>TPL Season 1 Runners-Up — ₹75,000 Prize</h2>
+                <h2 className="section-title" style={{ margin: 0 }}>Pai Viceroy Tirupati — Season 1 Runners-Up</h2>
               </div>
-              <span className="badge badge-blue">Yellow Jersey Runners-Up</span>
+              <span className="badge badge-blue">₹75,000 Runners-Up</span>
             </div>
-            <div style={{ borderRadius: '10px', overflow: 'hidden', border: '1px solid #dbe6fb', maxHeight: 380, background: '#0b2463' }}>
-              <img src={SEASON1_RUNNERS_PHOTO} alt="Pai Viceroy Tirupati — TPL Season 1 Runners-Up" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+
+            <div className="poster-spotlight-grid" style={{ marginBottom: 0 }}>
+              <button
+                type="button"
+                onClick={() => setLightboxPhoto({ src: SEASON1_RUNNERS_PHOTO, title: 'Pai Viceroy Tirupati — TPL Season 1 Runners-Up (₹75,000 Prize)' })}
+                style={{ border: '1px solid #dbe6fb', padding: 0, borderRadius: '12px', overflow: 'hidden', aspectRatio: '16 / 9', background: '#0b2463', cursor: 'pointer' }}
+              >
+                <img src={SEASON1_RUNNERS_PHOTO} alt="Pai Viceroy Tirupati — TPL Season 1 Runners-Up" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              </button>
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '0.65rem', padding: '0.25rem 0.5rem' }}>
+                <div style={{ fontWeight: 800, fontSize: '1.15rem', color: 'var(--navy-900)' }}>TPL Season 1 Runners-Up</div>
+                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--slate-400)', lineHeight: 1.55 }}>
+                  Pai Viceroy Tirupati finished as TPL Season 1 Runners-Up in the grand final, receiving the Runners-Up award and ₹75,000 cash prize on stage.
+                </p>
+              </div>
             </div>
           </div>
         )}
@@ -210,6 +249,20 @@ export function TeamDetailPage({ settings }) {
           )}
         </div>
       </section>
+
+      {lightboxPhoto && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setLightboxPhoto(null)}>
+          <div className="modal-panel" style={{ maxWidth: 920 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', gap: '0.75rem' }}>
+              <h3 style={{ margin: 0 }}>{lightboxPhoto.title}</h3>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setLightboxPhoto(null)} aria-label="Close photo">
+                <X size={16} />
+              </button>
+            </div>
+            <img src={lightboxPhoto.src} alt={lightboxPhoto.title} style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: 'var(--radius-sm)', background: '#0b2463' }} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

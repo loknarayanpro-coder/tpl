@@ -50,6 +50,7 @@ DELETE FROM public.gallery WHERE media_url IN (
   '/images/season1-winners-poster.jpg',
   '/images/season1-winners-1.jpg',
   '/images/season1-winners-2.jpg',
+  '/images/season1-winners-3.jpg',
   '/images/season1-runners.jpg',
   '/images/tpl-trophy.jpg',
   '/images/tpl-hero-splash.jpg',
@@ -58,13 +59,14 @@ DELETE FROM public.gallery WHERE media_url IN (
 
 INSERT INTO public.gallery (title, category, media_type, media_url, caption, is_published, sort_order) VALUES
 ('TPL 2027 — Season 2 Announcement Very Soon!', 'Tournament', 'image', '/images/season2-teaser.jpg', 'Bigger, Stronger, More Exciting — Tirupati Premier League Season 2 (TPL 2027) coming soon.', TRUE, 1),
-('Season 1 Champions — SKS BCA Tiruchanoor', 'Awards', 'image', '/images/season1-winners-poster.jpg', 'Congratulations to SKS BCA Tiruchanoor (Blue Jersey) — TPL Season 1 Champions.', TRUE, 2),
-('Season 1 Winners — Trophy & ₹1,50,000 Cheque Presentation', 'Awards', 'image', '/images/season1-winners-1.jpg', 'SKS BCA Tiruchanoor (Blue Jersey) receiving the TPL Season 1 Winners Trophy and ₹1,50,000 prize cheque.', TRUE, 3),
-('Season 1 Champions On-Stage Celebration', 'Awards', 'image', '/images/season1-winners-2.jpg', 'Champions SKS BCA Tiruchanoor lifting the Season 1 trophy on stage with the Organising Committee.', TRUE, 4),
-('Season 1 Runners-Up — Pai Viceroy Tirupati', 'Awards', 'image', '/images/season1-runners.jpg', 'Pai Viceroy Tirupati (Yellow Jersey) receiving the TPL Season 1 Runners-Up ₹75,000 prize cheque.', TRUE, 5),
-('Tirupati Premier League — Season 1 Championship Trophy', 'Awards', 'image', '/images/tpl-trophy.jpg', 'The official Tirupati Premier League (TPL) Season 1 Champions Cup unveiled at the ground.', TRUE, 6),
-('Tirupati Premier League — Official League Identity', 'Tournament', 'image', '/images/tpl-hero-splash.jpg', 'Official identity crest of Tirupati Premier League (TPL).', TRUE, 7),
-('Season 1 Group Draw & Official Match Schedule', 'Matches', 'image', '/images/tpl-schedule-poster.jpg', '10 Franchises in 2 Pools (Group A & Group B), followed by Semifinals and Grand Final.', TRUE, 8);
+('Season 1 Champions — SKS BCA Tiruchanoor', 'Awards', 'image', '/images/season1-winners-poster.jpg', 'Congratulations to SKS BCA Tiruchanoor — TPL Season 1 Champions.', TRUE, 2),
+('Season 1 Winners — Trophy & ₹1,50,000 Cheque Presentation', 'Awards', 'image', '/images/season1-winners-1.jpg', 'SKS BCA Tiruchanoor receiving the TPL Season 1 Winners Trophy and ₹1,50,000 prize cheque.', TRUE, 3),
+('Season 1 Champions Trophy Presentation', 'Awards', 'image', '/images/season1-winners-2.jpg', 'Champions SKS BCA Tiruchanoor lifting the Season 1 trophy on stage with the Organising Committee.', TRUE, 4),
+('Season 1 Champions Squad Stage Celebration', 'Awards', 'image', '/images/season1-winners-3.jpg', 'SKS BCA Tiruchanoor squad celebrating their TPL Season 1 championship victory on stage.', TRUE, 5),
+('Season 1 Runners-Up — Pai Viceroy Tirupati', 'Awards', 'image', '/images/season1-runners.jpg', 'Pai Viceroy Tirupati receiving the TPL Season 1 Runners-Up ₹75,000 prize cheque.', TRUE, 6),
+('Tirupati Premier League — Season 1 Championship Trophy', 'Awards', 'image', '/images/tpl-trophy.jpg', 'The official Tirupati Premier League (TPL) Season 1 Champions Cup unveiled at the ground.', TRUE, 7),
+('Tirupati Premier League — Official League Identity', 'Tournament', 'image', '/images/tpl-hero-splash.jpg', 'Official identity crest of Tirupati Premier League (TPL).', TRUE, 8),
+('Season 1 Group Draw & Official Match Schedule', 'Matches', 'image', '/images/tpl-schedule-poster.jpg', '10 Franchises in 2 Pools (Group A & Group B), followed by Semifinals and Grand Final.', TRUE, 9);
 
 -- 4. Update Tournament Settings: TPL 2027 (118 Days Countdown), 2 Pools Format, Links & Organisers
 UPDATE public.tournament_settings
@@ -219,3 +221,7 @@ BEGIN
     RAISE NOTICE 'Granted super_admin role to tpl@gmail.com (uid: %)', v_admin_uid;
   END IF;
 END $$;
+
+UPDATE public.teams
+SET description = REPLACE(description, 'Amigos TPL', 'TPL')
+WHERE description ILIKE '%Amigos TPL%';

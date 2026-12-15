@@ -346,7 +346,7 @@ export function HomePage({ settings }) {
                 SKS BCA Tiruchanoor
               </h3>
               <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--slate-400)', lineHeight: 1.55 }}>
-                Official champions of the inaugural Tirupati Premier League Season 1 (Blue Jersey), taking home the Championship Trophy and ₹1,50,000 grand cash prize.
+                Official champions of the inaugural Tirupati Premier League Season 1, taking home the Championship Trophy and ₹1,50,000 grand cash prize.
               </p>
             </div>
 
@@ -456,7 +456,7 @@ export function HomePage({ settings }) {
                 <TeamEmblem shortCode="SKS" size={44} name="SKS BCA Tiruchanoor" />
                 <div>
                   <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#1d4ed8' }}>
-                    Season 1 Champions • Blue Jersey
+                    Season 1 Champions • ₹1,50,000 Winners
                   </div>
                   <div style={{ fontWeight: 800, fontSize: '1.08rem', color: 'var(--navy-900)' }}>SKS BCA Tiruchanoor</div>
                 </div>
@@ -467,7 +467,7 @@ export function HomePage({ settings }) {
             </div>
           </div>
 
-          {/* Separate Card 2: RUNNERS-UP — Pai Viceroy Tirupati (Yellow Jersey) */}
+          {/* Separate Card 2: RUNNERS-UP — Pai Viceroy Tirupati */}
           <div className="catalogue-card" style={{ borderTop: '4px solid #0b2463' }}>
             <div className="catalogue-stage">
               <button
@@ -476,7 +476,7 @@ export function HomePage({ settings }) {
                 onClick={() => setLightboxPhoto({ src: SEASON1_RUNNERS_PHOTO, title: 'Pai Viceroy Tirupati — TPL Season 1 Runners-Up (₹75,000 Cheque)' })}
                 aria-label="View Pai Viceroy Tirupati Runners-Up photo"
               >
-                <img src={SEASON1_RUNNERS_PHOTO} alt="Pai Viceroy Tirupati — Season 1 Runners-Up (Yellow Jersey)" />
+                <img src={SEASON1_RUNNERS_PHOTO} alt="Pai Viceroy Tirupati — TPL Season 1 Runners-Up" />
               </button>
 
               <div style={{ position: 'absolute', top: '0.75rem', left: '0.85rem', right: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 2, pointerEvents: 'none' }}>
@@ -494,7 +494,7 @@ export function HomePage({ settings }) {
                 <TeamEmblem shortCode="PVT" size={44} name="Pai Viceroy Tirupati" />
                 <div>
                   <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#1d4ed8' }}>
-                    Season 1 Runners-Up • Yellow Jersey
+                    Season 1 Runners-Up • ₹75,000 Prize
                   </div>
                   <div style={{ fontWeight: 800, fontSize: '1.08rem', color: 'var(--navy-900)' }}>Pai Viceroy Tirupati</div>
                 </div>
