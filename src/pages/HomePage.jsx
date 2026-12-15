@@ -39,7 +39,56 @@ export function HomePage({ settings }) {
   usePageMeta('Home — The Battle Begins', 'Official website of Tirupati Premier League (TPL) T20 Cricket League.');
   const [loading, setLoading] = useState(true);
   const [newsOffset, setNewsOffset] = useState(0);
+  const [catalogueIdx, setCatalogueIdx] = useState(0);
+  const [cataloguePaused, setCataloguePaused] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
+
+  const rollOfHonourSlides = [
+    {
+      src: SEASON1_WINNERS_POSTER,
+      badge: 'Season 1 Champions • Blue Jersey',
+      prize: '₹1,50,000 Winners',
+      title: 'SKS BCA Tiruchanoor — Official Champions Poster',
+      subtitle: 'TPL Season 1 Champions lifting the Tirupati Premier League Championship Trophy.',
+      teamSlug: '/teams/sks-tiruchanoor',
+      teamName: 'SKS BCA Tiruchanoor',
+    },
+    {
+      src: SEASON1_WINNERS_PHOTO_1,
+      badge: 'Season 1 Champions • Blue Jersey',
+      prize: 'Trophy & ₹1,50,000 Cheque',
+      title: 'SKS BCA Tiruchanoor — Trophy & ₹1,50,000 Winners Cheque',
+      subtitle: 'Champions squad presenting the Season 1 Trophy and ₹1,50,000 cash award.',
+      teamSlug: '/teams/sks-tiruchanoor',
+      teamName: 'SKS BCA Tiruchanoor',
+    },
+    {
+      src: SEASON1_WINNERS_PHOTO_2,
+      badge: 'Season 1 Champions • Blue Jersey',
+      prize: 'Stage Celebration',
+      title: 'SKS BCA Tiruchanoor — Winners Stage Celebration',
+      subtitle: 'Full SKS BCA Tiruchanoor team celebrating with dignitaries and organisers on stage.',
+      teamSlug: '/teams/sks-tiruchanoor',
+      teamName: 'SKS BCA Tiruchanoor',
+    },
+    {
+      src: SEASON1_RUNNERS_PHOTO,
+      badge: 'Season 1 Runners-Up • Yellow Jersey',
+      prize: '₹75,000 Runners-Up Cheque',
+      title: 'Pai Viceroy Tirupati — Season 1 Runners-Up',
+      subtitle: 'Pai Viceroy Tirupati receiving the ₹75,000 Runners-Up cheque on the TPL final stage.',
+      teamSlug: '/teams/pai-viceroy-tirupati',
+      teamName: 'Pai Viceroy Tirupati',
+    },
+  ];
+
+  useEffect(() => {
+    if (cataloguePaused || lightboxPhoto) return undefined;
+    const timer = window.setInterval(() => {
+      setCatalogueIdx((prev) => (prev + 1) % rollOfHonourSlides.length);
+    }, 3800);
+    return () => window.clearInterval(timer);
+  }, [cataloguePaused, lightboxPhoto, rollOfHonourSlides.length]);
   const [data, setData] = useState({
     teams: [],
     matches: [],
@@ -280,115 +329,145 @@ export function HomePage({ settings }) {
         </section>
       )}
 
-      {/* Highlighted Season 1 Champions & Runners-Up Spotlight */}
+      {/* Highlighted Season 1 Champions & Runners-Up Auto-Swapping Catalogue */}
       <section className="container page-section-sm" style={{ paddingTop: '1.35rem' }}>
         <div className="section-header" style={{ marginBottom: '0.9rem' }}>
           <div>
             <div className="section-eyebrow">Official TPL Season 1 Roll of Honour</div>
-            <h2 className="section-title">Season 1 Winners & Runners-Up</h2>
+            <h2 className="section-title">Season 1 Winners & Runners-Up Catalogue</h2>
           </div>
-          <Link to="/gallery" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
-            All Photos <ArrowRight size={15} />
-          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <button
+              type="button"
+              className="carousel-circle-btn"
+              onClick={() => setCatalogueIdx((prev) => (prev - 1 + rollOfHonourSlides.length) % rollOfHonourSlides.length)}
+              aria-label="Previous honour photo"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              className="carousel-circle-btn"
+              onClick={() => setCatalogueIdx((prev) => (prev + 1) % rollOfHonourSlides.length)}
+              aria-label="Next honour photo"
+            >
+              <ChevronRight size={18} />
+            </button>
+            <Link to="/gallery" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
+              All Photos <ArrowRight size={15} />
+            </Link>
+          </div>
         </div>
 
-        <div className="grid grid-2" style={{ gap: '1.15rem', alignItems: 'stretch' }}>
-          {/* Winners Card — SKS BCA Tiruchanoor (Blue Jersey) */}
-          <div className="tpl-card tpl-card-gold" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', borderTop: '4px solid #1d4ed8' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <span className="badge badge-gold">
-                <Trophy size={12} style={{ marginRight: 4 }} /> Season 1 Winners (Blue Jersey)
+        <div
+          className="catalogue-card"
+          onMouseEnter={() => setCataloguePaused(true)}
+          onMouseLeave={() => setCataloguePaused(false)}
+        >
+          <div className="catalogue-stage">
+            {rollOfHonourSlides.map((slide, idx) => (
+              <button
+                key={slide.src}
+                type="button"
+                className={`catalogue-slide ${idx === catalogueIdx ? 'active' : ''}`}
+                onClick={() => setLightboxPhoto({ src: slide.src, title: slide.title })}
+                aria-label={`View ${slide.title}`}
+              >
+                <img src={slide.src} alt={slide.title} />
+              </button>
+            ))}
+
+            <div
+              style={{
+                position: 'absolute',
+                top: '0.85rem',
+                left: '0.9rem',
+                right: '0.9rem',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '0.5rem',
+                pointerEvents: 'none',
+                zIndex: 2,
+              }}
+            >
+              <span className="badge badge-gold" style={{ boxShadow: '0 4px 12px rgba(0,0,0,0.28)' }}>
+                <Trophy size={12} style={{ marginRight: 4 }} /> {rollOfHonourSlides[catalogueIdx].badge}
               </span>
-              <span className="badge badge-green">₹1,50,000 Champions</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setLightboxPhoto({ src: SEASON1_WINNERS_POSTER, title: 'SKS BCA Tiruchanoor — TPL Season 1 Champions Poster' })}
-              style={{ border: 0, padding: 0, background: '#0b2463', cursor: 'pointer', borderRadius: '12px', overflow: 'hidden', borderStyle: 'solid', borderWidth: '1px', borderColor: '#bfdbfe', aspectRatio: '16 / 10' }}
-            >
-              <img
-                src={SEASON1_WINNERS_POSTER}
-                alt="Season 1 Winners — SKS BCA Tiruchanoor Champions Poster"
-                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', display: 'block' }}
-              />
-            </button>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', marginTop: 'auto' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                <TeamEmblem shortCode="SKS" size={44} name="SKS BCA Tiruchanoor" />
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: '1.08rem', color: 'var(--navy-900)' }}>SKS BCA Tiruchanoor</div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--slate-400)' }}>TPL Season 1 Champions</div>
-                </div>
-              </div>
-              <Link to="/teams/sks-tiruchanoor" className="btn btn-gold btn-sm" style={{ borderRadius: '999px' }}>
-                View Squad
-              </Link>
+              <span className="badge badge-blue" style={{ background: 'rgba(11, 36, 99, 0.88)', color: '#ffffff', border: '1px solid rgba(191, 219, 254, 0.5)' }}>
+                {catalogueIdx + 1} / {rollOfHonourSlides.length}
+              </span>
             </div>
           </div>
 
-          {/* Runners-Up Card — Pai Viceroy Tirupati (Yellow Jersey) */}
-          <div className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', borderTop: '4px solid #0b2463' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <span className="badge badge-blue">Season 1 Runners-Up (Yellow Jersey)</span>
-              <span className="badge badge-slate">₹75,000 Runners-Up</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setLightboxPhoto({ src: SEASON1_RUNNERS_PHOTO, title: 'Pai Viceroy Tirupati — TPL Season 1 Runners-Up (Yellow Jersey)' })}
-              style={{ border: 0, padding: 0, background: '#0b2463', cursor: 'pointer', borderRadius: '12px', overflow: 'hidden', borderStyle: 'solid', borderWidth: '1px', borderColor: '#dbe6fb', aspectRatio: '16 / 10' }}
-            >
-              <img
-                src={SEASON1_RUNNERS_PHOTO}
-                alt="Season 1 Runners-Up — Pai Viceroy Tirupati"
-                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', display: 'block' }}
-              />
-            </button>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', marginTop: 'auto' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                <TeamEmblem shortCode="PVT" size={44} name="Pai Viceroy Tirupati" />
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: '1.08rem', color: 'var(--navy-900)' }}>Pai Viceroy Tirupati</div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--slate-400)' }}>TPL Season 1 Runners-Up</div>
-                </div>
+          <div className="catalogue-caption-bar">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span className="badge badge-green">{rollOfHonourSlides[catalogueIdx].prize}</span>
+                <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#ffffff' }}>
+                  {rollOfHonourSlides[catalogueIdx].title}
+                </span>
               </div>
-              <Link to="/teams/pai-viceroy-tirupati" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
-                View Squad
-              </Link>
+              <div style={{ fontSize: '0.84rem', color: '#dbeafe' }}>
+                {rollOfHonourSlides[catalogueIdx].subtitle}
+              </div>
             </div>
+            <Link
+              to={rollOfHonourSlides[catalogueIdx].teamSlug}
+              className="btn btn-gold btn-sm"
+              style={{ borderRadius: '999px', flexShrink: 0 }}
+            >
+              View {rollOfHonourSlides[catalogueIdx].teamName} <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="catalogue-thumb-strip">
+            {rollOfHonourSlides.map((slide, idx) => (
+              <button
+                key={slide.src}
+                type="button"
+                className={`catalogue-thumb-btn ${idx === catalogueIdx ? 'active' : ''}`}
+                onClick={() => setCatalogueIdx(idx)}
+              >
+                <img src={slide.src} alt={slide.title} />
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '0.74rem', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {slide.prize}
+                  </div>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--slate-400)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {slide.teamName}
+                  </div>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* All Season 1 Champions & Runners-Up Celebration Photos Visible Together */}
-        <div className="grid grid-4" style={{ gap: '0.9rem', marginTop: '1rem' }}>
-          {[
-            { src: SEASON1_WINNERS_POSTER, label: 'Champions Official Poster', sub: 'SKS BCA Tiruchanoor' },
-            { src: SEASON1_WINNERS_PHOTO_1, label: 'Champions Trophy & ₹1,50,000 Cheque', sub: 'Blue Jersey Winners' },
-            { src: SEASON1_WINNERS_PHOTO_2, label: 'Winners Stage Celebration', sub: 'SKS BCA Tiruchanoor' },
-            { src: SEASON1_RUNNERS_PHOTO, label: 'Runners-Up ₹75,000 Cheque', sub: 'Pai Viceroy Tirupati (Yellow)' },
-          ].map((photo) => (
-            <button
-              key={photo.src}
-              type="button"
-              className="tpl-card tpl-card-hover"
-              onClick={() => setLightboxPhoto({ src: photo.src, title: `${photo.label} — ${photo.sub}` })}
-              style={{ padding: '0.55rem', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}
-            >
-              <div style={{ borderRadius: '8px', overflow: 'hidden', background: '#0b2463', aspectRatio: '4 / 3', width: '100%' }}>
-                <img
-                  src={photo.src}
-                  alt={photo.label}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                  loading="lazy"
-                />
+        {/* Winners & Runners-Up Quick Summary Strip */}
+        <div className="grid grid-2" style={{ gap: '1rem', marginTop: '0.95rem' }}>
+          <Link to="/teams/sks-tiruchanoor" className="tpl-card tpl-card-hover tpl-card-gold" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <TeamEmblem shortCode="SKS" size={46} name="SKS BCA Tiruchanoor" />
+              <div>
+                <span className="badge badge-gold" style={{ marginBottom: '0.2rem' }}>Winners • Blue Jersey</span>
+                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--navy-900)' }}>SKS BCA Tiruchanoor</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--slate-400)' }}>Season 1 Champions • ₹1,50,000 Prize</div>
               </div>
-              <div style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--navy-900)', lineHeight: 1.25 }}>{photo.label}</div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--slate-400)' }}>{photo.sub}</div>
-            </button>
-          ))}
+            </div>
+            <ArrowRight size={18} color="#1d4ed8" />
+          </Link>
+
+          <Link to="/teams/pai-viceroy-tirupati" className="tpl-card tpl-card-hover" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', borderTop: '3px solid #0b2463' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <TeamEmblem shortCode="PVT" size={46} name="Pai Viceroy Tirupati" />
+              <div>
+                <span className="badge badge-blue" style={{ marginBottom: '0.2rem' }}>Runners-Up • Yellow Jersey</span>
+                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--navy-900)' }}>Pai Viceroy Tirupati</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--slate-400)' }}>Season 1 Runners-Up • ₹75,000 Prize</div>
+              </div>
+            </div>
+            <ArrowRight size={18} color="#1d4ed8" />
+          </Link>
         </div>
       </section>
 
