@@ -8,13 +8,15 @@ import {
   SEASON1_ORGANISERS,
 } from '../db/season1Data';
 
+export const TPL_2027_START_DATETIME = '2027-04-13T12:30:00+05:30';
+
 export const DEFAULT_SETTINGS = {
   id: 1,
   tournament_name: 'Tirupati Premier League',
   short_name: 'TPL',
   tagline: 'THE BATTLE BEGINS',
-  season_year: 2026,
-  start_datetime: null,
+  season_year: 2027,
+  start_datetime: TPL_2027_START_DATETIME,
   venue_name: 'Tirupati TPL Cricket Stadium',
   venue_city: 'Tirupati, Andhra Pradesh',
   team_count: 10,
@@ -37,7 +39,7 @@ export const DEFAULT_SETTINGS = {
       'Maintain strict integrity in player registration, auction reporting, and match scoring.',
     ],
     history: 'Established to elevate regional T20 cricket in Tirupati, TPL unites franchises, officials, and fans.',
-    format: '10 franchises compete in the league stage followed by Playoffs and the Grand Final.',
+    format: '10 Franchises competing across 2 Pools (Pool A & Pool B — 5 teams each), followed by Semi-Finals (A1 vs B2, A2 vs B1) and the Grand Final.',
     playing_conditions: 'Standard 20-overs-per-side T20 rules apply, including powerplay restrictions (overs 1-6).',
     rules: 'All participants must adhere to the TPL Code of Conduct and age verification guidelines.',
     eligibility: 'Open to eligible cricketers aged 10-65 (guardian consent mandatory under 18).',
@@ -73,7 +75,9 @@ function isPlaceholderCommittee(list) {
   ]);
   return list.every((m) => {
     const lower = String(m?.name || '').trim().toLowerCase();
+    const bio = String(m?.bio || '').trim().toLowerCase();
     if (!lower || genericNames.has(lower) || lower.includes('to be announced')) return true;
+    if (bio.includes('season 1') || bio.includes('amigos')) return true;
     return false;
   });
 }
@@ -91,15 +95,23 @@ function enrichContactSettings(row) {
   const introduction = !rawIntro || /amigos tpl/i.test(rawIntro)
     ? DEFAULT_SETTINGS.about_content.introduction
     : rawIntro;
+  const rawFormat = String(about.format || '').trim();
+  const format = /2\s*pools/i.test(rawFormat) ? rawFormat : DEFAULT_SETTINGS.about_content.format;
   const registrationOpen = Boolean(about.registration_configured) ? Boolean(row.registration_open) : false;
+  const season2Configured = Boolean(about.season2_configured);
+  const seasonYear = season2Configured && row.season_year ? Number(row.season_year) : 2027;
+  const startDatetime = season2Configured && row.start_datetime ? row.start_datetime : TPL_2027_START_DATETIME;
 
   return {
     ...row,
+    season_year: seasonYear,
+    start_datetime: startDatetime,
     tagline,
     registration_open: registrationOpen,
     about_content: {
       ...about,
       introduction,
+      format,
       committee,
     },
     contact_info: {

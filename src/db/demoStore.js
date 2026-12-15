@@ -11,7 +11,7 @@ import {
 } from './season1Data';
 
 const DEMO_MODE_KEY = 'tpl_demo_preview_enabled';
-const DEMO_DATA_KEY = 'tpl_s1_data_v9';
+const DEMO_DATA_KEY = 'tpl_s2_data_v10';
 
 export function isDemoModeActive() {
   try {
@@ -164,8 +164,8 @@ function createInitialDemoData() {
     tournament_name: 'Tirupati Premier League',
     short_name: 'TPL',
     tagline: 'THE BATTLE BEGINS',
-    season_year: 2026,
-    start_datetime: futureDate,
+    season_year: 2027,
+    start_datetime: '2027-04-13T12:30:00+05:30',
     venue_name: 'Tirupati TPL Cricket Ground',
     venue_city: 'Tirupati, Andhra Pradesh',
     team_count: 10,
@@ -180,6 +180,7 @@ function createInitialDemoData() {
     maintenance_message: 'Scheduled maintenance in progress.',
     about_content: {
       registration_configured: true,
+      season2_configured: true,
       introduction: 'Tirupati Premier League (TPL) unites 10 competitive franchises and 200 auctioned players in a premier T20 cricket championship.',
       vision: 'To build a transparent, merit-driven cricket ecosystem that discovers grassroots talent and delivers thrilling T20 cricket.',
       mission: 'Provide professional infrastructure, fair player selection, verified scoring, and structured franchise competition across 10 teams.',
@@ -188,8 +189,8 @@ function createInitialDemoData() {
         'Provide a structured franchise pathway for emerging district and state players.',
         'Maintain strict integrity in player registration, auction reporting, and match scoring.',
       ],
-      history: 'Tirupati Premier League Season 1 brings together 10 regional franchises in an exciting T20 championship.',
-      format: '10 franchises compete in the league stage followed by Playoffs and the Grand Final.',
+      history: 'Tirupati Premier League Season 1 crowned SKS BCA Tiruchanoor as Champions and Pai Viceroy Tirupati as Runners-Up ahead of TPL 2027 Season 2.',
+      format: '10 Franchises competing across 2 Pools (Pool A & Pool B — 5 teams each), followed by Semi-Finals (A1 vs B2, A2 vs B1) and the Grand Final.',
       playing_conditions: 'Standard 20-overs-per-side T20 rules apply, including powerplay restrictions (overs 1-6).',
       rules: 'All participants must adhere to the TPL Code of Conduct, age verification standards, and fair play charter.',
       eligibility: 'Open to eligible cricketers aged 10-65 (guardian consent mandatory for under-18 applicants).',

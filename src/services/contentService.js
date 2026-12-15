@@ -116,10 +116,13 @@ export async function getGallery({ includeUnpublished = false } = {}) {
   if (!includeUnpublished) q = q.eq('is_published', true);
   const { data, error } = await q;
   if (error) throw error;
-  if (!includeUnpublished && (!data || data.length === 0)) {
-    return SEASON1_GALLERY;
+  const rows = data || [];
+  if (!includeUnpublished) {
+    const existingUrls = new Set(rows.map((r) => r.media_url));
+    const missing = SEASON1_GALLERY.filter((g) => !existingUrls.has(g.media_url));
+    return rows.length === 0 ? SEASON1_GALLERY : [...missing, ...rows];
   }
-  return data || [];
+  return rows;
 }
 
 export async function saveGalleryItem(item) {

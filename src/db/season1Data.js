@@ -6,6 +6,11 @@ export const OFFICIAL_CONTACT_PHONE = '+91 9100198100';
 export const TPL_TROPHY_IMAGE = '/images/tpl-trophy.jpg';
 export const TPL_HERO_SPLASH_IMAGE = '/images/tpl-hero-splash.jpg';
 export const TPL_SCHEDULE_POSTER_IMAGE = '/images/tpl-schedule-poster.jpg';
+export const SEASON1_WINNERS_POSTER = '/images/season1-winners-poster.jpg';
+export const SEASON1_WINNERS_PHOTO_1 = '/images/season1-winners-1.jpg';
+export const SEASON1_WINNERS_PHOTO_2 = '/images/season1-winners-2.jpg';
+export const SEASON1_RUNNERS_PHOTO = '/images/season1-runners.jpg';
+export const SEASON2_TEASER_IMAGE = '/images/season2-teaser.jpg';
 
 export const SEASON1_TEAM_LOGO_MAP = {
   AEC: '/images/teams/akshara-events-caterers.jpg',
@@ -403,7 +408,7 @@ export const SEASON1_ORGANISERS = [
     role: 'Tournament Organiser & Coordinator',
     phone: '+91 9100198100',
     email: 'manatirupaticricketplayers@gmail.com',
-    bio: 'Tirupati Premier League Season 1 Organising Committee — Primary Coordinator, Registrations & Franchise Operations.',
+    bio: 'Organising Committee — Primary Coordinator, Registrations & Franchise Operations.',
     photo_url: '/images/organisers/organiser-1.jpg',
   },
   {
@@ -411,12 +416,62 @@ export const SEASON1_ORGANISERS = [
     role: 'Tournament Organiser & Coordinator',
     phone: '',
     email: '',
-    bio: 'Tirupati Premier League Season 1 Organising Committee — Fixtures, Auction & Ground Coordination.',
+    bio: 'Organising Committee — Fixtures, Auction & Ground Coordination.',
     photo_url: '/images/organisers/organiser-2.jpg',
   },
 ];
 
 export const SEASON1_GALLERY = [
+  {
+    id: 'gal-s2-teaser',
+    title: 'TPL 2027 — Season 2 Announcement Very Soon!',
+    category: 'Tournament',
+    media_type: 'image',
+    media_url: '/images/season2-teaser.jpg',
+    caption: 'Bigger, Stronger, More Exciting — Tirupati Premier League Season 2 (TPL 2027) coming soon.',
+    sort_order: 1,
+    is_published: true,
+  },
+  {
+    id: 'gal-s1-winners-poster',
+    title: 'Season 1 Champions — SKS BCA Tiruchanoor',
+    category: 'Awards',
+    media_type: 'image',
+    media_url: '/images/season1-winners-poster.jpg',
+    caption: 'Congratulations to SKS BCA Tiruchanoor (Blue Jersey) — TPL Season 1 Champions.',
+    sort_order: 2,
+    is_published: true,
+  },
+  {
+    id: 'gal-s1-winners-1',
+    title: 'Season 1 Winners — Trophy & ₹1,50,000 Cheque Presentation',
+    category: 'Awards',
+    media_type: 'image',
+    media_url: '/images/season1-winners-1.jpg',
+    caption: 'SKS BCA Tiruchanoor (Blue Jersey) receiving the TPL Season 1 Winners Trophy and ₹1,50,000 prize cheque.',
+    sort_order: 3,
+    is_published: true,
+  },
+  {
+    id: 'gal-s1-winners-2',
+    title: 'Season 1 Champions On-Stage Celebration',
+    category: 'Awards',
+    media_type: 'image',
+    media_url: '/images/season1-winners-2.jpg',
+    caption: 'Champions SKS BCA Tiruchanoor lifting the Season 1 trophy on stage with the Organising Committee.',
+    sort_order: 4,
+    is_published: true,
+  },
+  {
+    id: 'gal-s1-runners',
+    title: 'Season 1 Runners-Up — Pai Viceroy Tirupati',
+    category: 'Awards',
+    media_type: 'image',
+    media_url: '/images/season1-runners.jpg',
+    caption: 'Pai Viceroy Tirupati (Yellow Jersey) receiving the TPL Season 1 Runners-Up ₹75,000 prize cheque.',
+    sort_order: 5,
+    is_published: true,
+  },
   {
     id: 'gal-trophy',
     title: 'Tirupati Premier League — Season 1 Championship Trophy',
@@ -424,7 +479,7 @@ export const SEASON1_GALLERY = [
     media_type: 'image',
     media_url: '/images/tpl-trophy.jpg',
     caption: 'The official Tirupati Premier League (TPL) Season 1 Champions Cup unveiled at the ground.',
-    sort_order: 1,
+    sort_order: 6,
     is_published: true,
   },
   {
@@ -433,8 +488,8 @@ export const SEASON1_GALLERY = [
     category: 'Tournament',
     media_type: 'image',
     media_url: '/images/tpl-hero-splash.jpg',
-    caption: 'Official identity crest of Tirupati Premier League (TPL) Season 1.',
-    sort_order: 2,
+    caption: 'Official identity crest of Tirupati Premier League (TPL).',
+    sort_order: 7,
     is_published: true,
   },
   {
@@ -443,8 +498,8 @@ export const SEASON1_GALLERY = [
     category: 'Matches',
     media_type: 'image',
     media_url: '/images/tpl-schedule-poster.jpg',
-    caption: 'Group A & Group B fixtures (Sept 1-10, 2026), Semifinals (Sept 11), and Grand Final (Sept 12).',
-    sort_order: 3,
+    caption: '10 Franchises in 2 Pools (Group A & Group B), followed by Semifinals and Grand Final.',
+    sort_order: 8,
     is_published: true,
   },
   ...SEASON1_TEAMS.map((t, idx) => ({

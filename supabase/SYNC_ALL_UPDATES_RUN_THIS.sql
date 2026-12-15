@@ -44,33 +44,47 @@ INSERT INTO public.sponsors (name, tier, team_id, logo_url, description, website
 ('Akshara Events & Caterers', 'team', (SELECT id FROM public.teams WHERE short_code = 'AEC' LIMIT 1), '/images/sponsors/akshara-events.jpg', 'Franchise Partner & Official Events Sponsor — SriKalahasti.', NULL, 9, TRUE),
 ('RK Makeup Studio & Academy', 'team', (SELECT id FROM public.teams WHERE short_code = 'RKT' LIMIT 1), '/images/sponsors/rk-makeup-studio.jpg', 'Franchise Owner & Partner of Tirupati Tigers.', NULL, 10, TRUE);
 
--- 3. Seed Official Trophy, League Identity & Match Schedule Poster in Gallery
+-- 3. Seed Official Season 2 Teaser, Winners/Runners, Trophy & Schedule Poster in Gallery
 DELETE FROM public.gallery WHERE media_url IN (
+  '/images/season2-teaser.jpg',
+  '/images/season1-winners-poster.jpg',
+  '/images/season1-winners-1.jpg',
+  '/images/season1-winners-2.jpg',
+  '/images/season1-runners.jpg',
   '/images/tpl-trophy.jpg',
   '/images/tpl-hero-splash.jpg',
   '/images/tpl-schedule-poster.jpg'
 );
 
 INSERT INTO public.gallery (title, category, media_type, media_url, caption, is_published, sort_order) VALUES
-('Tirupati Premier League — Season 1 Championship Trophy', 'Awards', 'image', '/images/tpl-trophy.jpg', 'The official Tirupati Premier League (TPL) Season 1 Champions Cup unveiled at the ground.', TRUE, 1),
-('Tirupati Premier League — Official League Identity', 'Tournament', 'image', '/images/tpl-hero-splash.jpg', 'Official identity crest of Tirupati Premier League (TPL) Season 1.', TRUE, 2),
-('Season 1 Group Draw & Official Match Schedule', 'Matches', 'image', '/images/tpl-schedule-poster.jpg', 'Group A & Group B fixtures (Sept 1-10, 2026), Semifinals (Sept 11), and Grand Final (Sept 12).', TRUE, 3);
+('TPL 2027 — Season 2 Announcement Very Soon!', 'Tournament', 'image', '/images/season2-teaser.jpg', 'Bigger, Stronger, More Exciting — Tirupati Premier League Season 2 (TPL 2027) coming soon.', TRUE, 1),
+('Season 1 Champions — SKS BCA Tiruchanoor', 'Awards', 'image', '/images/season1-winners-poster.jpg', 'Congratulations to SKS BCA Tiruchanoor (Blue Jersey) — TPL Season 1 Champions.', TRUE, 2),
+('Season 1 Winners — Trophy & ₹1,50,000 Cheque Presentation', 'Awards', 'image', '/images/season1-winners-1.jpg', 'SKS BCA Tiruchanoor (Blue Jersey) receiving the TPL Season 1 Winners Trophy and ₹1,50,000 prize cheque.', TRUE, 3),
+('Season 1 Champions On-Stage Celebration', 'Awards', 'image', '/images/season1-winners-2.jpg', 'Champions SKS BCA Tiruchanoor lifting the Season 1 trophy on stage with the Organising Committee.', TRUE, 4),
+('Season 1 Runners-Up — Pai Viceroy Tirupati', 'Awards', 'image', '/images/season1-runners.jpg', 'Pai Viceroy Tirupati (Yellow Jersey) receiving the TPL Season 1 Runners-Up ₹75,000 prize cheque.', TRUE, 5),
+('Tirupati Premier League — Season 1 Championship Trophy', 'Awards', 'image', '/images/tpl-trophy.jpg', 'The official Tirupati Premier League (TPL) Season 1 Champions Cup unveiled at the ground.', TRUE, 6),
+('Tirupati Premier League — Official League Identity', 'Tournament', 'image', '/images/tpl-hero-splash.jpg', 'Official identity crest of Tirupati Premier League (TPL).', TRUE, 7),
+('Season 1 Group Draw & Official Match Schedule', 'Matches', 'image', '/images/tpl-schedule-poster.jpg', '10 Franchises in 2 Pools (Group A & Group B), followed by Semifinals and Grand Final.', TRUE, 8);
 
--- 4. Update Tournament Settings: Tagline, Intro, Contact Details, Links & Organisers
+-- 4. Update Tournament Settings: TPL 2027 (118 Days Countdown), 2 Pools Format, Links & Organisers
 UPDATE public.tournament_settings
 SET
   tagline = 'THE BATTLE BEGINS',
+  season_year = 2027,
+  start_datetime = '2027-04-13T12:30:00+05:30',
   registration_open = FALSE,
   about_content = COALESCE(about_content, '{}'::jsonb) || jsonb_build_object(
     'registration_configured', TRUE,
+    'season2_configured', TRUE,
     'introduction', 'Tirupati Premier League (TPL) unites 10 competitive franchises and 200 auctioned players in a premier T20 cricket championship.',
+    'format', '10 Franchises competing across 2 Pools (Pool A & Pool B — 5 teams each), followed by Semi-Finals (A1 vs B2, A2 vs B1) and the Grand Final.',
     'committee', jsonb_build_array(
       jsonb_build_object(
         'name', 'Karthik Mathaiah',
         'role', 'Tournament Organiser & Coordinator',
         'phone', '+91 9100198100',
         'email', 'manatirupaticricketplayers@gmail.com',
-        'bio', 'Tirupati Premier League Season 1 Organising Committee — Primary Coordinator, Registrations & Franchise Operations.',
+        'bio', 'Organising Committee — Primary Coordinator, Registrations & Franchise Operations.',
         'photo_url', '/images/organisers/organiser-1.jpg'
       ),
       jsonb_build_object(
@@ -78,7 +92,7 @@ SET
         'role', 'Tournament Organiser & Coordinator',
         'phone', '',
         'email', '',
-        'bio', 'Tirupati Premier League Season 1 Organising Committee — Fixtures, Auction & Ground Coordination.',
+        'bio', 'Organising Committee — Fixtures, Auction & Ground Coordination.',
         'photo_url', '/images/organisers/organiser-2.jpg'
       )
     )

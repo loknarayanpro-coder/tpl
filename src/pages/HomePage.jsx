@@ -12,7 +12,16 @@ import { TeamEmblem } from '../assets/teamLogos';
 import { TplLogo } from '../assets/tplLogo';
 import { SponsorLogoBox } from '../components/common/SponsorLogoBox';
 import { OrganiserCard } from '../components/common/OrganiserCard';
-import { TPL_TROPHY_IMAGE, TPL_SCHEDULE_POSTER_IMAGE, NDSPORT_AUCTION_URL } from '../db/season1Data';
+import {
+  TPL_TROPHY_IMAGE,
+  TPL_SCHEDULE_POSTER_IMAGE,
+  SEASON1_WINNERS_POSTER,
+  SEASON1_WINNERS_PHOTO_1,
+  SEASON1_WINNERS_PHOTO_2,
+  SEASON1_RUNNERS_PHOTO,
+  SEASON2_TEASER_IMAGE,
+  NDSPORT_AUCTION_URL,
+} from '../db/season1Data';
 import { HeroRayBursts, BroadcastCardArtwork } from '../assets/broadcastArt';
 import { MatchCard } from '../components/cricket/MatchCard';
 import { PlayerCard } from '../components/cricket/PlayerCard';
@@ -30,6 +39,7 @@ export function HomePage({ settings }) {
   usePageMeta('Home — The Battle Begins', 'Official website of Tirupati Premier League (TPL) T20 Cricket League.');
   const [loading, setLoading] = useState(true);
   const [newsOffset, setNewsOffset] = useState(0);
+  const [winnerSlide, setWinnerSlide] = useState(0);
   const [data, setData] = useState({
     teams: [],
     matches: [],
@@ -270,6 +280,99 @@ export function HomePage({ settings }) {
         </section>
       )}
 
+      {/* Highlighted Season 1 Champions & Runners-Up Spotlight */}
+      <section className="container page-section-sm" style={{ paddingTop: '1.35rem' }}>
+        <div className="section-header" style={{ marginBottom: '0.9rem' }}>
+          <div>
+            <div className="section-eyebrow">Official TPL Season 1 Roll of Honour</div>
+            <h2 className="section-title">Season 1 Winners & Runners-Up</h2>
+          </div>
+          <Link to="/gallery" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
+            All Photos <ArrowRight size={15} />
+          </Link>
+        </div>
+
+        <div className="grid grid-2" style={{ gap: '1.15rem', alignItems: 'stretch' }}>
+          {/* Winners Card — SKS BCA Tiruchanoor (Blue Jersey) */}
+          <div className="tpl-card tpl-card-gold" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', borderTop: '4px solid #1d4ed8' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <span className="badge badge-gold">
+                <Trophy size={12} style={{ marginRight: 4 }} /> Season 1 Winners (Blue Jersey)
+              </span>
+              <span className="badge badge-green">₹1,50,000 Champions</span>
+            </div>
+
+            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #bfdbfe', background: '#0b2463', aspectRatio: '16 / 10' }}>
+              <img
+                src={[SEASON1_WINNERS_POSTER, SEASON1_WINNERS_PHOTO_1, SEASON1_WINNERS_PHOTO_2][winnerSlide]}
+                alt="Season 1 Winners — SKS BCA Tiruchanoor"
+                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', display: 'block' }}
+              />
+            </div>
+
+            <div className="tabs-row" style={{ margin: 0 }}>
+              {[
+                { label: 'Champions Poster', idx: 0 },
+                { label: 'Trophy & Cheque', idx: 1 },
+                { label: 'Stage Celebration', idx: 2 },
+              ].map((item) => (
+                <button
+                  key={item.idx}
+                  type="button"
+                  className={`tab-btn ${winnerSlide === item.idx ? 'active' : ''}`}
+                  style={{ minHeight: 34, padding: '0.35rem 0.75rem', fontSize: '0.76rem' }}
+                  onClick={() => setWinnerSlide(item.idx)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', marginTop: 'auto' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                <TeamEmblem shortCode="SKS" size={44} name="SKS BCA Tiruchanoor" />
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: '1.08rem', color: 'var(--navy-900)' }}>SKS BCA Tiruchanoor</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--slate-400)' }}>TPL Season 1 Champions</div>
+                </div>
+              </div>
+              <Link to="/teams/sks-tiruchanoor" className="btn btn-gold btn-sm" style={{ borderRadius: '999px' }}>
+                View Squad
+              </Link>
+            </div>
+          </div>
+
+          {/* Runners-Up Card — Pai Viceroy Tirupati (Yellow Jersey) */}
+          <div className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', borderTop: '4px solid #0b2463' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <span className="badge badge-blue">Season 1 Runners-Up (Yellow Jersey)</span>
+              <span className="badge badge-slate">₹75,000 Runners-Up</span>
+            </div>
+
+            <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#0b2463', aspectRatio: '16 / 10' }}>
+              <img
+                src={SEASON1_RUNNERS_PHOTO}
+                alt="Season 1 Runners-Up — Pai Viceroy Tirupati"
+                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', display: 'block' }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', marginTop: 'auto', paddingTop: '0.4rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                <TeamEmblem shortCode="PVT" size={44} name="Pai Viceroy Tirupati" />
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: '1.08rem', color: 'var(--navy-900)' }}>Pai Viceroy Tirupati</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--slate-400)' }}>TPL Season 1 Runners-Up</div>
+                </div>
+              </div>
+              <Link to="/teams/pai-viceroy-tirupati" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
+                View Squad
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 2. Latest News Horizontal Broadcast Carousel */}
       <section className="container page-section-sm" style={{ paddingTop: '2rem' }}>
         <div className="section-header" style={{ marginBottom: '1rem' }}>
@@ -335,9 +438,33 @@ export function HomePage({ settings }) {
         )}
       </section>
 
-      {/* 3. Tournament Countdown */}
+      {/* 3. TPL 2027 Countdown & Season 2 Coming Soon Poster */}
       <section className="container page-section-sm">
-        <Countdown targetDatetime={settings?.start_datetime} seasonYear={settings?.season_year || 2026} />
+        <div className="grid grid-2" style={{ gap: '1.15rem', alignItems: 'stretch' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', justifyContent: 'center' }}>
+            <Countdown targetDatetime={settings?.start_datetime} seasonYear={settings?.season_year || 2027} />
+            <div className="tpl-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div>
+                <div className="section-eyebrow">TPL 2027 • Season 2</div>
+                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--navy-900)' }}>
+                  Bigger. Stronger. More Exciting... Announcement Very Soon!
+                </div>
+              </div>
+              <Link to="/register" className="btn btn-gold btn-sm" style={{ borderRadius: '999px' }}>
+                Season 2 Info
+              </Link>
+            </div>
+          </div>
+
+          <Link to="/gallery" className="tpl-card tpl-card-hover" style={{ padding: '0.65rem', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#081b4b' }}>
+            <img
+              src={SEASON2_TEASER_IMAGE}
+              alt="TPL Season 2 Tirupati Premier League — Announcement Very Soon"
+              loading="lazy"
+              style={{ width: '100%', maxHeight: 300, objectFit: 'contain', borderRadius: '10px', display: 'block' }}
+            />
+          </Link>
+        </div>
       </section>
 
       {/* 4. Featured Teams (10 Franchises with Team-Color Accent Glow) */}
@@ -447,7 +574,7 @@ export function HomePage({ settings }) {
           <div className="section-header">
             <div>
               <div className="section-eyebrow">Official Leadership</div>
-              <h2 className="section-title">Tournament Organisers</h2>
+              <h2 className="section-title">Organising Committee</h2>
             </div>
             <Link to="/about" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>About TPL</Link>
           </div>
