@@ -1082,8 +1082,17 @@
   align-items: center;
 }
 
+.poster-spotlight-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+  margin-bottom: 1.25rem;
+}
+
 @media (max-width: 860px) {
-  .countdown-teaser-grid {
+  .countdown-teaser-grid,
+  .poster-spotlight-grid {
     grid-template-columns: 1fr;
   }
 }

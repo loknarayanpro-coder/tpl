@@ -46,11 +46,6 @@ export function HomePage({ settings }) {
 
   const winnerSlides = [
     {
-      src: SEASON1_WINNERS_POSTER,
-      label: 'Champions Poster',
-      title: 'SKS BCA Tiruchanoor — Official Champions Poster',
-    },
-    {
       src: SEASON1_WINNERS_PHOTO_1,
       label: 'Trophy & Cheque',
       title: 'SKS BCA Tiruchanoor — Trophy & ₹1,50,000 Cheque',
@@ -326,8 +321,59 @@ export function HomePage({ settings }) {
           </Link>
         </div>
 
+        {/* Standalone Official Champions Poster Card */}
+        <div className="poster-spotlight-grid">
+          <button
+            type="button"
+            className="catalogue-card"
+            onClick={() => setLightboxPhoto({ src: SEASON1_WINNERS_POSTER, title: 'SKS BCA Tiruchanoor — Official TPL Season 1 Champions Poster' })}
+            style={{ padding: 0, cursor: 'pointer', aspectRatio: '3 / 2', borderTop: '4px solid #1d4ed8' }}
+            aria-label="View SKS BCA Tiruchanoor Official Champions Poster"
+          >
+            <img
+              src={SEASON1_WINNERS_POSTER}
+              alt="Congratulations SKS BCA Tiruchanoor — TPL Season 1 Champions Poster"
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
+          </button>
+
+          <div className="tpl-card tpl-card-gold" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.9rem', borderTop: '4px solid #1d4ed8' }}>
+            <div>
+              <span className="badge badge-gold" style={{ marginBottom: '0.6rem' }}>
+                <Trophy size={12} style={{ marginRight: 4 }} /> TPL Season 1 Champions
+              </span>
+              <h3 style={{ margin: '0 0 0.45rem', fontSize: '1.45rem', color: 'var(--navy-900)' }}>
+                SKS BCA Tiruchanoor
+              </h3>
+              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--slate-400)', lineHeight: 1.55 }}>
+                Official champions of the inaugural Tirupati Premier League Season 1 (Blue Jersey), taking home the Championship Trophy and ₹1,50,000 grand cash prize.
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', padding: '0.75rem 0.9rem', borderRadius: '10px', background: '#f8fbff', border: '1px solid #dbe6fb' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem' }}>
+                <span style={{ color: 'var(--slate-400)', fontWeight: 600 }}>Winners Prize</span>
+                <strong style={{ color: '#047857' }}>₹1,50,000 + Trophy</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem' }}>
+                <span style={{ color: 'var(--slate-400)', fontWeight: 600 }}>Runners-Up</span>
+                <strong style={{ color: 'var(--navy-900)' }}>Pai Viceroy Tirupati (₹75,000)</strong>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap' }}>
+              <Link to="/teams/sks-tiruchanoor" className="btn btn-gold btn-sm" style={{ borderRadius: '999px' }}>
+                Winners Squad <ArrowRight size={14} />
+              </Link>
+              <Link to="/teams/pai-viceroy-tirupati" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
+                Runners Squad
+              </Link>
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-2" style={{ gap: '1.25rem', alignItems: 'stretch' }}>
-          {/* Separate Card 1: WINNERS (Auto-Swapping Catalogue) — SKS BCA Tiruchanoor */}
+          {/* Separate Card 1: WINNERS (Auto-Swapping Stage Photos) — SKS BCA Tiruchanoor */}
           <div
             className="catalogue-card"
             style={{ borderTop: '4px solid #1d4ed8' }}
@@ -343,19 +389,7 @@ export function HomePage({ settings }) {
                   onClick={() => setLightboxPhoto({ src: slide.src, title: slide.title })}
                   aria-label={`View ${slide.title}`}
                 >
-                  {idx === 0 && (
-                    <img
-                      src={slide.src}
-                      alt=""
-                      aria-hidden="true"
-                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(18px) brightness(0.65)', transform: 'scale(1.1)' }}
-                    />
-                  )}
-                  <img
-                    src={slide.src}
-                    alt={slide.title}
-                    style={{ position: 'relative', objectFit: idx === 0 ? 'contain' : 'cover' }}
-                  />
+                  <img src={slide.src} alt={slide.title} />
                 </button>
               ))}
 
