@@ -8,6 +8,12 @@ import { PlayerCard } from '../components/cricket/PlayerCard';
 import { MatchCard } from '../components/cricket/MatchCard';
 import { PageSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
+import {
+  SEASON1_WINNERS_POSTER,
+  SEASON1_WINNERS_PHOTO_1,
+  SEASON1_WINNERS_PHOTO_2,
+  SEASON1_RUNNERS_PHOTO,
+} from '../db/season1Data';
 import { getTeamDetailBySlug } from '../services/teamService';
 
 const ROLE_GROUPS = ['Batsman', 'Wicketkeeper', 'All-rounder', 'Bowler'];
@@ -101,6 +107,44 @@ export function TeamDetailPage({ settings }) {
       </section>
 
       <section className="container page-section" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+        {team.slug === 'sks-tiruchanoor' && (
+          <div className="tpl-card tpl-card-gold" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <div>
+                <div className="section-eyebrow">Official TPL Honours</div>
+                <h2 className="section-title" style={{ margin: 0 }}>TPL Season 1 Champions — ₹1,50,000 Winners</h2>
+              </div>
+              <span className="badge badge-gold">Blue Jersey Champions</span>
+            </div>
+            <div className="grid grid-3" style={{ gap: '0.85rem' }}>
+              {[
+                { src: SEASON1_WINNERS_POSTER, alt: 'SKS BCA Tiruchanoor — Season 1 Champions Poster' },
+                { src: SEASON1_WINNERS_PHOTO_1, alt: 'SKS BCA Tiruchanoor — Trophy & ₹1,50,000 Cheque' },
+                { src: SEASON1_WINNERS_PHOTO_2, alt: 'SKS BCA Tiruchanoor — Stage Celebration' },
+              ].map((img) => (
+                <div key={img.src} style={{ borderRadius: '10px', overflow: 'hidden', border: '1px solid #bfdbfe', aspectRatio: '4 / 3', background: '#0b2463' }}>
+                  <img src={img.src} alt={img.alt} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {team.slug === 'pai-viceroy-tirupati' && (
+          <div className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', borderTop: '4px solid #1d4ed8' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <div>
+                <div className="section-eyebrow">Official TPL Honours</div>
+                <h2 className="section-title" style={{ margin: 0 }}>TPL Season 1 Runners-Up — ₹75,000 Prize</h2>
+              </div>
+              <span className="badge badge-blue">Yellow Jersey Runners-Up</span>
+            </div>
+            <div style={{ borderRadius: '10px', overflow: 'hidden', border: '1px solid #dbe6fb', maxHeight: 380, background: '#0b2463' }}>
+              <img src={SEASON1_RUNNERS_PHOTO} alt="Pai Viceroy Tirupati — TPL Season 1 Runners-Up" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            </div>
+          </div>
+        )}
+
         {/* Leadership & Performance Stats */}
         <div className="grid grid-4">
           <div className="tpl-card">

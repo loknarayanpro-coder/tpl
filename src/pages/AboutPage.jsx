@@ -5,7 +5,14 @@ import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { SponsorLogoBox } from '../components/common/SponsorLogoBox';
 import { OrganiserCard } from '../components/common/OrganiserCard';
-import { TPL_TROPHY_IMAGE, TPL_SCHEDULE_POSTER_IMAGE } from '../db/season1Data';
+import {
+  TPL_TROPHY_IMAGE,
+  TPL_SCHEDULE_POSTER_IMAGE,
+  SEASON1_WINNERS_POSTER,
+  SEASON1_WINNERS_PHOTO_1,
+  SEASON1_WINNERS_PHOTO_2,
+  SEASON1_RUNNERS_PHOTO,
+} from '../db/season1Data';
 import { getSponsors, getGallery } from '../services/contentService';
 import { sanitizeExternalUrl } from '../utils/validators';
 
@@ -161,13 +168,25 @@ export function AboutPage({ settings }) {
             )}
           </div>
 
-          <div className="tpl-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+          <div className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 style={{ margin: 0 }}>Photo Gallery</h3>
               <Link to="/gallery" className="btn btn-outline btn-sm">Open Gallery</Link>
             </div>
-            <p style={{ color: 'var(--slate-300)', margin: 0 }}>
-              {gallery.length > 0 ? `${gallery.length} published tournament, trophy, and franchise crest photos available.` : 'Tournament and ground photos appear in the Gallery.'}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem' }}>
+              {[
+                { src: SEASON1_WINNERS_POSTER, alt: 'SKS BCA Tiruchanoor Champions Poster' },
+                { src: SEASON1_WINNERS_PHOTO_1, alt: 'SKS BCA Tiruchanoor Trophy & Cheque' },
+                { src: SEASON1_WINNERS_PHOTO_2, alt: 'SKS BCA Tiruchanoor Stage Celebration' },
+                { src: SEASON1_RUNNERS_PHOTO, alt: 'Pai Viceroy Tirupati Runners-Up' },
+              ].map((img) => (
+                <Link key={img.src} to="/gallery" style={{ borderRadius: '8px', overflow: 'hidden', border: '1px solid #dbe6fb', aspectRatio: '16 / 10', background: '#0b2463' }}>
+                  <img src={img.src} alt={img.alt} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} loading="lazy" />
+                </Link>
+              ))}
+            </div>
+            <p style={{ color: 'var(--slate-300)', margin: 0, fontSize: '0.84rem' }}>
+              {gallery.length > 0 ? `${gallery.length} published tournament, Season 1 Winners/Runners, trophy, and franchise photos available.` : 'Tournament and ground photos appear in the Gallery.'}
             </p>
           </div>
         </div>
