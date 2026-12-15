@@ -1092,27 +1092,32 @@
 }
 
 .catalogue-thumb-strip {
-  display: flex;
-  gap: 0.55rem;
-  padding: 0.7rem 1rem 0.85rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  padding: 0.6rem 0.75rem;
   background: #f8fbff;
   border-top: 1px solid #dbe6fb;
-  overflow-x: auto;
+}
+
+@media (max-width: 540px) {
+  .catalogue-thumb-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .catalogue-thumb-btn {
-  flex: 1 1 0;
-  min-width: 120px;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.5rem;
-  border-radius: 10px;
+  gap: 0.42rem;
+  padding: 0.3rem 0.42rem;
+  border-radius: 9px;
   border: 2px solid #dbe6fb;
   background: #ffffff;
   color: var(--navy-900);
   cursor: pointer;
   text-align: left;
+  min-width: 0;
   transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
 }
 

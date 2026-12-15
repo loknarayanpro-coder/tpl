@@ -9,6 +9,7 @@ export const TPL_SCHEDULE_POSTER_IMAGE = '/images/tpl-schedule-poster.jpg';
 export const SEASON1_WINNERS_POSTER = '/images/season1-winners-poster.jpg';
 export const SEASON1_WINNERS_PHOTO_1 = '/images/season1-winners-1.jpg';
 export const SEASON1_WINNERS_PHOTO_2 = '/images/season1-winners-2.jpg';
+export const SEASON1_WINNERS_PHOTO_3 = '/images/season1-winners-3.jpg';
 export const SEASON1_RUNNERS_PHOTO = '/images/season1-runners.jpg';
 export const SEASON2_TEASER_IMAGE = '/images/season2-teaser.jpg';
 
@@ -454,12 +455,22 @@ export const SEASON1_GALLERY = [
   },
   {
     id: 'gal-s1-winners-2',
-    title: 'Season 1 Champions On-Stage Celebration',
+    title: 'Season 1 Champions Trophy Presentation',
     category: 'Awards',
     media_type: 'image',
     media_url: '/images/season1-winners-2.jpg',
     caption: 'Champions SKS BCA Tiruchanoor lifting the Season 1 trophy on stage with the Organising Committee.',
     sort_order: 4,
+    is_published: true,
+  },
+  {
+    id: 'gal-s1-winners-3',
+    title: 'Season 1 Champions Squad Stage Celebration',
+    category: 'Awards',
+    media_type: 'image',
+    media_url: '/images/season1-winners-3.jpg',
+    caption: 'SKS BCA Tiruchanoor squad celebrating their TPL Season 1 championship victory on stage.',
+    sort_order: 5,
     is_published: true,
   },
   {
@@ -469,7 +480,7 @@ export const SEASON1_GALLERY = [
     media_type: 'image',
     media_url: '/images/season1-runners.jpg',
     caption: 'Pai Viceroy Tirupati (Yellow Jersey) receiving the TPL Season 1 Runners-Up ₹75,000 prize cheque.',
-    sort_order: 5,
+    sort_order: 6,
     is_published: true,
   },
   {

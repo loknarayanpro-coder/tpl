@@ -18,6 +18,7 @@ import {
   SEASON1_WINNERS_POSTER,
   SEASON1_WINNERS_PHOTO_1,
   SEASON1_WINNERS_PHOTO_2,
+  SEASON1_WINNERS_PHOTO_3,
   SEASON1_RUNNERS_PHOTO,
   SEASON2_TEASER_IMAGE,
   NDSPORT_AUCTION_URL,
@@ -56,8 +57,13 @@ export function HomePage({ settings }) {
     },
     {
       src: SEASON1_WINNERS_PHOTO_2,
-      label: 'Stage Celebration',
-      title: 'SKS BCA Tiruchanoor — Winners Stage Celebration',
+      label: 'Trophy Lift',
+      title: 'SKS BCA Tiruchanoor — Trophy Presentation on Stage',
+    },
+    {
+      src: SEASON1_WINNERS_PHOTO_3,
+      label: 'Stage Victory',
+      title: 'SKS BCA Tiruchanoor — Champions Stage Celebration',
     },
   ];
 
@@ -380,7 +386,7 @@ export function HomePage({ settings }) {
                   key={slide.src}
                   type="button"
                   className={`catalogue-thumb-btn ${idx === winnerIdx ? 'active' : ''}`}
-                  style={{ minWidth: 95, padding: '0.28rem 0.45rem' }}
+                  style={{ padding: '0.28rem 0.42rem' }}
                   onClick={() => setWinnerIdx(idx)}
                 >
                   <img src={slide.src} alt={slide.label} style={{ width: 38, height: 28 }} />
