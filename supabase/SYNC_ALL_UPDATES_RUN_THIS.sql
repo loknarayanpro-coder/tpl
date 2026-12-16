@@ -71,13 +71,14 @@ INSERT INTO public.gallery (title, category, media_type, media_url, caption, is_
 -- 4. Update Tournament Settings: TPL 2027 (118 Days Countdown), 2 Pools Format, Links & Organisers
 UPDATE public.tournament_settings
 SET
-  tagline = 'THE BATTLE BEGINS',
+  tagline = 'Mana District • Mana Team • Mana Match',
   season_year = 2027,
   start_datetime = '2027-04-13T12:30:00+05:30',
   registration_open = FALSE,
   about_content = COALESCE(about_content, '{}'::jsonb) || jsonb_build_object(
     'registration_configured', TRUE,
     'season2_configured', TRUE,
+    'caption_configured', TRUE,
     'introduction', 'Tirupati Premier League (TPL) unites 10 competitive franchises and 200 auctioned players in a premier T20 cricket championship.',
     'format', '10 Franchises competing across 2 Pools (Pool A & Pool B — 5 teams each), followed by Semi-Finals (A1 vs B2, A2 vs B1) and the Grand Final.',
     'committee', jsonb_build_array(

@@ -14,7 +14,7 @@ export const DEFAULT_SETTINGS = {
   id: 1,
   tournament_name: 'Tirupati Premier League',
   short_name: 'TPL',
-  tagline: 'THE BATTLE BEGINS',
+  tagline: 'Mana District • Mana Team • Mana Match',
   season_year: 2027,
   start_datetime: TPL_2027_START_DATETIME,
   venue_name: 'Tirupati TPL Cricket Stadium',
@@ -90,7 +90,10 @@ function enrichContactSettings(row) {
   const phone = info.phone && !info.phone.includes('00000') ? info.phone : OFFICIAL_CONTACT_PHONE;
   const committee = isPlaceholderCommittee(about.committee) ? SEASON1_ORGANISERS : about.committee;
   const rawTagline = String(row.tagline || '').trim();
-  const tagline = !rawTagline || /amigos/i.test(rawTagline) ? 'THE BATTLE BEGINS' : rawTagline;
+  const captionConfigured = Boolean(about.caption_configured);
+  const tagline = !rawTagline || /amigos/i.test(rawTagline) || (!captionConfigured && rawTagline.toUpperCase() === 'THE BATTLE BEGINS')
+    ? DEFAULT_SETTINGS.tagline
+    : rawTagline;
   const rawIntro = String(about.introduction || '').trim();
   const introduction = !rawIntro || /amigos tpl/i.test(rawIntro)
     ? DEFAULT_SETTINGS.about_content.introduction

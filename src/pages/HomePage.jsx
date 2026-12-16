@@ -174,14 +174,14 @@ export function HomePage({ settings }) {
 
             <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
               <span className="badge badge-gold">
-                Official T20 League • {settings?.season_year || 2026}
+                Tirupati Premier League • {settings?.season_year || 2027}
               </span>
               <TplLogo size={54} compact showText={false} />
             </div>
 
             <div className="hero-featured-overlay">
-              <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#93c5fd', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.2rem' }}>
-                {settings?.tagline || 'THE BATTLE BEGINS'}
+              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#93c5fd', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>
+                Official T20 Championship Trophy
               </div>
               <h1
                 style={{
@@ -196,6 +196,23 @@ export function HomePage({ settings }) {
               >
                 TIRUPATI PREMIER LEAGUE
               </h1>
+              <div
+                style={{
+                  display: 'inline-block',
+                  padding: '0.28rem 0.72rem',
+                  marginBottom: '0.55rem',
+                  borderRadius: '999px',
+                  background: 'rgba(29, 78, 216, 0.85)',
+                  border: '1px solid rgba(191, 219, 254, 0.55)',
+                  color: '#ffffff',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.09em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                {settings?.tagline || 'Mana District • Mana Team • Mana Match'}
+              </div>
               <p style={{ color: '#e2e8f0', fontSize: '0.92rem', maxWidth: '52ch', margin: '0 0 1rem' }}>
                 {settings?.about_content?.introduction ||
                   '10 franchises, verified T20 scorecards, published auction results, and official player recruitment.'}

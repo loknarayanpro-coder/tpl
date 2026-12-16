@@ -44,6 +44,7 @@ export function AdminSettings({ settings, onSettingsUpdated }) {
           ...(form.about_content || {}),
           registration_configured: true,
           season2_configured: true,
+          caption_configured: true,
         },
         contact_info: form.contact_info,
       });

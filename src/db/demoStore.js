@@ -11,7 +11,7 @@ import {
 } from './season1Data';
 
 const DEMO_MODE_KEY = 'tpl_demo_preview_enabled';
-const DEMO_DATA_KEY = 'tpl_s2_data_v10';
+const DEMO_DATA_KEY = 'tpl_s2_data_v11';
 
 export function isDemoModeActive() {
   try {
@@ -163,7 +163,7 @@ function createInitialDemoData() {
     id: 1,
     tournament_name: 'Tirupati Premier League',
     short_name: 'TPL',
-    tagline: 'THE BATTLE BEGINS',
+    tagline: 'Mana District • Mana Team • Mana Match',
     season_year: 2027,
     start_datetime: '2027-04-13T12:30:00+05:30',
     venue_name: 'Tirupati TPL Cricket Ground',
@@ -181,6 +181,7 @@ function createInitialDemoData() {
     about_content: {
       registration_configured: true,
       season2_configured: true,
+      caption_configured: true,
       introduction: 'Tirupati Premier League (TPL) unites 10 competitive franchises and 200 auctioned players in a premier T20 cricket championship.',
       vision: 'To build a transparent, merit-driven cricket ecosystem that discovers grassroots talent and delivers thrilling T20 cricket.',
       mission: 'Provide professional infrastructure, fair player selection, verified scoring, and structured franchise competition across 10 teams.',

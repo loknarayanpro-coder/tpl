@@ -36,28 +36,29 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
         />
       </div>
       {showText && !compact && (
-        <div className="desktop-only" style={{ lineHeight: 1.1 }}>
+        <div style={{ lineHeight: 1.08 }}>
           <div
             style={{
               fontFamily: 'var(--font-display)',
               fontWeight: 800,
-              fontSize: '1.15rem',
-              letterSpacing: '0.05em',
+              fontSize: 'clamp(0.88rem, 2.2vw, 1.12rem)',
+              letterSpacing: '0.04em',
               color: '#ffffff',
-            }}
-          >
-            TIRUPATI <span style={{ color: '#93c5fd' }}>TPL</span>
-          </div>
-          <div
-            style={{
-              fontSize: '0.6rem',
-              fontWeight: 600,
-              letterSpacing: '0.14em',
-              color: '#dbeafe',
               textTransform: 'uppercase',
             }}
           >
-            Premier League
+            TIRUPATI PREMIER LEAGUE
+          </div>
+          <div
+            style={{
+              fontSize: '0.62rem',
+              fontWeight: 700,
+              letterSpacing: '0.1em',
+              color: '#bfdbfe',
+              textTransform: 'uppercase',
+            }}
+          >
+            Mana District • Mana Team • Mana Match
           </div>
         </div>
       )}
