@@ -10,6 +10,7 @@ import {
   OFFICIAL_CONTACT_PHONE,
   CRICHEROES_TOURNAMENT_URL,
   NDSPORT_AUCTION_URL,
+  INSTAGRAM_URL,
 } from '../db/season1Data';
 
 export function ContactPage({ settings }) {
@@ -22,7 +23,9 @@ export function ContactPage({ settings }) {
   const mergedSocial = {
     cricheroes: CRICHEROES_TOURNAMENT_URL,
     ndsport: NDSPORT_AUCTION_URL,
+    instagram: INSTAGRAM_URL,
     ...(info.social || {}),
+    ...(info.social?.instagram ? {} : { instagram: INSTAGRAM_URL }),
   };
   const social = Object.entries(mergedSocial).map(([k, v]) => [k, sanitizeExternalUrl(v)]).filter(([, v]) => Boolean(v));
 
@@ -118,7 +121,14 @@ export function ContactPage({ settings }) {
               {social.length > 0 && (
                 <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap', marginTop: '1rem' }}>
                   {social.map(([net, url]) => {
-                    const label = net === 'cricheroes' ? 'Follow on CricHeroes' : net === 'ndsport' ? 'ND Sport Auction' : net;
+                    const label =
+                      net === 'cricheroes'
+                        ? 'Follow on CricHeroes'
+                        : net === 'ndsport'
+                          ? 'ND Sport Auction'
+                          : net === 'instagram'
+                            ? 'Follow on Instagram'
+                            : net;
                     return (
                       <a
                         key={net}
@@ -126,7 +136,7 @@ export function ContactPage({ settings }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn btn-outline btn-sm"
-                        style={{ textTransform: net === 'cricheroes' || net === 'ndsport' ? 'none' : 'capitalize' }}
+                        style={{ textTransform: net === 'cricheroes' || net === 'ndsport' || net === 'instagram' ? 'none' : 'capitalize' }}
                       >
                         {label} <ExternalLink size={13} />
                       </a>

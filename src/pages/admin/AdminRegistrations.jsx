@@ -95,11 +95,10 @@ export function AdminRegistrations() {
       <div className="filter-bar">
         <input
           type="search"
-          className="form-control"
+          className="form-control filter-search-wrap"
           placeholder="Search name, registration ID, email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          style={{ flex: '1 1 240px' }}
         />
         <select className="form-control" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="">All Statuses</option>

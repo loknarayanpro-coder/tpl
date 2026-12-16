@@ -41,8 +41,8 @@ export function TeamsPage() {
 
       <section className="container page-section">
         <div className="filter-bar">
-          <div style={{ position: 'relative', flex: '1 1 260px' }}>
-            <Search size={16} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--slate-400)' }} />
+          <div className="filter-search-wrap">
+            <Search size={16} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--slate-400)', pointerEvents: 'none' }} />
             <input
               type="search"
               className="form-control"

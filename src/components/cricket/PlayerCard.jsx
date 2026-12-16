@@ -72,7 +72,7 @@ export function PlayerCard({ player }) {
         <div>Bat: <strong>{player.batting_style}</strong></div>
         <div>Bowl: <strong>{player.bowling_style === 'Not applicable' ? 'N/A' : player.bowling_style}</strong></div>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', color: 'var(--slate-400)' }}>
-          <MapPin size={12} color="var(--gold-400)" /> {player.district}
+          <MapPin size={12} color="var(--gold-400)" /> {player.district && /tirupati/i.test(player.district) ? player.district : 'Tirupati'}
         </div>
         <div style={{ textAlign: 'right', color: 'var(--gold-300)', fontWeight: 600 }}>
           {player.player_code || 'Verified'}

@@ -273,7 +273,14 @@ export function HomePage({ settings }) {
             </div>
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
               {socialLinks.map(([net, url]) => {
-                const label = net === 'cricheroes' ? 'Follow on CricHeroes' : net === 'ndsport' ? 'ND Sport Auction Portal' : net;
+                const label =
+                  net === 'cricheroes'
+                    ? 'Follow on CricHeroes'
+                    : net === 'ndsport'
+                      ? 'ND Sport Auction Portal'
+                      : net === 'instagram'
+                        ? 'Follow on Instagram'
+                        : net;
                 return (
                   <a
                     key={net}
@@ -287,7 +294,7 @@ export function HomePage({ settings }) {
                       borderRadius: '999px',
                       fontWeight: 700,
                       border: '1px solid #bfdbfe',
-                      textTransform: net === 'cricheroes' || net === 'ndsport' ? 'none' : 'capitalize',
+                      textTransform: net === 'cricheroes' || net === 'ndsport' || net === 'instagram' ? 'none' : 'capitalize',
                     }}
                   >
                     {label} <ExternalLink size={13} />

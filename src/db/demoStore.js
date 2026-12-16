@@ -6,12 +6,13 @@ import {
   SEASON1_GALLERY,
   NDSPORT_AUCTION_URL,
   CRICHEROES_TOURNAMENT_URL,
+  INSTAGRAM_URL,
   OFFICIAL_CONTACT_EMAIL,
   OFFICIAL_CONTACT_PHONE,
 } from './season1Data';
 
 const DEMO_MODE_KEY = 'tpl_demo_preview_enabled';
-const DEMO_DATA_KEY = 'tpl_s2_data_v11';
+const DEMO_DATA_KEY = 'tpl_s2_data_v12';
 
 export function isDemoModeActive() {
   try {
@@ -206,7 +207,7 @@ function createInitialDemoData() {
       social: {
         cricheroes: CRICHEROES_TOURNAMENT_URL,
         ndsport: NDSPORT_AUCTION_URL,
-        instagram: '',
+        instagram: INSTAGRAM_URL,
         youtube: '',
         twitter: '',
         facebook: '',

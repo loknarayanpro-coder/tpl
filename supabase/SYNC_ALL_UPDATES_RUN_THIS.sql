@@ -106,7 +106,8 @@ SET
     'address', 'TPL Secretariat, Tirupati, Andhra Pradesh, India',
     'social', COALESCE(contact_info->'social', '{}'::jsonb) || jsonb_build_object(
       'cricheroes', 'https://chshare.link/tournament/fvRKvv',
-      'ndsport', 'https://ndsport.in/auction/owner/amigos-tpl-season-1/'
+      'ndsport', 'https://ndsport.in/auction/owner/amigos-tpl-season-1/',
+      'instagram', 'https://www.instagram.com/manatirupaticricketplayers?jplx=MWpwNnJvMDY3dm54OQ=='
     )
   )
 WHERE id = 1;
@@ -226,3 +227,7 @@ END $$;
 UPDATE public.teams
 SET description = REPLACE(description, 'Amigos TPL', 'TPL')
 WHERE description ILIKE '%Amigos TPL%';
+
+UPDATE public.players
+SET district = 'Tirupati'
+WHERE COALESCE(district, '') <> 'Tirupati';

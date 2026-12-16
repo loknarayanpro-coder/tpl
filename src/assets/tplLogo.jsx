@@ -9,19 +9,21 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: '0.6rem',
+        gap: '0.55rem',
+        minWidth: 0,
       }}
     >
       <div
         style={{
           background: '#ffffff',
           borderRadius: '10px',
-          padding: '3px 8px',
+          padding: '3px 7px',
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
           boxShadow: '0 2px 10px rgba(7, 25, 71, 0.25)',
           border: '1px solid rgba(255, 255, 255, 0.9)',
+          flexShrink: 0,
         }}
       >
         <img
@@ -36,26 +38,32 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
         />
       </div>
       {showText && !compact && (
-        <div style={{ lineHeight: 1.08 }}>
+        <div style={{ lineHeight: 1.08, minWidth: 0 }}>
           <div
             style={{
               fontFamily: 'var(--font-display)',
               fontWeight: 800,
-              fontSize: 'clamp(0.88rem, 2.2vw, 1.12rem)',
+              fontSize: 'clamp(0.76rem, 3.1vw, 1.12rem)',
               letterSpacing: '0.04em',
               color: '#ffffff',
               textTransform: 'uppercase',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
             }}
           >
             TIRUPATI PREMIER LEAGUE
           </div>
           <div
             style={{
-              fontSize: '0.62rem',
+              fontSize: 'clamp(0.5rem, 1.9vw, 0.62rem)',
               fontWeight: 700,
-              letterSpacing: '0.1em',
+              letterSpacing: '0.08em',
               color: '#bfdbfe',
               textTransform: 'uppercase',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
             }}
           >
             Mana District • Mana Team • Mana Match

@@ -7,6 +7,7 @@ import {
   OFFICIAL_CONTACT_PHONE,
   CRICHEROES_TOURNAMENT_URL,
   NDSPORT_AUCTION_URL,
+  INSTAGRAM_URL,
 } from '../../db/season1Data';
 import { Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
 
@@ -15,7 +16,9 @@ export function Footer({ settings }) {
   const social = {
     cricheroes: CRICHEROES_TOURNAMENT_URL,
     ndsport: NDSPORT_AUCTION_URL,
+    instagram: INSTAGRAM_URL,
     ...(contact.social || {}),
+    ...(contact.social?.instagram ? {} : { instagram: INSTAGRAM_URL }),
   };
   const email = contact.email && !contact.email.includes('.example') ? contact.email : OFFICIAL_CONTACT_EMAIL;
   const phone = contact.phone && !contact.phone.includes('00000') ? contact.phone : OFFICIAL_CONTACT_PHONE;
@@ -34,15 +37,22 @@ export function Footer({ settings }) {
               {Object.entries(social).map(([network, rawUrl]) => {
                 const safe = sanitizeExternalUrl(rawUrl);
                 if (!safe) return null;
-                const label = network === 'cricheroes' ? 'CricHeroes' : network === 'ndsport' ? 'ND Sport Auction' : network;
+                const label =
+                  net === 'cricheroes'
+                    ? 'CricHeroes'
+                    : net === 'ndsport'
+                      ? 'ND Sport Auction'
+                      : net === 'instagram'
+                        ? 'Instagram'
+                        : net;
                 return (
                   <a
-                    key={network}
+                    key={net}
                     href={safe}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="badge badge-blue"
-                    style={{ textTransform: network === 'cricheroes' || network === 'ndsport' ? 'none' : 'capitalize', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
+                    style={{ textTransform: net === 'cricheroes' || net === 'ndsport' || net === 'instagram' ? 'none' : 'capitalize', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
                   >
                     {label} <ExternalLink size={11} />
                   </a>

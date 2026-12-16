@@ -23,7 +23,6 @@ export function PlayersPage() {
   const [search, setSearch] = useState(searchParams.get('q') || '');
   const [role, setRole] = useState('All');
   const [teamId, setTeamId] = useState('');
-  const [district, setDistrict] = useState('');
   const [sortBy, setSortBy] = useState('name');
   const [page, setPage] = useState(1);
 
@@ -41,10 +40,6 @@ export function PlayersPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const districts = useMemo(() => {
-    return Array.from(new Set(players.map((p) => p.district).filter(Boolean))).sort();
-  }, [players]);
-
   const filtered = useMemo(() => {
     let list = [...players];
     if (search.trim()) {
@@ -53,10 +48,9 @@ export function PlayersPage() {
     }
     if (role !== 'All') list = list.filter((p) => p.playing_role === role);
     if (teamId) list = list.filter((p) => p.current_team_id === teamId);
-    if (district) list = list.filter((p) => p.district === district);
     list.sort((a, b) => sortBy === 'name' ? a.full_name.localeCompare(b.full_name) : new Date(b.created_at) - new Date(a.created_at));
     return list;
-  }, [players, search, role, teamId, district, sortBy]);
+  }, [players, search, role, teamId, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -93,8 +87,8 @@ export function PlayersPage() {
         </div>
 
         <div className="filter-bar">
-          <div style={{ position: 'relative', flex: '1 1 220px' }}>
-            <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--slate-400)' }} />
+          <div className="filter-search-wrap">
+            <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--slate-400)', pointerEvents: 'none' }} />
             <input
               type="search"
               className="form-control"
@@ -110,15 +104,12 @@ export function PlayersPage() {
             {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
 
-          <select className="form-control" value={district} onChange={(e) => handleFilterChange(setDistrict)(e.target.value)}>
-            <option value="">All Districts</option>
-            {districts.map((d) => <option key={d} value={d}>{d}</option>)}
-          </select>
-
           <select className="form-control" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
             <option value="name">Sort: Name (A–Z)</option>
             <option value="recent">Sort: Recently Added</option>
           </select>
+
+          <span className="badge badge-blue" style={{ justifyContent: 'center' }}>Tirupati District</span>
         </div>
 
         {loading ? (

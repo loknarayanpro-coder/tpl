@@ -1,5 +1,6 @@
 export const NDSPORT_AUCTION_URL = 'https://ndsport.in/auction/owner/amigos-tpl-season-1/';
 export const CRICHEROES_TOURNAMENT_URL = 'https://chshare.link/tournament/fvRKvv';
+export const INSTAGRAM_URL = 'https://www.instagram.com/manatirupaticricketplayers?jplx=MWpwNnJvMDY3dm54OQ==';
 export const OFFICIAL_CONTACT_EMAIL = 'manatirupaticricketplayers@gmail.com';
 export const OFFICIAL_CONTACT_PHONE = '+91 9100198100';
 
