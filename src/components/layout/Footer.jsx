@@ -38,21 +38,21 @@ export function Footer({ settings }) {
                 const safe = sanitizeExternalUrl(rawUrl);
                 if (!safe) return null;
                 const label =
-                  net === 'cricheroes'
+                  network === 'cricheroes'
                     ? 'CricHeroes'
-                    : net === 'ndsport'
+                    : network === 'ndsport'
                       ? 'ND Sport Auction'
-                      : net === 'instagram'
+                      : network === 'instagram'
                         ? 'Instagram'
-                        : net;
+                        : network;
                 return (
                   <a
-                    key={net}
+                    key={network}
                     href={safe}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="badge badge-blue"
-                    style={{ textTransform: net === 'cricheroes' || net === 'ndsport' || net === 'instagram' ? 'none' : 'capitalize', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
+                    style={{ textTransform: network === 'cricheroes' || network === 'ndsport' || network === 'instagram' ? 'none' : 'capitalize', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
                   >
                     {label} <ExternalLink size={11} />
                   </a>
