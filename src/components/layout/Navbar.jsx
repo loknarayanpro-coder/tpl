@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, X, Search, Shield, UserCheck, LogOut, ChevronDown } from 'lucide-react';
 import { TplLogo } from '../../assets/tplLogo';
 import { useAuth } from '../../auth/AuthContext';
+import { getAdminOverviewStats, getAuditLogs } from '../../services/adminService';
 
 const PRIMARY_NAV = [
   { to: '/news', label: 'News' },
@@ -26,14 +27,16 @@ export function Navbar({ settings }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const { user, isScorerOrAdmin, signOut } = useAuth();
+  const { user, isAdmin, isScorerOrAdmin, signOut } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isScorerOrAdmin) {
-      import('../../pages/admin/adminRoutes').catch(() => {});
+    if (!isScorerOrAdmin) return;
+    getAdminOverviewStats().catch(() => {});
+    if (isAdmin) {
+      getAuditLogs().catch(() => {});
     }
-  }, [isScorerOrAdmin]);
+  }, [isScorerOrAdmin, isAdmin]);
 
   const handleGlobalSearch = (e) => {
     e.preventDefault();

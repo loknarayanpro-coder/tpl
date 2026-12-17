@@ -19,18 +19,16 @@ export function AdminOverview() {
     }
   }, [isAdmin]);
 
-  const kpis = stats
-    ? [
-        { label: 'Total Registrations', value: stats.totalRegistrations, to: '/admin/registrations' },
-        { label: 'Pending Applications', value: stats.pendingApplications, to: '/admin/registrations' },
-        { label: 'Approved Players', value: stats.approvedPlayers, to: '/admin/players' },
-        { label: 'Rejected Players', value: stats.rejectedPlayers, to: '/admin/registrations' },
-        { label: 'Franchise Teams', value: stats.teamCount, to: '/admin/teams' },
-        { label: 'Auction Sold', value: stats.auctionSoldCount, to: '/admin/auction' },
-        { label: 'Upcoming Matches', value: stats.upcomingMatches, to: '/admin/matches' },
-        { label: 'Completed Matches', value: stats.completedMatches, to: '/admin/matches' },
-      ]
-    : [];
+  const kpis = [
+    { label: 'Total Registrations', value: stats ? stats.totalRegistrations : '—', to: '/admin/registrations' },
+    { label: 'Pending Applications', value: stats ? stats.pendingApplications : '—', to: '/admin/registrations' },
+    { label: 'Approved Players', value: stats ? stats.approvedPlayers : '—', to: '/admin/players' },
+    { label: 'Rejected Players', value: stats ? stats.rejectedPlayers : '—', to: '/admin/registrations' },
+    { label: 'Franchise Teams', value: stats ? stats.teamCount : '—', to: '/admin/teams' },
+    { label: 'Auction Sold', value: stats ? stats.auctionSoldCount : '—', to: '/admin/auction' },
+    { label: 'Upcoming Matches', value: stats ? stats.upcomingMatches : '—', to: '/admin/matches' },
+    { label: 'Completed Matches', value: stats ? stats.completedMatches : '—', to: '/admin/matches' },
+  ];
 
   return (
     <div>

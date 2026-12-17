@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { isDemoModeActive } from '../db/demoStore';
 
@@ -9,6 +9,7 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const loadedUserIdRef = useRef(null);
   const [demoRole, setDemoRole] = useState(() => {
     try {
       return localStorage.getItem('tpl_demo_role') || 'visitor';
@@ -17,12 +18,17 @@ export function AuthProvider({ children }) {
     }
   });
 
-  const loadUserContext = useCallback(async (authUser) => {
+  const loadUserContext = useCallback(async (authUser, { force = false } = {}) => {
     if (!authUser || !supabase) {
+      loadedUserIdRef.current = null;
       setProfile(null);
       setRoles([]);
       return;
     }
+    if (!force && loadedUserIdRef.current === authUser.id) {
+      return;
+    }
+    loadedUserIdRef.current = authUser.id;
     try {
       const [{ data: prof }, { data: roleRows }] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', authUser.id).maybeSingle(),
@@ -31,6 +37,7 @@ export function AuthProvider({ children }) {
       setProfile(prof || { id: authUser.id, email: authUser.email, full_name: authUser.email });
       setRoles((roleRows || []).map((r) => r.role));
     } catch {
+      loadedUserIdRef.current = null;
       setRoles([]);
     }
   }, []);
@@ -50,10 +57,10 @@ export function AuthProvider({ children }) {
       if (mounted) setLoading(false);
     });
 
-    const { data: subscription } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: subscription } = supabase.auth.onAuthStateChange(async (event, session) => {
       const authUser = session?.user ?? null;
       setUser(authUser);
-      await loadUserContext(authUser);
+      await loadUserContext(authUser, { force: event === 'SIGNED_IN' || event === 'USER_UPDATED' });
       setLoading(false);
     });
 

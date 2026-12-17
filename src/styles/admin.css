@@ -2,6 +2,8 @@
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
   min-height: calc(100dvh - var(--nav-height));
+  width: 100%;
+  max-width: 100%;
   background: var(--bg-page);
 }
 
@@ -11,6 +13,8 @@
   padding: 1.15rem 0.9rem;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .admin-sidebar-top {
@@ -130,7 +134,10 @@
 
 @media (max-width: 960px) {
   .admin-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
   }
   .admin-sidebar {
     border-right: none;
@@ -139,11 +146,16 @@
     position: sticky;
     top: 0;
     z-index: 60;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
   }
   .admin-sidebar-top {
     align-items: center;
     margin-bottom: 0.65rem;
     padding: 0;
+    min-width: 0;
   }
   .admin-mobile-actions {
     display: flex;
@@ -156,8 +168,12 @@
   }
   .admin-nav {
     flex-direction: row;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
     scrollbar-width: none;
     scroll-snap-type: x proximity;
     gap: 0.4rem;
@@ -182,6 +198,10 @@
     border-color: rgba(255, 255, 255, 0.4);
   }
   .admin-main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
     padding: 1rem 0.85rem calc(5.75rem + env(safe-area-inset-bottom));
   }
   .admin-main .form-control {
@@ -203,7 +223,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .admin-grid-3 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .admin-main .section-header {
     flex-direction: column;
@@ -248,7 +268,7 @@
 @media (max-width: 768px) {
   .scorecard-editor-row,
   .scorecard-bowl-row {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     background: #eef4ff;
     padding: 0.6rem;
     border-radius: var(--radius-sm);
