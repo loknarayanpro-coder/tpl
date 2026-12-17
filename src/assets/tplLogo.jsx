@@ -44,8 +44,9 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
               fontFamily: 'var(--font-display)',
               fontWeight: 800,
               fontStyle: 'italic',
-              fontSize: 'clamp(0.84rem, 3.2vw, 1.24rem)',
-              letterSpacing: '0.04em',
+              fontSize: 'clamp(1.04rem, 4.6vw, 1.5rem)',
+              lineHeight: 1.02,
+              letterSpacing: '0.035em',
               color: '#ffffff',
               textTransform: 'uppercase',
               whiteSpace: 'nowrap',
@@ -57,9 +58,9 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
           </div>
           <div
             style={{
-              fontSize: 'clamp(0.5rem, 1.9vw, 0.62rem)',
+              fontSize: 'clamp(0.56rem, 2.25vw, 0.72rem)',
               fontWeight: 700,
-              letterSpacing: '0.08em',
+              letterSpacing: '0.07em',
               color: '#bfdbfe',
               textTransform: 'uppercase',
               whiteSpace: 'nowrap',
