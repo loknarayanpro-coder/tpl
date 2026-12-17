@@ -152,9 +152,9 @@ export function RegisterPage({ settings }) {
           <div className="tpl-card tpl-card-gold" style={{ maxWidth: 660, margin: '0 auto', textAlign: 'center', padding: '2.25rem 1.5rem' }}>
             <ShieldAlert size={44} color="var(--gold-400)" style={{ margin: '0 auto 0.9rem' }} />
             <span className="badge badge-gold" style={{ marginBottom: '0.7rem' }}>Season 2 Update</span>
-            <h2 style={{ marginBottom: '0.6rem' }}>Registrations Are Temporarily Closed for Season 2</h2>
+            <h2 style={{ marginBottom: '0.6rem' }}>Registration for Season 2 Has Not Opened Yet</h2>
             <p style={{ color: 'var(--slate-300)', fontSize: '0.96rem', maxWidth: '48ch', margin: '0 auto 1.25rem' }}>
-              Player registrations for Season 2 will unlock soon. For more information, please contact the tournament organiser.
+              Player registrations for Season 2 have not opened yet and will open soon. For more information, please contact the tournament organiser.
             </p>
             <div
               style={{

@@ -123,10 +123,10 @@ export function HomePage({ settings }) {
       to: '/register',
       title: registrationOpen
         ? `TPL Season 2 Player Registration Portal Open`
-        : 'Registrations Temporarily Closed for Season 2 — Unlocking Soon',
+        : 'Registration for Season 2 Has Not Opened Yet',
       variant: 'registration',
       artLabel: 'SEASON 2 ENTRY',
-      artBadge: registrationOpen ? 'APPLY NOW' : 'UNLOCKING SOON',
+      artBadge: registrationOpen ? 'APPLY NOW' : 'COMING SOON',
     },
     {
       to: '/auction',
@@ -321,7 +321,7 @@ export function HomePage({ settings }) {
           >
             <div style={{ fontSize: '0.92rem', color: 'var(--navy-900)', fontWeight: 600 }}>
               <span className="badge badge-gold" style={{ marginRight: '0.6rem' }}>Season 2</span>
-              Registrations are temporarily closed for Season 2 and will unlock soon. For more information, contact the organiser (
+              Registration for Season 2 has not opened yet. For more information, contact the organiser (
               <a href="tel:+919100198100" style={{ color: '#1d4ed8', fontWeight: 700 }}>+91 9100198100</a>).
             </div>
             <Link to="/contact" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>

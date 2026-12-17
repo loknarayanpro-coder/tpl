@@ -3,6 +3,24 @@ import { getDemoDb, saveDemoDb, isDemoModeActive } from '../db/demoStore';
 import { SEASON1_SPONSORS, SEASON1_GALLERY } from '../db/season1Data';
 import { slugify } from '../utils/formatters';
 
+function normalizeSeason2RegCopy(text) {
+  if (typeof text !== 'string') return text;
+  return text
+    .replace(/Registrations are temporarily closed for Season 2 and will unlock soon\./gi, 'Registration for Season 2 has not opened yet.')
+    .replace(/Registrations are temporarily closed for Season 2/gi, 'Registration for Season 2 has not opened yet')
+    .replace(/Season 2 Player Registrations — Unlocking Soon/gi, 'Season 2 Player Registrations — Opening Soon');
+}
+
+function normalizeNewsArticle(row) {
+  if (!row) return row;
+  return {
+    ...row,
+    title: normalizeSeason2RegCopy(row.title),
+    excerpt: normalizeSeason2RegCopy(row.excerpt),
+    content: normalizeSeason2RegCopy(row.content),
+  };
+}
+
 export async function getNews({ includeUnpublished = false } = {}) {
   if (!isSupabaseConfigured || !supabase) {
     if (!isDemoModeActive()) return [];
@@ -13,7 +31,7 @@ export async function getNews({ includeUnpublished = false } = {}) {
   if (!includeUnpublished) q = q.eq('is_published', true);
   const { data, error } = await q;
   if (error) throw error;
-  return data || [];
+  return (data || []).map(normalizeNewsArticle);
 }
 
 export async function getNewsBySlug(slug) {
@@ -23,7 +41,7 @@ export async function getNewsBySlug(slug) {
   }
   const { data, error } = await supabase.from('news').select('*').eq('slug', slug).maybeSingle();
   if (error) throw error;
-  return data;
+  return normalizeNewsArticle(data);
 }
 
 export async function saveNews(article) {
@@ -70,7 +88,11 @@ export async function getAnnouncements({ includeUnpublished = false } = {}) {
   if (!includeUnpublished) q = q.eq('is_published', true);
   const { data, error } = await q;
   if (error) throw error;
-  return data || [];
+  return (data || []).map((a) => ({
+    ...a,
+    title: normalizeSeason2RegCopy(a.title),
+    body: normalizeSeason2RegCopy(a.body),
+  }));
 }
 
 export async function saveAnnouncement(item) {
