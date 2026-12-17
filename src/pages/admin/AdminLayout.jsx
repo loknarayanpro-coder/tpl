@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import {
   LayoutDashboard, UserPlus, Shield, Users, Gavel, Calendar,
-  ClipboardList, Trophy, Newspaper, Mail, Settings, LogOut, ArrowLeft,
+  ClipboardList, Trophy, Newspaper, Mail, Settings, LogOut, ArrowLeft, Eye,
 } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 
@@ -14,6 +14,7 @@ export function AdminLayout() {
     { to: '/admin/registrations', label: 'Registrations', icon: UserPlus, show: isAdmin },
     { to: '/admin/teams', label: 'Teams (10)', icon: Shield, show: isAdmin },
     { to: '/admin/players', label: 'Players', icon: Users, show: isAdmin },
+    { to: '/players', label: 'Player Directory', icon: Eye, show: isAdmin },
     { to: '/admin/auction', label: 'Auction', icon: Gavel, show: isAdmin },
     { to: '/admin/matches', label: 'Fixtures & Matches', icon: Calendar, show: isAdmin },
     { to: '/admin/scorecards', label: 'Scorecards & Scoring', icon: ClipboardList, show: true },
@@ -26,17 +27,28 @@ export function AdminLayout() {
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar no-print">
-        <div style={{ marginBottom: '1rem', padding: '0 0.5rem' }}>
-          <div className="section-eyebrow">TPL Control Panel</div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--slate-300)', wordBreak: 'break-all' }}>{user?.email}</div>
-          <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap', marginTop: '0.35rem' }}>
-            {roles.map((r) => (
-              <span key={r} className="badge badge-gold">{r.replace('_', ' ')}</span>
-            ))}
+        <div className="admin-sidebar-top">
+          <div style={{ minWidth: 0 }}>
+            <div className="section-eyebrow" style={{ color: '#93c5fd', marginBottom: '0.15rem' }}>TPL Control Panel</div>
+            <div style={{ fontSize: '0.78rem', color: '#e2e8f0', wordBreak: 'break-all' }}>{user?.email}</div>
+            <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap', marginTop: '0.3rem' }}>
+              {roles.map((r) => (
+                <span key={r} className="badge badge-gold">{r.replace('_', ' ')}</span>
+              ))}
+            </div>
+          </div>
+
+          <div className="admin-mobile-actions">
+            <Link to="/" className="admin-ghost-btn" aria-label="View Public Site">
+              <ArrowLeft size={14} /> Site
+            </Link>
+            <button type="button" className="btn btn-danger btn-sm" style={{ minHeight: 36, padding: '0.35rem 0.65rem' }} onClick={signOut} aria-label="Sign Out">
+              <LogOut size={14} />
+            </button>
           </div>
         </div>
 
-        <nav className="admin-nav">
+        <nav className="admin-nav" aria-label="Admin sections">
           {navItems.filter((i) => i.show).map((item) => {
             const Icon = item.icon;
             return (
@@ -52,8 +64,8 @@ export function AdminLayout() {
           })}
         </nav>
 
-        <div style={{ marginTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          <Link to="/" className="btn btn-outline btn-sm">
+        <div className="admin-sidebar-footer">
+          <Link to="/" className="admin-ghost-btn">
             <ArrowLeft size={14} /> Public Site
           </Link>
           <button type="button" className="btn btn-danger btn-sm" onClick={signOut}>

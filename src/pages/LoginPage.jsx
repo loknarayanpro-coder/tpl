@@ -1,34 +1,38 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { Lock } from 'lucide-react';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { Lock, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { usePageMeta } from '../utils/seo';
 import { useAuth } from '../auth/AuthContext';
 import { useToast } from '../components/common/ToastContext';
 import { isSupabaseConfigured } from '../db/supabaseClient';
 
 export function LoginPage() {
-  usePageMeta('Login', 'Sign in to the Tirupati Premier League portal.', { noIndex: true });
-  const { signIn, signUp, sendPasswordReset, user } = useAuth();
+  usePageMeta('Admin & Staff Login', 'Authorized sign in for Tirupati Premier League administrators and match scorers.', { noIndex: true });
+  const { signIn, sendPasswordReset, user } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from || '/admin';
 
-  const [mode, setMode] = useState('signin'); // signin | signup | reset
-  const [fullName, setFullName] = useState('');
+  const [mode, setMode] = useState('signin'); // signin | reset
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
 
   if (user && isSupabaseConfigured) {
     return (
       <div className="container page-section">
-        <div className="tpl-card" style={{ maxWidth: 480, margin: '2rem auto', textAlign: 'center' }}>
+        <div className="tpl-card" style={{ maxWidth: 460, margin: '1.5rem auto', textAlign: 'center', padding: 'clamp(1.25rem, 4vw, 2rem)' }}>
+          <ShieldCheck size={34} color="var(--gold-400)" style={{ margin: '0 auto 0.5rem' }} />
           <h2>Already Signed In</h2>
-          <p style={{ color: 'var(--slate-300)' }}>Signed in as <strong>{user.email}</strong>.</p>
-          <button type="button" className="btn btn-gold" onClick={() => navigate(from, { replace: true })}>
-            Continue
-          </button>
+          <p style={{ color: 'var(--slate-300)', wordBreak: 'break-word' }}>Signed in as <strong>{user.email}</strong>.</p>
+          <div style={{ display: 'flex', gap: '0.6rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-gold" onClick={() => navigate(from, { replace: true })}>
+              Open Control Panel
+            </button>
+            <Link to="/" className="btn btn-outline">Public Home</Link>
+          </div>
         </div>
       </div>
     );
@@ -43,15 +47,11 @@ export function LoginPage() {
     setBusy(true);
     try {
       if (mode === 'signin') {
-        await signIn(email, password);
+        await signIn(email.trim(), password);
         toast.success('Signed in successfully.');
         navigate(from, { replace: true });
-      } else if (mode === 'signup') {
-        await signUp(email, password, fullName);
-        toast.success('Account created! Check your email if verification is enabled.');
-        setMode('signin');
       } else {
-        await sendPasswordReset(email);
+        await sendPasswordReset(email.trim());
         toast.success('Password reset email sent.');
         setMode('signin');
       }
@@ -64,51 +64,88 @@ export function LoginPage() {
 
   return (
     <div className="container page-section">
-      <div className="tpl-card tpl-card-gold" style={{ maxWidth: 460, margin: '2rem auto', padding: '2rem' }}>
+      <div className="tpl-card tpl-card-gold" style={{ maxWidth: 460, margin: '1.25rem auto', padding: 'clamp(1.25rem, 4vw, 2rem)' }}>
         <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
           <Lock size={34} color="var(--gold-400)" style={{ margin: '0 auto 0.5rem' }} />
-          <h1 style={{ margin: 0, fontSize: '1.9rem' }}>
-            {mode === 'signin' ? 'TPL Portal Sign In' : mode === 'signup' ? 'Create Player Account' : 'Reset Password'}
+          <h1 style={{ margin: 0, fontSize: 'clamp(1.55rem, 5vw, 1.9rem)' }}>
+            {mode === 'signin' ? 'TPL Admin & Staff Sign In' : 'Reset Admin Password'}
           </h1>
           <p style={{ color: 'var(--slate-400)', fontSize: '0.86rem', margin: '0.35rem 0 0' }}>
-            Authorized Administrators, Scorers, and Registered Players
+            Authorized Administrators & Match Scorers Only
           </p>
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-          {mode === 'signup' && (
-            <div className="form-group">
-              <label className="form-label">Full Name</label>
-              <input type="text" className="form-control" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
-            </div>
-          )}
-
           <div className="form-group">
-            <label className="form-label">Email Address</label>
-            <input type="email" className="form-control" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <label className="form-label" htmlFor="login-email">Email Address</label>
+            <input
+              id="login-email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              className="form-control"
+              style={{ fontSize: '16px' }}
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
 
           {mode !== 'reset' && (
             <div className="form-group">
-              <label className="form-label">Password</label>
-              <input type="password" className="form-control" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+              <label className="form-label" htmlFor="login-password">Password</label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  className="form-control"
+                  style={{ width: '100%', paddingRight: '2.75rem', fontSize: '16px' }}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: 6,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 0,
+                    padding: '0.45rem',
+                    cursor: 'pointer',
+                    color: 'var(--slate-400)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </div>
           )}
 
-          <button type="submit" className="btn btn-gold" disabled={busy}>
-            {busy ? 'Please wait...' : mode === 'signin' ? 'Sign In' : mode === 'signup' ? 'Create Account' : 'Send Reset Link'}
+          <button type="submit" className="btn btn-gold" disabled={busy} style={{ width: '100%' }}>
+            {busy ? 'Please wait...' : mode === 'signin' ? 'Sign In to Control Panel' : 'Send Reset Link'}
           </button>
         </form>
 
-        <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--gold-300)' }}>
-          <button type="button" onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')} style={{ background: 'none', border: 0, color: 'inherit', cursor: 'pointer', padding: 0 }}>
-            {mode === 'signin' ? 'Need a player account? Sign Up' : 'Back to Sign In'}
+        <div style={{ marginTop: '1.1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.84rem' }}>
+          <Link to="/register" style={{ color: 'var(--gold-300)', fontWeight: 600 }}>
+            Player? Go to Season 2 Reg
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMode(mode === 'signin' ? 'reset' : 'signin')}
+            style={{ background: 'none', border: 0, color: 'var(--slate-300)', cursor: 'pointer', padding: '0.25rem 0', fontWeight: 600 }}
+          >
+            {mode === 'signin' ? 'Forgot password?' : 'Back to Sign In'}
           </button>
-          {mode === 'signin' && (
-            <button type="button" onClick={() => setMode('reset')} style={{ background: 'none', border: 0, color: 'var(--slate-300)', cursor: 'pointer', padding: 0 }}>
-              Forgot password?
-            </button>
-          )}
         </div>
       </div>
     </div>

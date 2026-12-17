@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { Plus, Edit3 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Plus, Edit3, Search, Eye } from 'lucide-react';
 import { usePageMeta } from '../../utils/seo';
 import { useToast } from '../../components/common/ToastContext';
 import { adminGetAllPlayers, adminCreatePlayer, adminUpdatePlayer } from '../../services/playerService';
@@ -20,6 +21,9 @@ export function AdminPlayers() {
   const [players, setPlayers] = useState([]);
   const [teams, setTeams] = useState([]);
   const [editing, setEditing] = useState(null);
+  const [search, setSearch] = useState('');
+  const [teamFilter, setTeamFilter] = useState('');
+  const [roleFilter, setRoleFilter] = useState('');
 
   const load = () => {
     adminGetAllPlayers().then(setPlayers).catch(() => {});
@@ -27,6 +31,18 @@ export function AdminPlayers() {
   };
 
   useEffect(() => { load(); }, []);
+
+  const filteredPlayers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return players.filter((p) => {
+      if (q && !p.full_name.toLowerCase().includes(q) && !(p.player_code || p.registration_code || '').toLowerCase().includes(q)) {
+        return false;
+      }
+      if (teamFilter && p.current_team_id !== teamFilter) return false;
+      if (roleFilter && p.playing_role !== roleFilter) return false;
+      return true;
+    });
+  }, [players, search, teamFilter, roleFilter]);
 
   const handlePhoto = async (file) => {
     if (!file) return;
@@ -69,9 +85,40 @@ export function AdminPlayers() {
           <div className="section-eyebrow">Squad Roster</div>
           <h1 className="section-title">Manage Players</h1>
         </div>
-        <button type="button" className="btn btn-gold btn-sm" onClick={() => setEditing({ ...EMPTY_PLAYER })}>
-          <Plus size={15} /> Add Approved Player
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <Link to="/players" className="btn btn-outline btn-sm">
+            <Eye size={15} /> Player Directory
+          </Link>
+          <button type="button" className="btn btn-gold btn-sm" onClick={() => setEditing({ ...EMPTY_PLAYER })}>
+            <Plus size={15} /> Add Approved Player
+          </button>
+        </div>
+      </div>
+
+      <div className="filter-bar">
+        <div className="filter-search-wrap">
+          <Search size={16} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--slate-400)', pointerEvents: 'none' }} />
+          <input
+            type="search"
+            className="form-control"
+            style={{ width: '100%', paddingLeft: '2.1rem' }}
+            placeholder="Search player name or code..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <select className="form-control" style={{ maxWidth: 200 }} value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)}>
+          <option value="">All Franchises</option>
+          {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
+        <select className="form-control" style={{ maxWidth: 160 }} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+          <option value="">All Roles</option>
+          <option value="Batsman">Batsman</option>
+          <option value="Bowler">Bowler</option>
+          <option value="All-rounder">All-rounder</option>
+          <option value="Wicketkeeper">Wicketkeeper</option>
+        </select>
+        <span className="badge badge-blue">{filteredPlayers.length} / {players.length}</span>
       </div>
 
       <div className="data-table-wrap">
@@ -82,17 +129,20 @@ export function AdminPlayers() {
               <th>Role</th>
               <th>Team</th>
               <th>Jersey</th>
-              <th>Published</th>
+              <th>Active</th>
               <th>Featured</th>
               <th>Edit</th>
             </tr>
           </thead>
           <tbody>
-            {players.map((p) => {
+            {filteredPlayers.map((p) => {
               const team = teams.find((t) => t.id === p.current_team_id);
               return (
                 <tr key={p.id}>
-                  <td><strong>{p.full_name}</strong><div style={{ fontSize: '0.74rem', color: 'var(--slate-400)' }}>{p.player_code || p.registration_code}</div></td>
+                  <td>
+                    <Link to={`/players/${p.id}`} style={{ fontWeight: 700, color: 'var(--navy-900)' }}>{p.full_name}</Link>
+                    <div style={{ fontSize: '0.74rem', color: 'var(--slate-400)' }}>{p.player_code || p.registration_code}</div>
+                  </td>
                   <td>{p.playing_role}</td>
                   <td>{team?.name || 'Unassigned'}</td>
                   <td>{p.jersey_number ?? '—'}</td>
@@ -163,11 +213,11 @@ export function AdminPlayers() {
               </div>
               <label className="form-group" style={{ flexDirection: 'row', alignItems: 'center', gap: '0.5rem' }}>
                 <input type="checkbox" checked={Boolean(editing.is_published)} onChange={(e) => setEditing({ ...editing, is_published: e.target.checked })} />
-                <span>Published in Player Directory</span>
+                <span>Active in Admin Directory</span>
               </label>
               <label className="form-group" style={{ flexDirection: 'row', alignItems: 'center', gap: '0.5rem' }}>
                 <input type="checkbox" checked={Boolean(editing.is_featured)} onChange={(e) => setEditing({ ...editing, is_featured: e.target.checked })} />
-                <span>Featured on Homepage</span>
+                <span>Featured Star Player</span>
               </label>
             </div>
             <div style={{ display: 'flex', gap: '0.6rem', justifyContent: 'flex-end', marginTop: '1rem' }}>

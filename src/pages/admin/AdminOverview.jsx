@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { UserPlus, Users, Gavel, Newspaper, Settings, Eye } from 'lucide-react';
 import { usePageMeta } from '../../utils/seo';
 import { getAdminOverviewStats, getAuditLogs } from '../../services/adminService';
 import { formatDate } from '../../utils/formatters';
@@ -20,14 +21,14 @@ export function AdminOverview() {
 
   const kpis = stats
     ? [
-        { label: 'Total Registrations', value: stats.totalRegistrations },
-        { label: 'Pending Applications', value: stats.pendingApplications },
-        { label: 'Approved Players', value: stats.approvedPlayers },
-        { label: 'Rejected Players', value: stats.rejectedPlayers },
-        { label: 'Franchise Teams', value: stats.teamCount },
-        { label: 'Auction Sold', value: stats.auctionSoldCount },
-        { label: 'Upcoming Matches', value: stats.upcomingMatches },
-        { label: 'Completed Matches', value: stats.completedMatches },
+        { label: 'Total Registrations', value: stats.totalRegistrations, to: '/admin/registrations' },
+        { label: 'Pending Applications', value: stats.pendingApplications, to: '/admin/registrations' },
+        { label: 'Approved Players', value: stats.approvedPlayers, to: '/admin/players' },
+        { label: 'Rejected Players', value: stats.rejectedPlayers, to: '/admin/registrations' },
+        { label: 'Franchise Teams', value: stats.teamCount, to: '/admin/teams' },
+        { label: 'Auction Sold', value: stats.auctionSoldCount, to: '/admin/auction' },
+        { label: 'Upcoming Matches', value: stats.upcomingMatches, to: '/admin/matches' },
+        { label: 'Completed Matches', value: stats.completedMatches, to: '/admin/matches' },
       ]
     : [];
 
@@ -41,12 +42,23 @@ export function AdminOverview() {
         <Link to="/admin/scorecards" className="btn btn-gold btn-sm">Open Scorecard Editor</Link>
       </div>
 
+      {isAdmin && (
+        <div className="admin-quick-actions" aria-label="Quick admin shortcuts">
+          <Link to="/admin/registrations" className="admin-quick-link"><UserPlus size={16} color="#1d4ed8" /> Registrations</Link>
+          <Link to="/admin/players" className="admin-quick-link"><Users size={16} color="#1d4ed8" /> Manage Players</Link>
+          <Link to="/players" className="admin-quick-link"><Eye size={16} color="#1d4ed8" /> Player Directory</Link>
+          <Link to="/admin/auction" className="admin-quick-link"><Gavel size={16} color="#1d4ed8" /> Auction Desk</Link>
+          <Link to="/admin/content" className="admin-quick-link"><Newspaper size={16} color="#1d4ed8" /> Content & News</Link>
+          <Link to="/admin/settings" className="admin-quick-link"><Settings size={16} color="#1d4ed8" /> Settings</Link>
+        </div>
+      )}
+
       <div className="kpi-grid">
         {kpis.map((k) => (
-          <div key={k.label} className="kpi-card">
+          <Link key={k.label} to={k.to} className="kpi-card tpl-card-hover">
             <div className="kpi-value">{k.value}</div>
             <div className="kpi-label">{k.label}</div>
-          </div>
+          </Link>
         ))}
       </div>
 
