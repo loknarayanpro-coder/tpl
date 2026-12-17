@@ -43,7 +43,8 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
             style={{
               fontFamily: 'var(--font-display)',
               fontWeight: 800,
-              fontSize: 'clamp(0.76rem, 3.1vw, 1.12rem)',
+              fontStyle: 'italic',
+              fontSize: 'clamp(0.84rem, 3.2vw, 1.24rem)',
               letterSpacing: '0.04em',
               color: '#ffffff',
               textTransform: 'uppercase',

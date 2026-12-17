@@ -192,35 +192,13 @@ export function HomePage({ settings }) {
               <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#93c5fd', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>
                 Official T20 Championship Trophy
               </div>
-              <h1
-                style={{
-                  fontSize: 'clamp(1.95rem, 3.6vw, 3.1rem)',
-                  fontWeight: 800,
-                  lineHeight: 1.02,
-                  margin: '0 0 0.45rem',
-                  textTransform: 'uppercase',
-                  color: '#ffffff',
-                  textShadow: '0 2px 14px rgba(4, 14, 42, 0.65)',
-                }}
-              >
+              <h1 className="hero-title-athletic">
                 TIRUPATI PREMIER LEAGUE
               </h1>
-              <div
-                style={{
-                  display: 'inline-block',
-                  padding: '0.28rem 0.72rem',
-                  marginBottom: '0.55rem',
-                  borderRadius: '999px',
-                  background: 'rgba(29, 78, 216, 0.85)',
-                  border: '1px solid rgba(191, 219, 254, 0.55)',
-                  color: '#ffffff',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.09em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {settings?.tagline || 'Mana District • Mana Team • Mana Match'}
+              <div className="hero-caption-bevel">
+                <div className="hero-caption-ribbon">
+                  {settings?.tagline || 'Mana District • Mana Team • Mana Match'}
+                </div>
               </div>
               <p style={{ color: '#e2e8f0', fontSize: '0.92rem', maxWidth: '52ch', margin: '0 0 1rem' }}>
                 {settings?.about_content?.introduction ||

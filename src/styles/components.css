@@ -1176,3 +1176,50 @@
 .tpl-loader-stage.splash::after {
   mix-blend-mode: normal;
 }
+
+/* Athletic broadcast Hero lockup (white & royal blue theme) */
+.hero-title-athletic {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(2.15rem, 4.3vw, 3.65rem);
+  line-height: 0.98;
+  letter-spacing: 0.025em;
+  margin: 0 0 0.55rem;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 4px 18px rgba(4, 14, 42, 0.85), 0 1px 0 #cbd5e1;
+}
+
+.hero-caption-bevel {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px;
+  margin-bottom: 0.7rem;
+  background: linear-gradient(90deg, rgba(147, 197, 253, 0.65), #ffffff, rgba(147, 197, 253, 0.65));
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+  filter: drop-shadow(0 6px 14px rgba(4, 14, 42, 0.45));
+}
+
+.hero-caption-ribbon {
+  padding: 0.34rem 1.45rem;
+  background: linear-gradient(180deg, #1644b0 0%, #0b2463 100%);
+  clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0 50%);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.92rem, 1.65vw, 1.22rem);
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(4, 14, 42, 0.55);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .hero-caption-ribbon {
+    padding: 0.3rem 1.05rem;
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
+    white-space: normal;
+    text-align: center;
+  }
+}
