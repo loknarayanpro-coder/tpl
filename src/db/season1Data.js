@@ -421,18 +421,18 @@ export const SEASON1_POINTS_TABLE = [
 export const SEASON1_ORGANISERS = [
   {
     name: 'Karthik Mathaiah',
-    role: 'Tournament Organiser & Coordinator',
+    role: 'Founder & Organiser',
     phone: '+91 9100198100',
     email: 'manatirupaticricketplayers@gmail.com',
-    bio: 'Organising Committee — Primary Coordinator, Registrations & Franchise Operations.',
+    bio: 'Founder & Organising Committee Head — Registrations, Sponsorships & Franchise Operations.',
     photo_url: '/images/organisers/organiser-1.jpg',
   },
   {
     name: 'R Venkata Vallabha',
-    role: 'Tournament Organiser & Coordinator',
+    role: 'Co-Founder & Co-Organiser',
     phone: '',
     email: '',
-    bio: 'Organising Committee — Fixtures, Auction & Ground Coordination.',
+    bio: 'Co-Founder & Organising Committee — Fixtures, Auction & Ground Coordination.',
     photo_url: '/images/organisers/organiser-2.jpg',
   },
 ];

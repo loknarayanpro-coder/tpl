@@ -91,7 +91,26 @@ function enrichContactSettings(row) {
   const about = row.about_content || {};
   const email = info.email && !info.email.includes('.example') ? info.email : OFFICIAL_CONTACT_EMAIL;
   const phone = info.phone && !info.phone.includes('00000') ? info.phone : OFFICIAL_CONTACT_PHONE;
-  const committee = isPlaceholderCommittee(about.committee) ? SEASON1_ORGANISERS : about.committee;
+  const rawCommittee = isPlaceholderCommittee(about.committee) ? SEASON1_ORGANISERS : about.committee;
+  const committee = (rawCommittee || []).map((member, index) => {
+    const lowerName = String(member?.name || '').toLowerCase();
+    const roleStr = String(member?.role || '').trim();
+    if ((index === 0 || lowerName.includes('karthik')) && !/founder/i.test(roleStr)) {
+      return {
+        ...member,
+        role: 'Founder & Organiser',
+        bio: member?.bio || SEASON1_ORGANISERS[0].bio,
+      };
+    }
+    if ((index === 1 || lowerName.includes('vallabha')) && !/co-?founder/i.test(roleStr)) {
+      return {
+        ...member,
+        role: 'Co-Founder & Co-Organiser',
+        bio: member?.bio || SEASON1_ORGANISERS[1].bio,
+      };
+    }
+    return member;
+  });
   const rawTagline = String(row.tagline || '').trim();
   const captionConfigured = Boolean(about.caption_configured);
   const tagline = !rawTagline || /amigos/i.test(rawTagline) || (!captionConfigured && rawTagline.toUpperCase() === 'THE BATTLE BEGINS')
