@@ -58,8 +58,7 @@ DELETE FROM public.gallery WHERE media_url IN (
 );
 
 INSERT INTO public.gallery (title, category, media_type, media_url, caption, is_published, sort_order) VALUES
-('TPL 2027 — Season 2 Announcement Very Soon!', 'Tournament', 'image', '/images/season2-teaser.jpg', 'Bigger, Stronger, More Exciting — Tirupati Premier League Season 2 (TPL 2027) coming soon.', TRUE, 1),
-('Season 1 Champions — SKS BCA Tiruchanoor', 'Awards', 'image', '/images/season1-winners-poster.jpg', 'Congratulations to SKS BCA Tiruchanoor — TPL Season 1 Champions.', TRUE, 2),
+('Season 1 Champions — SKS BCA Tiruchanoor', 'Awards', 'image', '/images/season1-winners-poster.jpg', 'Congratulations to SKS BCA Tiruchanoor — TPL Season 1 Champions.', TRUE, 1),
 ('Season 1 Winners — Trophy & ₹1,50,000 Cheque Presentation', 'Awards', 'image', '/images/season1-winners-1.jpg', 'SKS BCA Tiruchanoor receiving the TPL Season 1 Winners Trophy and ₹1,50,000 prize cheque.', TRUE, 3),
 ('Season 1 Champions Trophy Presentation', 'Awards', 'image', '/images/season1-winners-2.jpg', 'Champions SKS BCA Tiruchanoor lifting the Season 1 trophy on stage with the Organising Committee.', TRUE, 4),
 ('Season 1 Champions Squad Stage Celebration', 'Awards', 'image', '/images/season1-winners-3.jpg', 'SKS BCA Tiruchanoor squad celebrating their TPL Season 1 championship victory on stage.', TRUE, 5),

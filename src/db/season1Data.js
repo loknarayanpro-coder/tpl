@@ -12,7 +12,6 @@ export const SEASON1_WINNERS_PHOTO_1 = '/images/season1-winners-1.jpg';
 export const SEASON1_WINNERS_PHOTO_2 = '/images/season1-winners-2.jpg';
 export const SEASON1_WINNERS_PHOTO_3 = '/images/season1-winners-3.jpg';
 export const SEASON1_RUNNERS_PHOTO = '/images/season1-runners.jpg';
-export const SEASON2_TEASER_IMAGE = '/images/season2-teaser.jpg';
 
 export const SEASON1_TEAM_LOGO_MAP = {
   AEC: '/images/teams/akshara-events-caterers.jpg',
@@ -425,23 +424,13 @@ export const SEASON1_ORGANISERS = [
 
 export const SEASON1_GALLERY = [
   {
-    id: 'gal-s2-teaser',
-    title: 'TPL 2027 — Season 2 Announcement Very Soon!',
-    category: 'Tournament',
-    media_type: 'image',
-    media_url: '/images/season2-teaser.jpg',
-    caption: 'Bigger, Stronger, More Exciting — Tirupati Premier League Season 2 (TPL 2027) coming soon.',
-    sort_order: 1,
-    is_published: true,
-  },
-  {
     id: 'gal-s1-winners-poster',
     title: 'Season 1 Champions — SKS BCA Tiruchanoor',
     category: 'Awards',
     media_type: 'image',
     media_url: '/images/season1-winners-poster.jpg',
     caption: 'Congratulations to SKS BCA Tiruchanoor — TPL Season 1 Champions.',
-    sort_order: 2,
+    sort_order: 1,
     is_published: true,
   },
   {

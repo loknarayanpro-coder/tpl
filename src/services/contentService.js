@@ -116,7 +116,7 @@ export async function getGallery({ includeUnpublished = false } = {}) {
   if (!includeUnpublished) q = q.eq('is_published', true);
   const { data, error } = await q;
   if (error) throw error;
-  const rows = data || [];
+  const rows = (data || []).filter((r) => r.media_url !== '/images/season2-teaser.jpg');
   if (!includeUnpublished) {
     const existingUrls = new Set(rows.map((r) => r.media_url));
     const missing = SEASON1_GALLERY.filter((g) => !existingUrls.has(g.media_url));

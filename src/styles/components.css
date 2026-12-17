@@ -1093,13 +1093,6 @@
   margin-top: auto;
 }
 
-.countdown-teaser-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 1.15rem;
-  align-items: center;
-}
-
 .poster-spotlight-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
@@ -1109,21 +1102,7 @@
 }
 
 @media (max-width: 860px) {
-  .countdown-teaser-grid,
   .poster-spotlight-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.teaser-poster-card {
-  padding: 0;
-  overflow: hidden;
-  width: 100%;
-  max-width: 360px;
-  aspect-ratio: 1 / 1;
-  justify-self: center;
-  display: block;
-  border-radius: var(--radius-lg);
-  border: 1px solid #bfdbfe;
-  box-shadow: 0 12px 30px rgba(11, 36, 99, 0.14);
 }

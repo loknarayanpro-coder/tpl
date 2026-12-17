@@ -20,7 +20,6 @@ import {
   SEASON1_WINNERS_PHOTO_2,
   SEASON1_WINNERS_PHOTO_3,
   SEASON1_RUNNERS_PHOTO,
-  SEASON2_TEASER_IMAGE,
   NDSPORT_AUCTION_URL,
 } from '../db/season1Data';
 import { HeroRayBursts, BroadcastCardArtwork } from '../assets/broadcastArt';
@@ -596,38 +595,29 @@ export function HomePage({ settings }) {
         )}
       </section>
 
-      {/* 3. TPL 2027 Countdown & Season 2 Coming Soon Poster */}
+      {/* 3. TPL 2027 Countdown & Season 2 Coming Soon Notice */}
       <section className="container page-section-sm">
-        <div className="countdown-teaser-grid">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', justifyContent: 'center' }}>
-            <Countdown targetDatetime={settings?.start_datetime} seasonYear={settings?.season_year || 2027} />
-            <div className="tpl-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <div>
-                <div className="section-eyebrow">TPL 2027 • Season 2</div>
-                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--navy-900)' }}>
-                  Bigger. Stronger. More Exciting... Announcement Very Soon!
-                </div>
-              </div>
+        <div className="grid grid-2" style={{ gap: '1.15rem', alignItems: 'stretch' }}>
+          <Countdown targetDatetime={settings?.start_datetime} seasonYear={settings?.season_year || 2027} />
+          <div className="tpl-card tpl-card-gold" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.85rem' }}>
+            <div>
+              <div className="section-eyebrow">TPL 2027 • Season 2</div>
+              <h3 style={{ margin: '0.2rem 0 0.45rem', fontSize: '1.25rem', color: 'var(--navy-900)' }}>
+                Season 2 Announcement Coming Soon
+              </h3>
+              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--slate-400)', lineHeight: 1.55 }}>
+                Preparations are underway for Tirupati Premier League Season 2. Official registration dates, franchise details, and auction announcements will be published here soon.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
               <Link to="/register" className="btn btn-gold btn-sm" style={{ borderRadius: '999px' }}>
-                Season 2 Info
+                Season 2 Info <ArrowRight size={14} />
+              </Link>
+              <Link to="/contact" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
+                Contact Organiser
               </Link>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setLightboxPhoto({ src: SEASON2_TEASER_IMAGE, title: 'TPL Season 2 — Announcement is Very Soon!' })}
-            className="tpl-card tpl-card-hover teaser-poster-card"
-            style={{ cursor: 'pointer', background: '#081b4b' }}
-            aria-label="View TPL Season 2 Teaser Poster"
-          >
-            <img
-              src={SEASON2_TEASER_IMAGE}
-              alt="TPL Season 2 Tirupati Premier League — Announcement Very Soon"
-              loading="lazy"
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-            />
-          </button>
         </div>
       </section>
 
