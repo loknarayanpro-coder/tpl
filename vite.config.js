@@ -61,6 +61,8 @@ export default defineConfig(({ mode }) => {
             react: ['react', 'react-dom', 'react-router-dom'],
             supabase: ['@supabase/supabase-js'],
             icons: ['lucide-react'],
+            data: ['./src/db/season1Data.js', './src/db/demoStore.js'],
+            admin: ['./src/pages/admin/adminRoutes.jsx'],
           },
         },
       },

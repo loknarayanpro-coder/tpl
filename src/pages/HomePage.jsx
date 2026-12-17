@@ -136,7 +136,9 @@ export function HomePage({ settings }) {
     },
     {
       to: '/auction',
-      title: `Published Auction Results: ${data.auction.summary?.sold || 0} Franchise Signings`,
+      title: data.auction.summary?.sold
+        ? `Published Auction Results: ${data.auction.summary.sold} Franchise Signings`
+        : 'Published Auction Results & Franchise Signings',
       variant: 'auction',
       artLabel: 'AUCTION LIST',
       artBadge: 'PUBLISHED',
@@ -150,7 +152,9 @@ export function HomePage({ settings }) {
     },
     {
       to: '/matches',
-      title: recentResults[0]?.result_summary || `${upcomingMatches.length} Upcoming Fixtures & Verified Scorecards`,
+      title: recentResults[0]?.result_summary || (upcomingMatches.length > 0
+        ? `${upcomingMatches.length} Upcoming Fixtures & Verified Scorecards`
+        : 'Season 1 Match Results & Verified Scorecards'),
       variant: 'match',
       artLabel: 'MATCH CENTRE',
       artBadge: 'SCORECARDS',
