@@ -3,6 +3,14 @@ import { getDemoDb, saveDemoDb, isDemoModeActive } from '../db/demoStore';
 import { NDSPORT_AUCTION_URL } from '../db/season1Data';
 import { sanitizeExternalUrl } from '../utils/validators';
 
+function sortByHighestBidDesc(a, b) {
+  const soldDiff = (b.status === 'sold' ? 1 : 0) - (a.status === 'sold' ? 1 : 0);
+  if (soldDiff !== 0) return soldDiff;
+  const priceDiff = Number(b.sold_price || b.base_price || 0) - Number(a.sold_price || a.base_price || 0);
+  if (priceDiff !== 0) return priceDiff;
+  return (a.player?.full_name || '').localeCompare(b.player?.full_name || '');
+}
+
 export async function getAuctionResults({ includeUnpublished = false } = {}) {
   if (!isSupabaseConfigured || !supabase) {
     if (!isDemoModeActive()) {
@@ -18,7 +26,8 @@ export async function getAuctionResults({ includeUnpublished = false } = {}) {
         team: teamMap[a.team_id] || null,
         external_url: sanitizeExternalUrl(a.external_url || a.notes) || NDSPORT_AUCTION_URL,
       }))
-      .filter((a) => a.player);
+      .filter((a) => a.player)
+      .sort(sortByHighestBidDesc);
 
     return {
       results: rows,
@@ -47,11 +56,13 @@ export async function getAuctionResults({ includeUnpublished = false } = {}) {
   if (error) throw error;
 
   const pMap = Object.fromEntries((pubPlayers || []).map((p) => [p.id, p]));
-  const enriched = (rows || []).map((r) => ({
-    ...r,
-    player: pMap[r.player_id] || null,
-    external_url: sanitizeExternalUrl(r.notes) || NDSPORT_AUCTION_URL,
-  }));
+  const enriched = (rows || [])
+    .map((r) => ({
+      ...r,
+      player: pMap[r.player_id] || null,
+      external_url: sanitizeExternalUrl(r.notes) || NDSPORT_AUCTION_URL,
+    }))
+    .sort(sortByHighestBidDesc);
 
   return {
     results: enriched,

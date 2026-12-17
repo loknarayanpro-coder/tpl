@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import { getPublicStorageUrl } from '../../services/storageService';
+import { formatCurrencyINR } from '../../utils/formatters';
 
 function getInitials(name = '') {
   return name
@@ -57,6 +58,9 @@ export function PlayerCard({ player }) {
             <span className="badge badge-gold">{player.playing_role}</span>
             {player.jersey_number !== null && player.jersey_number !== undefined && (
               <span className="badge badge-blue">#{player.jersey_number}</span>
+            )}
+            {Number(player.sold_price) > 0 && (
+              <span className="badge badge-green">Sold {formatCurrencyINR(player.sold_price)}</span>
             )}
           </div>
           <h3 style={{ margin: '0.35rem 0 0.1rem', fontSize: '1.2rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

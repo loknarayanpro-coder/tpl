@@ -9,6 +9,7 @@ import { CardSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { getPublicPlayers } from '../services/playerService';
 import { getTeams } from '../services/teamService';
+import { getAuctionResults } from '../services/auctionService';
 
 const ROLE_TABS = ['All', 'Batsman', 'Bowler', 'All-rounder', 'Wicketkeeper'];
 const PAGE_SIZE = 12;
@@ -23,7 +24,7 @@ export function PlayersPage() {
   const [search, setSearch] = useState(searchParams.get('q') || '');
   const [role, setRole] = useState('All');
   const [teamId, setTeamId] = useState('');
-  const [sortBy, setSortBy] = useState('name');
+  const [sortBy, setSortBy] = useState('bid_desc');
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -31,9 +32,22 @@ export function PlayersPage() {
   }, [searchParams]);
 
   useEffect(() => {
-    Promise.all([getPublicPlayers(), getTeams()])
-      .then(([pList, tList]) => {
-        setPlayers(pList);
+    Promise.all([getPublicPlayers(), getTeams(), getAuctionResults()])
+      .then(([pList, tList, aucData]) => {
+        const aucMap = {};
+        for (const r of aucData?.results || []) {
+          aucMap[r.player_id] = r;
+        }
+        const enriched = pList.map((p) => {
+          const auc = aucMap[p.id];
+          return {
+            ...p,
+            sold_price: auc?.status === 'sold' ? Number(auc.sold_price || 0) : 0,
+            base_price: Number(auc?.base_price || 0),
+            auction_status: auc?.status || null,
+          };
+        });
+        setPlayers(enriched);
         setTeams(tList);
       })
       .catch(() => {})
@@ -48,7 +62,22 @@ export function PlayersPage() {
     }
     if (role !== 'All') list = list.filter((p) => p.playing_role === role);
     if (teamId) list = list.filter((p) => p.current_team_id === teamId);
-    list.sort((a, b) => sortBy === 'name' ? a.full_name.localeCompare(b.full_name) : new Date(b.created_at) - new Date(a.created_at));
+    list.sort((a, b) => {
+      if (sortBy === 'bid_desc') {
+        const diff = Number(b.sold_price || 0) - Number(a.sold_price || 0);
+        if (diff !== 0) return diff;
+        const baseDiff = Number(b.base_price || 0) - Number(a.base_price || 0);
+        if (baseDiff !== 0) return baseDiff;
+        return a.full_name.localeCompare(b.full_name);
+      }
+      if (sortBy === 'bid_asc') {
+        const diff = Number(a.sold_price || 0) - Number(b.sold_price || 0);
+        if (diff !== 0) return diff;
+        return a.full_name.localeCompare(b.full_name);
+      }
+      if (sortBy === 'name') return a.full_name.localeCompare(b.full_name);
+      return new Date(b.created_at) - new Date(a.created_at);
+    });
     return list;
   }, [players, search, role, teamId, sortBy]);
 
@@ -104,7 +133,9 @@ export function PlayersPage() {
             {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
 
-          <select className="form-control" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+          <select className="form-control" value={sortBy} onChange={(e) => handleFilterChange(setSortBy)(e.target.value)}>
+            <option value="bid_desc">Sort: Highest Bid → Lowest Bid</option>
+            <option value="bid_asc">Sort: Lowest Bid → Highest Bid</option>
             <option value="name">Sort: Name (A–Z)</option>
             <option value="recent">Sort: Recently Added</option>
           </select>

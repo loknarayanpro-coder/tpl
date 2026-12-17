@@ -49,9 +49,21 @@ export async function getTeamDetailBySlug(slug) {
     const db = getDemoDb();
     const team = db.teams.find((t) => t.slug === slug);
     if (!team) return null;
+    const aucMap = Object.fromEntries(
+      (db.auction_results || [])
+        .filter((a) => a.is_published && a.status === 'sold')
+        .map((a) => [a.player_id, Number(a.sold_price || 0)])
+    );
     const squad = db.players
       .filter((p) => p.current_team_id === team.id && p.application_status === 'approved' && p.is_published)
-      .map((p) => ({ ...p, team_name: team.name, team_short_code: team.short_code, team_primary_color: team.primary_color }));
+      .map((p) => ({
+        ...p,
+        sold_price: aucMap[p.id] || 0,
+        team_name: team.name,
+        team_short_code: team.short_code,
+        team_primary_color: team.primary_color,
+      }))
+      .sort((a, b) => (b.sold_price - a.sold_price) || a.full_name.localeCompare(b.full_name));
     const matches = db.matches
       .filter((m) => m.team_a_id === team.id || m.team_b_id === team.id)
       .map((m) => ({
@@ -66,21 +78,35 @@ export async function getTeamDetailBySlug(slug) {
   if (error) throw error;
   if (!team) return null;
 
-  const [{ data: squad }, { data: matches }] = await Promise.all([
+  const [{ data: squad }, { data: matches }, { data: aucRows }] = await Promise.all([
     supabase.from('v_public_players').select('*').eq('current_team_id', team.id).order('full_name'),
     supabase
       .from('matches')
       .select('*, team_a:teams!matches_team_a_id_fkey(*), team_b:teams!matches_team_b_id_fkey(*)')
       .or(`team_a_id.eq.${team.id},team_b_id.eq.${team.id}`)
       .order('match_date', { ascending: true }),
+    supabase
+      .from('auction_results')
+      .select('player_id, sold_price, status')
+      .eq('team_id', team.id)
+      .eq('is_published', true),
   ]);
+
+  const aucMap = Object.fromEntries(
+    (aucRows || [])
+      .filter((a) => a.status === 'sold')
+      .map((a) => [a.player_id, Number(a.sold_price || 0)])
+  );
+  const sortedSquad = (squad || [])
+    .map((p) => ({ ...p, sold_price: aucMap[p.id] || 0 }))
+    .sort((a, b) => (b.sold_price - a.sold_price) || a.full_name.localeCompare(b.full_name));
 
   return {
     team: {
       ...team,
       logo_url: resolveTeamLogoUrl({ logoUrl: team.logo_url, slug: team.slug, shortCode: team.short_code }),
     },
-    squad: squad || [],
+    squad: sortedSquad,
     matches: matches || [],
   };
 }
