@@ -2,48 +2,52 @@ import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { getDemoDb, saveDemoDb, isDemoModeActive } from '../db/demoStore';
 import { resolveTeamLogoUrl } from '../db/season1Data';
 import { slugify } from '../utils/formatters';
+import { cachedFetch, invalidateCache } from '../utils/fastCache';
 
 export async function getTeams({ includeUnpublished = false } = {}) {
-  if (!isSupabaseConfigured || !supabase) {
-    if (!isDemoModeActive()) return [];
-    const db = getDemoDb();
-    const list = includeUnpublished ? db.teams : db.teams.filter((t) => t.is_published);
-    return list.map((team) => {
-      const squad = db.players.filter((p) => p.current_team_id === team.id && p.application_status === 'approved');
-      const captain = squad.find((p) => p.id === team.captain_player_id);
-      return {
-        ...team,
-        squad_count: squad.length,
-        captain_name: captain?.full_name || null,
-      };
-    });
-  }
+  return cachedFetch(`teams:list:${includeUnpublished}`, async () => {
+    if (!isSupabaseConfigured || !supabase) {
+      if (!isDemoModeActive()) return [];
+      const db = getDemoDb();
+      const list = includeUnpublished ? db.teams : db.teams.filter((t) => t.is_published);
+      return list.map((team) => {
+        const squad = db.players.filter((p) => p.current_team_id === team.id && p.application_status === 'approved');
+        const captain = squad.find((p) => p.id === team.captain_player_id);
+        return {
+          ...team,
+          squad_count: squad.length,
+          captain_name: captain?.full_name || null,
+        };
+      });
+    }
 
-  let query = supabase.from('teams').select('*').order('name');
-  if (!includeUnpublished) query = query.eq('is_published', true);
-  const { data: teams, error } = await query;
-  if (error) throw error;
+    let query = supabase.from('teams').select('*').order('name');
+    if (!includeUnpublished) query = query.eq('is_published', true);
 
-  const { data: pubPlayers } = await supabase
-    .from('v_public_players')
-    .select('id, full_name, current_team_id');
+    const [{ data: teams, error }, { data: pubPlayers }] = await Promise.all([
+      query,
+      supabase.from('v_public_players').select('id, full_name, current_team_id'),
+    ]);
+    if (error) throw error;
 
-  const countMap = {};
-  const nameMap = {};
-  for (const p of pubPlayers || []) {
-    nameMap[p.id] = p.full_name;
-    if (p.current_team_id) countMap[p.current_team_id] = (countMap[p.current_team_id] || 0) + 1;
-  }
+    const countMap = {};
+    const nameMap = {};
+    for (const p of pubPlayers || []) {
+      nameMap[p.id] = p.full_name;
+      if (p.current_team_id) countMap[p.current_team_id] = (countMap[p.current_team_id] || 0) + 1;
+    }
 
-  return (teams || []).map((t) => ({
-    ...t,
-    logo_url: resolveTeamLogoUrl({ logoUrl: t.logo_url, slug: t.slug, shortCode: t.short_code }),
-    squad_count: countMap[t.id] || 0,
-    captain_name: nameMap[t.captain_player_id] || null,
-  }));
+    return (teams || []).map((t) => ({
+      ...t,
+      logo_url: resolveTeamLogoUrl({ logoUrl: t.logo_url, slug: t.slug, shortCode: t.short_code }),
+      squad_count: countMap[t.id] || 0,
+      captain_name: nameMap[t.captain_player_id] || null,
+    }));
+  });
 }
 
 export async function getTeamDetailBySlug(slug) {
+  return cachedFetch(`teams:detail:${slug}`, async () => {
   if (!isSupabaseConfigured || !supabase) {
     if (!isDemoModeActive()) return null;
     const db = getDemoDb();
@@ -109,6 +113,7 @@ export async function getTeamDetailBySlug(slug) {
     squad: sortedSquad,
     matches: matches || [],
   };
+  });
 }
 
 export async function saveTeam(teamData) {
@@ -123,11 +128,13 @@ export async function saveTeam(teamData) {
     if (payload.id) {
       db.teams = db.teams.map((t) => (t.id === payload.id ? { ...t, ...payload } : t));
       saveDemoDb(db);
+      invalidateCache('teams:', 'admin:');
       return db.teams.find((t) => t.id === payload.id);
     }
     const created = { ...payload, id: `t-${Date.now()}`, is_published: payload.is_published ?? true };
     db.teams.push(created);
     saveDemoDb(db);
+    invalidateCache('teams:', 'admin:');
     return created;
   }
 
@@ -135,12 +142,14 @@ export async function saveTeam(teamData) {
     const { id, squad_count, captain_name, ...clean } = payload;
     const { data, error } = await supabase.from('teams').update(clean).eq('id', id).select().single();
     if (error) throw error;
+    invalidateCache('teams:', 'admin:');
     return data;
   }
 
   const { squad_count, captain_name, ...clean } = payload;
   const { data, error } = await supabase.from('teams').insert(clean).select().single();
   if (error) throw error;
+  invalidateCache('teams:', 'admin:');
   return data;
 }
 
@@ -149,8 +158,10 @@ export async function deleteTeam(teamId) {
     const db = getDemoDb();
     db.teams = db.teams.filter((t) => t.id !== teamId);
     saveDemoDb(db);
+    invalidateCache('teams:', 'admin:');
     return;
   }
   const { error } = await supabase.from('teams').delete().eq('id', teamId);
   if (error) throw error;
+  invalidateCache('teams:', 'admin:');
 }

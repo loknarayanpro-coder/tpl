@@ -1,49 +1,52 @@
 import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { getDemoDb, saveDemoDb, isDemoModeActive } from '../db/demoStore';
 import { oversDecimalToBalls } from '../utils/cricketMath';
+import { cachedFetch, invalidateCache } from '../utils/fastCache';
 
 export async function getMatches({ status = '', teamId = '', stage = '', date = '' } = {}) {
-  if (!isSupabaseConfigured || !supabase) {
-    if (!isDemoModeActive()) return [];
-    const db = getDemoDb();
-    const teamMap = Object.fromEntries(db.teams.map((t) => [t.id, t]));
-    const playerMap = Object.fromEntries(db.players.map((p) => [p.id, p]));
-    let list = db.matches.map((m) => ({
-      ...m,
-      team_a: teamMap[m.team_a_id] || null,
-      team_b: teamMap[m.team_b_id] || null,
-      winner_team: teamMap[m.winner_team_id] || null,
-      player_of_match: playerMap[m.player_of_match_id] || null,
-      innings: db.innings.filter((i) => i.match_id === m.id),
-    }));
-    if (status) list = list.filter((m) => m.status === status);
-    if (teamId) list = list.filter((m) => m.team_a_id === teamId || m.team_b_id === teamId);
-    if (stage) list = list.filter((m) => m.stage === stage);
-    if (date) list = list.filter((m) => m.match_date === date);
-    return list.sort((a, b) => a.match_number - b.match_number);
-  }
+  return cachedFetch(`matches:list:${status}:${teamId}:${stage}:${date}`, async () => {
+    if (!isSupabaseConfigured || !supabase) {
+      if (!isDemoModeActive()) return [];
+      const db = getDemoDb();
+      const teamMap = Object.fromEntries(db.teams.map((t) => [t.id, t]));
+      const playerMap = Object.fromEntries(db.players.map((p) => [p.id, p]));
+      let list = db.matches.map((m) => ({
+        ...m,
+        team_a: teamMap[m.team_a_id] || null,
+        team_b: teamMap[m.team_b_id] || null,
+        winner_team: teamMap[m.winner_team_id] || null,
+        player_of_match: playerMap[m.player_of_match_id] || null,
+        innings: db.innings.filter((i) => i.match_id === m.id),
+      }));
+      if (status) list = list.filter((m) => m.status === status);
+      if (teamId) list = list.filter((m) => m.team_a_id === teamId || m.team_b_id === teamId);
+      if (stage) list = list.filter((m) => m.stage === stage);
+      if (date) list = list.filter((m) => m.match_date === date);
+      return list.sort((a, b) => a.match_number - b.match_number);
+    }
 
-  let query = supabase
-    .from('matches')
-    .select(`
-      *,
-      team_a:teams!matches_team_a_id_fkey(*),
-      team_b:teams!matches_team_b_id_fkey(*),
-      winner_team:teams!matches_winner_team_id_fkey(*),
-      innings(*)
-    `)
-    .order('match_number', { ascending: true });
+    let query = supabase
+      .from('matches')
+      .select(`
+        *,
+        team_a:teams!matches_team_a_id_fkey(*),
+        team_b:teams!matches_team_b_id_fkey(*),
+        winner_team:teams!matches_winner_team_id_fkey(*),
+        innings(*)
+      `)
+      .order('match_number', { ascending: true });
 
-  if (status) query = query.eq('status', status);
-  if (stage) query = query.eq('stage', stage);
-  if (date) query = query.eq('match_date', date);
-  if (teamId && /^[0-9a-f-]{36}$/i.test(teamId)) {
-    query = query.or(`team_a_id.eq.${teamId},team_b_id.eq.${teamId}`);
-  }
+    if (status) query = query.eq('status', status);
+    if (stage) query = query.eq('stage', stage);
+    if (date) query = query.eq('match_date', date);
+    if (teamId && /^[0-9a-f-]{36}$/i.test(teamId)) {
+      query = query.or(`team_a_id.eq.${teamId},team_b_id.eq.${teamId}`);
+    }
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return data || [];
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+  });
 }
 
 export async function getMatchScorecard(matchId) {
@@ -161,17 +164,20 @@ export async function saveMatch(matchData) {
       db.matches.push({ ...payload, id: `m-${Date.now()}` });
     }
     saveDemoDb(db);
+    invalidateCache('matches:', 'points:', 'stats:', 'admin:');
     return payload;
   }
 
   if (matchData.id) {
     const { data, error } = await supabase.from('matches').update(payload).eq('id', matchData.id).select().single();
     if (error) throw error;
+    invalidateCache('matches:', 'points:', 'stats:', 'admin:');
     return data;
   }
 
   const { data, error } = await supabase.from('matches').insert(payload).select().single();
   if (error) throw error;
+  invalidateCache('matches:', 'points:', 'stats:', 'admin:');
   return data;
 }
 
@@ -355,6 +361,7 @@ export async function saveInningsScorecard({
     if (error) throw error;
   }
 
+  invalidateCache('matches:', 'points:', 'stats:', 'admin:');
   return inn;
 }
 
@@ -362,5 +369,6 @@ export async function recalculateStandings(season = 2026) {
   if (!isSupabaseConfigured || !supabase) return true;
   const { error } = await supabase.rpc('recalculate_points_table', { p_season: season });
   if (error) throw error;
+  invalidateCache('points:', 'stats:');
   return true;
 }

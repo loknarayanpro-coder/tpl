@@ -9,6 +9,7 @@ import {
   OFFICIAL_CONTACT_PHONE,
   SEASON1_ORGANISERS,
 } from '../db/season1Data';
+import { cachedFetch, invalidateCache } from '../utils/fastCache';
 
 export const TPL_2027_START_DATETIME = '2027-04-13T12:30:00+05:30';
 
@@ -142,21 +143,23 @@ function enrichContactSettings(row) {
 }
 
 export async function getTournamentSettings() {
-  if (!isSupabaseConfigured || !supabase) {
-    if (isDemoModeActive()) {
-      return enrichContactSettings(getDemoDb().settings);
+  return cachedFetch('settings:main', async () => {
+    if (!isSupabaseConfigured || !supabase) {
+      if (isDemoModeActive()) {
+        return enrichContactSettings(getDemoDb().settings);
+      }
+      return DEFAULT_SETTINGS;
     }
-    return DEFAULT_SETTINGS;
-  }
 
-  const { data, error } = await supabase
-    .from('tournament_settings')
-    .select('*')
-    .eq('id', 1)
-    .maybeSingle();
+    const { data, error } = await supabase
+      .from('tournament_settings')
+      .select('*')
+      .eq('id', 1)
+      .maybeSingle();
 
-  if (error) throw error;
-  return enrichContactSettings(data);
+    if (error) throw error;
+    return enrichContactSettings(data);
+  });
 }
 
 export async function updateTournamentSettings(updates) {
@@ -165,6 +168,7 @@ export async function updateTournamentSettings(updates) {
       const db = getDemoDb();
       db.settings = { ...db.settings, ...updates, updated_at: new Date().toISOString() };
       saveDemoDb(db);
+      invalidateCache('settings:');
       return db.settings;
     }
     throw new Error('Supabase is not configured.');
@@ -184,5 +188,6 @@ export async function updateTournamentSettings(updates) {
     p_entity_id: '1',
     p_details: { keys: Object.keys(updates) },
   });
+  invalidateCache('settings:');
   return data;
 }

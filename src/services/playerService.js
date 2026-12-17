@@ -1,53 +1,56 @@
 import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { getDemoDb, saveDemoDb, isDemoModeActive } from '../db/demoStore';
 import { uploadFileToBucket, getSignedStorageUrl } from './storageService';
+import { cachedFetch, invalidateCache } from '../utils/fastCache';
 
 const REG_COOLDOWN_KEY = 'tpl_last_reg_submit';
 
 export async function getPublicPlayers({ search = '', role = '', teamId = '', district = '', sortBy = 'name' } = {}) {
-  if (!isSupabaseConfigured || !supabase) {
-    if (!isDemoModeActive()) return [];
-    const db = getDemoDb();
-    const teamMap = Object.fromEntries(db.teams.map((t) => [t.id, t]));
-    let list = db.players
-      .filter((p) => p.application_status === 'approved' && p.is_published)
-      .map((p) => {
-        const t = teamMap[p.current_team_id];
-        return {
-          ...p,
-          team_name: t?.name || null,
-          team_short_code: t?.short_code || null,
-          team_slug: t?.slug || null,
-          team_primary_color: t?.primary_color || null,
-        };
-      });
+  return cachedFetch(`players:public:${search}:${role}:${teamId}:${district}:${sortBy}`, async () => {
+    if (!isSupabaseConfigured || !supabase) {
+      if (!isDemoModeActive()) return [];
+      const db = getDemoDb();
+      const teamMap = Object.fromEntries(db.teams.map((t) => [t.id, t]));
+      let list = db.players
+        .filter((p) => p.application_status === 'approved' && p.is_published)
+        .map((p) => {
+          const t = teamMap[p.current_team_id];
+          return {
+            ...p,
+            team_name: t?.name || null,
+            team_short_code: t?.short_code || null,
+            team_slug: t?.slug || null,
+            team_primary_color: t?.primary_color || null,
+          };
+        });
 
+      if (search) {
+        const q = search.toLowerCase();
+        list = list.filter((p) => p.full_name.toLowerCase().includes(q) || (p.player_code || '').toLowerCase().includes(q));
+      }
+      if (role) list = list.filter((p) => p.playing_role === role);
+      if (teamId) list = list.filter((p) => p.current_team_id === teamId);
+      if (district) list = list.filter((p) => p.district?.toLowerCase() === district.toLowerCase());
+      list.sort((a, b) => sortBy === 'name' ? a.full_name.localeCompare(b.full_name) : new Date(b.created_at) - new Date(a.created_at));
+      return list;
+    }
+
+    let query = supabase.from('v_public_players').select('*');
+    if (role) query = query.eq('playing_role', role);
+    if (teamId) query = query.eq('current_team_id', teamId);
+    if (district) query = query.ilike('district', district);
     if (search) {
-      const q = search.toLowerCase();
-      list = list.filter((p) => p.full_name.toLowerCase().includes(q) || (p.player_code || '').toLowerCase().includes(q));
+      const safeSearch = search.replace(/[,()*%]/g, '').trim();
+      if (safeSearch) {
+        query = query.or(`full_name.ilike.%${safeSearch}%,player_code.ilike.%${safeSearch}%`);
+      }
     }
-    if (role) list = list.filter((p) => p.playing_role === role);
-    if (teamId) list = list.filter((p) => p.current_team_id === teamId);
-    if (district) list = list.filter((p) => p.district?.toLowerCase() === district.toLowerCase());
-    list.sort((a, b) => sortBy === 'name' ? a.full_name.localeCompare(b.full_name) : new Date(b.created_at) - new Date(a.created_at));
-    return list;
-  }
+    query = query.order(sortBy === 'name' ? 'full_name' : 'created_at', { ascending: sortBy === 'name' });
 
-  let query = supabase.from('v_public_players').select('*');
-  if (role) query = query.eq('playing_role', role);
-  if (teamId) query = query.eq('current_team_id', teamId);
-  if (district) query = query.ilike('district', district);
-  if (search) {
-    const safeSearch = search.replace(/[,()*%]/g, '').trim();
-    if (safeSearch) {
-      query = query.or(`full_name.ilike.%${safeSearch}%,player_code.ilike.%${safeSearch}%`);
-    }
-  }
-  query = query.order(sortBy === 'name' ? 'full_name' : 'created_at', { ascending: sortBy === 'name' });
-
-  const { data, error } = await query;
-  if (error) throw error;
-  return data || [];
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+  });
 }
 
 export async function getPublicPlayerById(id) {
@@ -220,33 +223,35 @@ export async function trackApplication({ registrationCode, verificationCode, dob
 
 // Admin Operations
 export async function adminGetAllPlayers({ status = '', search = '' } = {}) {
-  if (!isSupabaseConfigured || !supabase) {
-    if (!isDemoModeActive()) return [];
-    let list = [...getDemoDb().players];
-    if (status) list = list.filter((p) => p.application_status === status);
-    if (search) {
-      const q = search.toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.full_name.toLowerCase().includes(q) ||
-          (p.registration_code || '').toLowerCase().includes(q) ||
-          (p.email || '').toLowerCase().includes(q)
-      );
+  return cachedFetch(`players:admin:${status}:${search}`, async () => {
+    if (!isSupabaseConfigured || !supabase) {
+      if (!isDemoModeActive()) return [];
+      let list = [...getDemoDb().players];
+      if (status) list = list.filter((p) => p.application_status === status);
+      if (search) {
+        const q = search.toLowerCase();
+        list = list.filter(
+          (p) =>
+            p.full_name.toLowerCase().includes(q) ||
+            (p.registration_code || '').toLowerCase().includes(q) ||
+            (p.email || '').toLowerCase().includes(q)
+        );
+      }
+      return list;
     }
-    return list;
-  }
 
-  let query = supabase.from('players').select('*, player_documents(*)').order('created_at', { ascending: false });
-  if (status) query = query.eq('application_status', status);
-  if (search) {
-    const safeSearch = search.replace(/[,()*%]/g, '').trim();
-    if (safeSearch) {
-      query = query.or(`full_name.ilike.%${safeSearch}%,registration_code.ilike.%${safeSearch}%,email.ilike.%${safeSearch}%`);
+    let query = supabase.from('players').select('*, player_documents(*)').order('created_at', { ascending: false });
+    if (status) query = query.eq('application_status', status);
+    if (search) {
+      const safeSearch = search.replace(/[,()*%]/g, '').trim();
+      if (safeSearch) {
+        query = query.or(`full_name.ilike.%${safeSearch}%,registration_code.ilike.%${safeSearch}%,email.ilike.%${safeSearch}%`);
+      }
     }
-  }
-  const { data, error } = await query;
-  if (error) throw error;
-  return data || [];
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+  }, 60000);
 }
 
 export async function adminUpdatePlayer(playerId, updates) {
@@ -254,6 +259,7 @@ export async function adminUpdatePlayer(playerId, updates) {
     const db = getDemoDb();
     db.players = db.players.map((p) => (p.id === playerId ? { ...p, ...updates, updated_at: new Date().toISOString() } : p));
     saveDemoDb(db);
+    invalidateCache('players:', 'teams:', 'auction:', 'admin:');
     return db.players.find((p) => p.id === playerId);
   }
 
@@ -271,6 +277,7 @@ export async function adminUpdatePlayer(playerId, updates) {
     p_entity_id: playerId,
     p_details: { status: updates.application_status, is_published: updates.is_published },
   });
+  invalidateCache('players:', 'teams:', 'auction:', 'admin:');
   return data;
 }
 

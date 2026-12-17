@@ -1,7 +1,9 @@
 import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { getDemoDb, isDemoModeActive } from '../db/demoStore';
+import { cachedFetch, invalidateCache } from '../utils/fastCache';
 
 export async function getAdminOverviewStats() {
+  return cachedFetch('admin:overview', async () => {
   if (!isSupabaseConfigured || !supabase) {
     if (!isDemoModeActive()) {
       return {
@@ -45,9 +47,11 @@ export async function getAdminOverviewStats() {
     upcomingMatches: (matches || []).filter((m) => m.status === 'upcoming').length,
     completedMatches: (matches || []).filter((m) => m.status === 'completed').length,
   };
+  }, 60000);
 }
 
 export async function getUserRolesList() {
+  return cachedFetch('admin:roles', async () => {
   if (!isSupabaseConfigured || !supabase) return [];
   const [{ data: profiles }, { data: roles }] = await Promise.all([
     supabase.from('profiles').select('*').order('created_at', { ascending: false }),
@@ -57,6 +61,7 @@ export async function getUserRolesList() {
     ...p,
     roles: (roles || []).filter((r) => r.user_id === p.id).map((r) => r.role),
   }));
+  }, 60000);
 }
 
 export async function assignUserRole(userId, role) {
@@ -69,17 +74,21 @@ export async function assignUserRole(userId, role) {
     p_entity_id: userId,
     p_details: { role },
   });
+  invalidateCache('admin:');
 }
 
 export async function removeUserRole(userId, role) {
   if (!isSupabaseConfigured || !supabase) throw new Error('Requires live Supabase connection.');
   const { error } = await supabase.from('user_roles').delete().eq('user_id', userId).eq('role', role);
   if (error) throw error;
+  invalidateCache('admin:');
 }
 
 export async function getAuditLogs() {
-  if (!isSupabaseConfigured || !supabase) return [];
-  const { data, error } = await supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(50);
-  if (error) throw error;
-  return data || [];
+  return cachedFetch('admin:audit', async () => {
+    if (!isSupabaseConfigured || !supabase) return [];
+    const { data, error } = await supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(50);
+    if (error) throw error;
+    return data || [];
+  }, 45000);
 }

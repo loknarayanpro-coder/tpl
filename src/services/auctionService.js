@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { getDemoDb, saveDemoDb, isDemoModeActive } from '../db/demoStore';
 import { NDSPORT_AUCTION_URL } from '../db/season1Data';
 import { sanitizeExternalUrl } from '../utils/validators';
+import { cachedFetch, invalidateCache } from '../utils/fastCache';
 
 function sortByHighestBidDesc(a, b) {
   const soldDiff = (b.status === 'sold' ? 1 : 0) - (a.status === 'sold' ? 1 : 0);
@@ -12,67 +13,69 @@ function sortByHighestBidDesc(a, b) {
 }
 
 export async function getAuctionResults({ includeUnpublished = false } = {}) {
-  if (!isSupabaseConfigured || !supabase) {
-    if (!isDemoModeActive()) {
-      return { results: [], summary: { totalRegistered: 0, shortlisted: 0, sold: 0, unsold: 0 } };
+  return cachedFetch(`auction:results:${includeUnpublished}`, async () => {
+    if (!isSupabaseConfigured || !supabase) {
+      if (!isDemoModeActive()) {
+        return { results: [], summary: { totalRegistered: 0, shortlisted: 0, sold: 0, unsold: 0 } };
+      }
+      const db = getDemoDb();
+      const playerMap = Object.fromEntries(db.players.map((p) => [p.id, p]));
+      const teamMap = Object.fromEntries(db.teams.map((t) => [t.id, t]));
+      const rows = (includeUnpublished ? db.auction_results : db.auction_results.filter((a) => a.is_published))
+        .map((a) => ({
+          ...a,
+          player: playerMap[a.player_id] || null,
+          team: teamMap[a.team_id] || null,
+          external_url: sanitizeExternalUrl(a.external_url || a.notes) || NDSPORT_AUCTION_URL,
+        }))
+        .filter((a) => a.player)
+        .sort(sortByHighestBidDesc);
+
+      return {
+        results: rows,
+        summary: {
+          totalRegistered: db.players.length,
+          shortlisted: rows.filter((r) => r.status === 'shortlisted').length + rows.filter((r) => r.status !== 'shortlisted').length,
+          sold: rows.filter((r) => r.status === 'sold').length,
+          unsold: rows.filter((r) => r.status === 'unsold').length,
+        },
+      };
     }
-    const db = getDemoDb();
-    const playerMap = Object.fromEntries(db.players.map((p) => [p.id, p]));
-    const teamMap = Object.fromEntries(db.teams.map((t) => [t.id, t]));
-    const rows = (includeUnpublished ? db.auction_results : db.auction_results.filter((a) => a.is_published))
-      .map((a) => ({
-        ...a,
-        player: playerMap[a.player_id] || null,
-        team: teamMap[a.team_id] || null,
-        external_url: sanitizeExternalUrl(a.external_url || a.notes) || NDSPORT_AUCTION_URL,
+
+    let query = supabase
+      .from('auction_results')
+      .select('*, team:teams(*)')
+      .order('auction_order', { ascending: true, nullsFirst: false });
+
+    if (!includeUnpublished) {
+      query = query.eq('is_published', true);
+    }
+
+    const [{ data: rows, error }, { data: pubPlayers }] = await Promise.all([
+      query,
+      supabase.from('v_public_players').select('*'),
+    ]);
+    if (error) throw error;
+
+    const pMap = Object.fromEntries((pubPlayers || []).map((p) => [p.id, p]));
+    const enriched = (rows || [])
+      .map((r) => ({
+        ...r,
+        player: pMap[r.player_id] || null,
+        external_url: sanitizeExternalUrl(r.notes) || NDSPORT_AUCTION_URL,
       }))
-      .filter((a) => a.player)
       .sort(sortByHighestBidDesc);
 
     return {
-      results: rows,
+      results: enriched,
       summary: {
-        totalRegistered: db.players.length,
-        shortlisted: rows.filter((r) => r.status === 'shortlisted').length + rows.filter((r) => r.status !== 'shortlisted').length,
-        sold: rows.filter((r) => r.status === 'sold').length,
-        unsold: rows.filter((r) => r.status === 'unsold').length,
+        totalRegistered: (pubPlayers || []).length,
+        shortlisted: enriched.length,
+        sold: enriched.filter((r) => r.status === 'sold').length,
+        unsold: enriched.filter((r) => r.status === 'unsold').length,
       },
     };
-  }
-
-  let query = supabase
-    .from('auction_results')
-    .select('*, team:teams(*)')
-    .order('auction_order', { ascending: true, nullsFirst: false });
-
-  if (!includeUnpublished) {
-    query = query.eq('is_published', true);
-  }
-
-  const [{ data: rows, error }, { data: pubPlayers }] = await Promise.all([
-    query,
-    supabase.from('v_public_players').select('*'),
-  ]);
-  if (error) throw error;
-
-  const pMap = Object.fromEntries((pubPlayers || []).map((p) => [p.id, p]));
-  const enriched = (rows || [])
-    .map((r) => ({
-      ...r,
-      player: pMap[r.player_id] || null,
-      external_url: sanitizeExternalUrl(r.notes) || NDSPORT_AUCTION_URL,
-    }))
-    .sort(sortByHighestBidDesc);
-
-  return {
-    results: enriched,
-    summary: {
-      totalRegistered: (pubPlayers || []).length,
-      shortlisted: enriched.length,
-      sold: enriched.filter((r) => r.status === 'sold').length,
-      unsold: enriched.filter((r) => r.status === 'unsold').length,
-    },
-  };
+  });
 }
 
 export async function getAuctionResultByPlayerId(playerId) {
@@ -134,6 +137,7 @@ export async function saveAuctionEntry(entry) {
     if (clean.status === 'sold' && clean.team_id) {
       await supabase.from('players').update({ current_team_id: clean.team_id }).eq('id', clean.player_id);
     }
+    invalidateCache('auction:', 'teams:', 'players:', 'admin:');
     return data;
   }
 
@@ -142,6 +146,7 @@ export async function saveAuctionEntry(entry) {
   if (clean.status === 'sold' && clean.team_id) {
     await supabase.from('players').update({ current_team_id: clean.team_id }).eq('id', clean.player_id);
   }
+  invalidateCache('auction:', 'teams:', 'players:', 'admin:');
   return data;
 }
 
@@ -150,8 +155,10 @@ export async function deleteAuctionEntry(id) {
     const db = getDemoDb();
     db.auction_results = db.auction_results.filter((a) => a.id !== id);
     saveDemoDb(db);
+    invalidateCache('auction:', 'teams:', 'players:', 'admin:');
     return;
   }
   const { error } = await supabase.from('auction_results').delete().eq('id', id);
   if (error) throw error;
+  invalidateCache('auction:', 'teams:', 'players:', 'admin:');
 }

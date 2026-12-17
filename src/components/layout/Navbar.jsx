@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, X, Search, Shield, UserCheck, LogOut, ChevronDown } from 'lucide-react';
 import { TplLogo } from '../../assets/tplLogo';
@@ -28,6 +28,12 @@ export function Navbar({ settings }) {
   const [searchTerm, setSearchTerm] = useState('');
   const { user, isScorerOrAdmin, signOut } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isScorerOrAdmin) {
+      import('../../pages/admin/adminRoutes').catch(() => {});
+    }
+  }, [isScorerOrAdmin]);
 
   const handleGlobalSearch = (e) => {
     e.preventDefault();

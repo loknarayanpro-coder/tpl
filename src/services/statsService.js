@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
 import { getDemoDb, isDemoModeActive } from '../db/demoStore';
 import { resolveTeamLogoUrl, SEASON1_TEAMS, SEASON1_POINTS_TABLE } from '../db/season1Data';
 import { calcNetRunRate, ballsToOversString } from '../utils/cricketMath';
+import { cachedFetch } from '../utils/fastCache';
 
 function mapSeason1Standings(teamsSource = []) {
   const byCode = new Map(
@@ -20,6 +21,7 @@ function mapSeason1Standings(teamsSource = []) {
 }
 
 export async function getPointsTable(season = 2026) {
+  return cachedFetch(`points:${season}`, async () => {
   if (!isSupabaseConfigured || !supabase) {
     if (!isDemoModeActive()) return [];
     const db = getDemoDb();
@@ -124,9 +126,11 @@ export async function getPointsTable(season = 2026) {
     .order('name');
 
   return mapSeason1Standings(pubTeams || []);
+  });
 }
 
 export async function getPlayerStatistics() {
+  return cachedFetch('stats:players', async () => {
   if (!isSupabaseConfigured || !supabase) {
     if (!isDemoModeActive()) return { batting: [], bowling: [], fielding: [] };
     const db = getDemoDb();
@@ -264,4 +268,5 @@ export async function getPlayerStatistics() {
     bowling: bowling || [],
     fielding: fielding || [],
   };
+  });
 }
