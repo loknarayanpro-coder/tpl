@@ -53,9 +53,16 @@ function ScrollToTop() {
   return null;
 }
 
+const CRAWLER_USER_AGENT_REGEX = /Googlebot|Google-InspectionTool|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|facebookexternalhit|Twitterbot|LinkedInBot|WhatsApp/i;
+
+function shouldShowInitialSplash() {
+  if (typeof navigator === 'undefined') return false;
+  return !CRAWLER_USER_AGENT_REGEX.test(navigator.userAgent || '');
+}
+
 export default function App() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(shouldShowInitialSplash);
 
   useEffect(() => {
     getTournamentSettings()
