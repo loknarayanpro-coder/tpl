@@ -176,9 +176,8 @@ export function HomePage({ settings }) {
       <section className="hero-broadcast">
         <HeroRayBursts />
         <div className="container hero-showcase-grid">
-          {/* Left Featured Season 2 Official Announcement Poster (Clean, No Overlaid Text) */}
+          {/* Left Featured Season 2 Official Announcement Poster (Edge-to-Edge, Zero Overlaid Text) */}
           <div className="hero-featured-card animate-in">
-            <h1 className="sr-only">Tirupati Premier League (TPL) — Season 2 Official Announcement</h1>
             <button
               type="button"
               className="hero-poster-stage"
@@ -196,39 +195,63 @@ export function HomePage({ settings }) {
                 className="hero-poster-img"
               />
             </button>
-
-            <nav className="hero-poster-bottom-bar" aria-label="Quick registration and tournament navigation">
-              <Link to="/register" className="hero-poster-tab hero-poster-tab-primary">
-                {registrationOpen ? 'Register as a Player' : 'Season 2 Register'} <ArrowRight size={15} />
-              </Link>
-              <Link to="/teams" className="hero-poster-tab hero-poster-tab-secondary">
-                Teams
-              </Link>
-              <Link to="/auction" className="hero-poster-tab hero-poster-tab-secondary">
-                Auction
-              </Link>
-              <Link to="/matches" className="hero-poster-tab hero-poster-tab-secondary">
-                Matches
-              </Link>
-              <Link to="/news" className="hero-poster-tab hero-poster-tab-secondary">
-                News
-              </Link>
-            </nav>
           </div>
 
-          {/* Right Editorial Sidebar (4 Clean Thumbnail Rows) */}
-          <div className="hero-sidebar-panel animate-in">
-            {sidebarStories.map((story) => (
-              <Link key={story.to} to={story.to} className="hero-story-row">
-                <div style={{ fontWeight: 600, fontSize: '0.88rem', lineHeight: 1.35, color: '#f8fafc' }}>
-                  {story.title}
+          {/* Right Season 2 Spotlight & Quick Broadcast Cards */}
+          <div className="hero-right-stack animate-in">
+            <div className="hero-spotlight-box">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <span className="badge badge-gold">Season 2 • 17-12-2026</span>
+                <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#93c5fd', letterSpacing: '0.06em' }}>
+                  TIRUPATI DISTRICT
+                </span>
+              </div>
+              <h1 className="hero-spotlight-title">TIRUPATI PREMIER LEAGUE</h1>
+              <div className="hero-caption-bevel" style={{ marginBottom: '0.2rem', alignSelf: 'flex-start' }}>
+                <div className="hero-caption-ribbon">
+                  {settings?.tagline || 'Mana District • Mana Team • Mana Match'}
                 </div>
-                <div className="hero-story-thumb">
-                  <BroadcastCardArtwork variant={story.variant} label={story.artLabel} badge={story.artBadge} compact />
-                </div>
-              </Link>
-            ))}
+              </div>
+              <p style={{ margin: 0, color: '#dbeafe', fontSize: '0.88rem', lineHeight: 1.5 }}>
+                Official Season 2 Registrations Notice — Franchise Registration, Players Registration, and Franchise Agreements commencing soon.
+              </p>
+            </div>
+
+            <div className="hero-sidebar-panel">
+              {sidebarStories.map((story) => (
+                <Link key={story.to} to={story.to} className="hero-story-card">
+                  <div className="hero-story-thumb-wide">
+                    <BroadcastCardArtwork variant={story.variant} label={story.artLabel} badge={story.artBadge} />
+                  </div>
+                  <div style={{ fontWeight: 600, fontSize: '0.84rem', lineHeight: 1.35, color: '#f8fafc' }}>
+                    {story.title}
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
+
+          {/* Separate Bottom Action Tab Bar */}
+          <nav className="hero-poster-bottom-bar" aria-label="Quick registration and tournament navigation">
+            <Link to="/register" className="hero-poster-tab hero-poster-tab-primary">
+              {registrationOpen ? 'Register as a Player' : 'Season 2 Register'} <ArrowRight size={15} />
+            </Link>
+            <Link to="/teams" className="hero-poster-tab hero-poster-tab-secondary">
+              Teams
+            </Link>
+            <Link to="/auction" className="hero-poster-tab hero-poster-tab-secondary">
+              Auction
+            </Link>
+            <Link to="/matches" className="hero-poster-tab hero-poster-tab-secondary">
+              Matches
+            </Link>
+            <Link to="/news" className="hero-poster-tab hero-poster-tab-secondary">
+              News
+            </Link>
+            <Link to="/contact" className="hero-poster-tab hero-poster-tab-secondary">
+              Contact
+            </Link>
+          </nav>
         </div>
       </section>
 
