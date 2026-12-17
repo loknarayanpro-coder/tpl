@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Trophy, Users, Calendar, Newspaper, Gavel, Megaphone,
-  ShieldCheck, ChevronLeft, ChevronRight, ExternalLink, X,
+  ChevronLeft, ChevronRight, ExternalLink, X,
 } from 'lucide-react';
 import { usePageMeta } from '../utils/seo';
 import { CardSkeleton } from '../components/common/LoadingSkeleton';
@@ -27,11 +27,9 @@ import {
 } from '../db/season1Data';
 import { HeroRayBursts, BroadcastCardArtwork } from '../assets/broadcastArt';
 import { MatchCard } from '../components/cricket/MatchCard';
-import { PlayerCard } from '../components/cricket/PlayerCard';
 import { PointsTableWidget } from '../components/cricket/PointsTableWidget';
 import { getTeams } from '../services/teamService';
 import { getMatches } from '../services/matchService';
-import { getPublicPlayers } from '../services/playerService';
 import { getPointsTable } from '../services/statsService';
 import { getAuctionResults } from '../services/auctionService';
 import { getNews, getAnnouncements, getSponsors } from '../services/contentService';
@@ -78,7 +76,6 @@ export function HomePage({ settings }) {
   const [data, setData] = useState({
     teams: [],
     matches: [],
-    players: [],
     points: [],
     auction: { results: [], summary: {} },
     news: [],
@@ -91,18 +88,16 @@ export function HomePage({ settings }) {
     Promise.allSettled([
       getTeams(),
       getMatches(),
-      getPublicPlayers(),
       getPointsTable(settings?.season_year || 2026),
       getAuctionResults(),
       getNews(),
       getAnnouncements(),
       getSponsors(),
-    ]).then(([teams, matches, players, points, auction, news, announcements, sponsors]) => {
+    ]).then(([teams, matches, points, auction, news, announcements, sponsors]) => {
       if (!active) return;
       setData({
         teams: teams.status === 'fulfilled' ? teams.value : [],
         matches: matches.status === 'fulfilled' ? matches.value : [],
-        players: players.status === 'fulfilled' ? players.value : [],
         points: points.status === 'fulfilled' ? points.value : [],
         auction: auction.status === 'fulfilled' ? auction.value : { results: [], summary: {} },
         news: news.status === 'fulfilled' ? news.value : [],
@@ -116,10 +111,6 @@ export function HomePage({ settings }) {
 
   const upcomingMatches = data.matches.filter((m) => m.status === 'upcoming').slice(0, 3);
   const recentResults = data.matches.filter((m) => m.status === 'completed').slice(-3).reverse();
-  const featuredPlayers = (data.players.filter((p) => p.is_featured).length > 0
-    ? data.players.filter((p) => p.is_featured)
-    : data.players
-  ).slice(0, 4);
   const topAuction = data.auction.results.filter((a) => a.status === 'sold').slice(0, 5);
   const mergedSocial = {
     youtube: YOUTUBE_URL,
@@ -846,7 +837,7 @@ export function HomePage({ settings }) {
               {topAuction.map((item) => (
                 <Link
                   key={item.id}
-                  to={`/players/${item.player_id}`}
+                  to="/auction"
                   className="tpl-card tpl-card-hover"
                   style={{ padding: '0.85rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}
                 >
@@ -889,24 +880,6 @@ export function HomePage({ settings }) {
           </div>
         ) : (
           <EmptyState icon={Gavel} title="Auction Results Pending" description="Published auction signings appear here." />
-        )}
-      </section>
-
-      {/* 7. Featured Players */}
-      <section className="container page-section-sm">
-        <div className="section-header">
-          <div>
-            <div className="section-eyebrow">Verified Talent</div>
-            <h2 className="section-title">Featured Players</h2>
-          </div>
-          <Link to="/players" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>Directory</Link>
-        </div>
-        {featuredPlayers.length > 0 ? (
-          <div className="grid grid-4">
-            {featuredPlayers.map((p) => <PlayerCard key={p.id} player={p} />)}
-          </div>
-        ) : (
-          <EmptyState icon={ShieldCheck} title="Players Pending Approval" description="Approved and published TPL players will appear here." />
         )}
       </section>
 

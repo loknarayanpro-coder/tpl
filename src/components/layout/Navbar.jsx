@@ -10,7 +10,6 @@ const PRIMARY_NAV = [
   { to: '/matches', label: 'Matches' },
   { to: '/teams', label: 'Teams' },
   { to: '/auction', label: 'Auction' },
-  { to: '/players', label: 'Players' },
 ];
 
 const MORE_NAV = [
@@ -34,7 +33,7 @@ export function Navbar({ settings }) {
     e.preventDefault();
     const q = searchTerm.trim();
     if (!q) return;
-    navigate(`/players?q=${encodeURIComponent(q)}`);
+    navigate(`/teams?q=${encodeURIComponent(q)}`);
     setMobileOpen(false);
     setSearchOpen(false);
   };
@@ -100,8 +99,8 @@ export function Navbar({ settings }) {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onBlur={() => { if (!searchTerm) setSearchOpen(false); }}
-                placeholder="Search players..."
-                aria-label="Global player search"
+                placeholder="Search teams..."
+                aria-label="Global franchise search"
                 className="form-control"
                 style={{ minHeight: 36, padding: '0.3rem 0.7rem 0.3rem 2rem', width: 170, fontSize: '0.82rem' }}
               />
@@ -113,7 +112,7 @@ export function Navbar({ settings }) {
               className="btn btn-outline btn-sm"
               style={{ minHeight: 36, padding: '0.35rem 0.6rem', borderRadius: '999px' }}
               onClick={() => setSearchOpen(true)}
-              aria-label="Search players"
+              aria-label="Search teams"
             >
               <Search size={15} />
             </button>
@@ -157,7 +156,7 @@ export function Navbar({ settings }) {
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search players..."
+              placeholder="Search teams..."
               className="form-control"
               style={{ flex: 1 }}
             />
@@ -183,7 +182,7 @@ export function Navbar({ settings }) {
             </Link>
           ) : (
             <Link to="/login" onClick={() => setMobileOpen(false)} className="btn btn-outline">
-              Staff / Player Login
+              Admin / Staff Login
             </Link>
           )}
         </div>

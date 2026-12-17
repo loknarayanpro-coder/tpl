@@ -3,6 +3,8 @@ Allow: /
 
 Disallow: /admin
 Disallow: /admin/
+Disallow: /players
+Disallow: /players/
 Disallow: /login
 Disallow: /register/status
 Disallow: /track-application

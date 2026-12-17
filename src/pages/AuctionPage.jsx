@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Gavel, User, ExternalLink } from 'lucide-react';
+import { useAuth } from '../auth/AuthContext';
 import { NDSPORT_AUCTION_URL } from '../db/season1Data';
 import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
@@ -15,6 +16,8 @@ import { formatCurrencyINR } from '../utils/formatters';
 
 export function AuctionPage() {
   usePageMeta('Player Auction Results', 'Official published Tirupati Premier League player auction results, sold prices, and team squads.');
+  const { hasAnyRole } = useAuth();
+  const canOpenProfile = hasAnyRole(['super_admin', 'tournament_admin']);
   const [auctionData, setAuctionData] = useState({ results: [], summary: { totalRegistered: 0, shortlisted: 0, sold: 0, unsold: 0 } });
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -150,8 +153,8 @@ export function AuctionPage() {
             <div className="grid grid-3">
               {filtered.map((item) => {
                 const photoUrl = item.player?.photo_path ? getPublicStorageUrl('player-photos', item.player.photo_path) : '';
-                return (
-                  <Link key={item.id} to={`/players/${item.player_id}`} className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                const body = (
+                  <>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span className="badge badge-blue">{item.playing_category}</span>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
@@ -178,10 +181,21 @@ export function AuctionPage() {
                         <strong style={{ color: 'var(--gold-300)' }}>{item.status === 'sold' ? formatCurrencyINR(item.sold_price) : '—'}</strong>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.3rem', fontSize: '0.76rem', color: 'var(--gold-300)', fontWeight: 700 }}>
-                      View Player Profile →
-                    </div>
+                    {canOpenProfile && (
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.3rem', fontSize: '0.76rem', color: 'var(--gold-300)', fontWeight: 700 }}>
+                        View Player Profile →
+                      </div>
+                    )}
+                  </>
+                );
+                return canOpenProfile ? (
+                  <Link key={item.id} to={`/players/${item.player_id}`} className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                    {body}
                   </Link>
+                ) : (
+                  <div key={item.id} className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                    {body}
+                  </div>
                 );
               })}
             </div>
@@ -226,9 +240,15 @@ export function AuctionPage() {
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--slate-200)', fontSize: '0.88rem' }}>
                     {row.players.map((p) => (
                       <li key={p.id} style={{ marginBottom: '0.3rem' }}>
-                        <Link to={`/players/${p.player_id}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                          <strong>{p.player?.full_name}</strong> ({p.playing_category}) — <span style={{ color: 'var(--gold-300)', fontWeight: 700 }}>{formatCurrencyINR(p.sold_price)}</span>
-                        </Link>
+                        {canOpenProfile ? (
+                          <Link to={`/players/${p.player_id}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                            <strong>{p.player?.full_name}</strong> ({p.playing_category}) — <span style={{ color: 'var(--gold-300)', fontWeight: 700 }}>{formatCurrencyINR(p.sold_price)}</span>
+                          </Link>
+                        ) : (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                            <strong>{p.player?.full_name}</strong> ({p.playing_category}) — <span style={{ color: 'var(--gold-300)', fontWeight: 700 }}>{formatCurrencyINR(p.sold_price)}</span>
+                          </span>
+                        )}
                       </li>
                     ))}
                   </ul>

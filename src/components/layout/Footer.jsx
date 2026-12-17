@@ -75,11 +75,10 @@ export function Footer({ settings }) {
           </div>
 
           <div>
-            <div className="footer-heading">Players & Media</div>
+            <div className="footer-heading">Registration & Media</div>
             <ul className="footer-links">
               <li><Link to="/register">Player Registration</Link></li>
               <li><Link to="/register/status">Application Status</Link></li>
-              <li><Link to="/players">Player Directory</Link></li>
               <li><Link to="/auction">Auction Results</Link></li>
               <li><Link to="/news">News & Announcements</Link></li>
               <li><Link to="/gallery">Photo & Video Gallery</Link></li>

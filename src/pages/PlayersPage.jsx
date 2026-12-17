@@ -15,7 +15,7 @@ const ROLE_TABS = ['All', 'Batsman', 'Bowler', 'All-rounder', 'Wicketkeeper'];
 const PAGE_SIZE = 12;
 
 export function PlayersPage() {
-  usePageMeta('Player Directory', 'Browse verified Tirupati Premier League players across Batsmen, Bowlers, All-rounders, and Wicketkeepers.');
+  usePageMeta('Player Directory (Admin)', 'Admin-only Tirupati Premier League player roster directory.', { noIndex: true });
   const [searchParams] = useSearchParams();
   const [players, setPlayers] = useState([]);
   const [teams, setTeams] = useState([]);

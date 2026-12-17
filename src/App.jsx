@@ -86,8 +86,8 @@ export default function App() {
                 <Route path="/register" element={<RegisterPage settings={settings} />} />
                 <Route path="/register/status" element={<RegistrationStatusPage />} />
                 <Route path="/track-application" element={<RegistrationStatusPage />} />
-                <Route path="/players" element={<PlayersPage />} />
-                <Route path="/players/:id" element={<PlayerDetailPage />} />
+                <Route path="/players" element={<ProtectedRoute allowedRoles={['super_admin', 'tournament_admin']}><PlayersPage /></ProtectedRoute>} />
+                <Route path="/players/:id" element={<ProtectedRoute allowedRoles={['super_admin', 'tournament_admin']}><PlayerDetailPage /></ProtectedRoute>} />
                 <Route path="/auction" element={<AuctionPage />} />
                 <Route path="/matches" element={<MatchesPage settings={settings} />} />
                 <Route path="/matches/:id/scorecard" element={<ScorecardPage />} />

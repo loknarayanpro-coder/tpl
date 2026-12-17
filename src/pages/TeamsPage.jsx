@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Users } from 'lucide-react';
 import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
@@ -10,9 +10,14 @@ import { getTeams } from '../services/teamService';
 
 export function TeamsPage() {
   usePageMeta('Teams — 10 Franchises', 'Explore the 10 Tirupati Premier League T20 cricket franchises, captains, coaches, and squads.');
+  const [searchParams] = useSearchParams();
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(searchParams.get('q') || '');
+
+  useEffect(() => {
+    setSearch(searchParams.get('q') || '');
+  }, [searchParams]);
 
   useEffect(() => {
     getTeams()

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
+import { useAuth } from '../../auth/AuthContext';
 import { getPublicStorageUrl } from '../../services/storageService';
 import { formatCurrencyINR } from '../../utils/formatters';
 
@@ -15,11 +16,13 @@ function getInitials(name = '') {
 }
 
 export function PlayerCard({ player }) {
+  const { hasAnyRole } = useAuth();
+  const canOpenProfile = hasAnyRole(['super_admin', 'tournament_admin']);
   const photoUrl = player.photo_path ? getPublicStorageUrl('player-photos', player.photo_path) : '';
   const bg = player.team_primary_color || '#12327a';
 
-  return (
-    <Link to={`/players/${player.id}`} className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+  const cardInner = (
+    <>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
         <div
           style={{
@@ -82,6 +85,20 @@ export function PlayerCard({ player }) {
           {player.player_code || 'Verified'}
         </div>
       </div>
+    </>
+  );
+
+  if (!canOpenProfile) {
+    return (
+      <div className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+        {cardInner}
+      </div>
+    );
+  }
+
+  return (
+    <Link to={`/players/${player.id}`} className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+      {cardInner}
     </Link>
   );
 }

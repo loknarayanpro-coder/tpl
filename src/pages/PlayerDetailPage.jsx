@@ -39,7 +39,7 @@ export function PlayerDetailPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  usePageMeta(player?.full_name || 'Player Profile', 'Verified TPL player profile and official match statistics.');
+  usePageMeta(player?.full_name || 'Player Profile (Admin)', 'Admin-only TPL player profile and official match statistics.', { noIndex: true });
 
   if (loading) return <div className="container page-section"><PageSkeleton /></div>;
 
@@ -60,7 +60,7 @@ export function PlayerDetailPage() {
   const ndsportUrl = auction?.external_url || NDSPORT_AUCTION_URL;
 
   const handleOpenNdSport = () => {
-    navigator.clipboard?.writeText(player.full_name).catch(() => {});
+    navigator.clipboard?.writeText(player.full_name).catch(() => { });
     toast.info(`Copied "${player.full_name}" — paste or search in ND Sport if needed.`);
   };
 
