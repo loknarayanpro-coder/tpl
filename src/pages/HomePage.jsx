@@ -11,6 +11,7 @@ import { TeamEmblem } from '../assets/teamLogos';
 import { TplLogo } from '../assets/tplLogo';
 import { SponsorLogoBox } from '../components/common/SponsorLogoBox';
 import { OrganiserCard } from '../components/common/OrganiserCard';
+import { SocialBadgeIcon } from '../components/common/SocialIcons';
 import {
   TPL_TROPHY_IMAGE,
   TPL_SCHEDULE_POSTER_IMAGE,
@@ -20,6 +21,9 @@ import {
   SEASON1_WINNERS_PHOTO_3,
   SEASON1_RUNNERS_PHOTO,
   NDSPORT_AUCTION_URL,
+  YOUTUBE_URL,
+  INSTAGRAM_URL,
+  formatSocialLabel,
 } from '../db/season1Data';
 import { HeroRayBursts, BroadcastCardArtwork } from '../assets/broadcastArt';
 import { MatchCard } from '../components/cricket/MatchCard';
@@ -113,7 +117,14 @@ export function HomePage({ settings }) {
     : data.players
   ).slice(0, 4);
   const topAuction = data.auction.results.filter((a) => a.status === 'sold').slice(0, 5);
-  const socialLinks = Object.entries(settings?.contact_info?.social || {})
+  const mergedSocial = {
+    youtube: YOUTUBE_URL,
+    instagram: INSTAGRAM_URL,
+    ...(settings?.contact_info?.social || {}),
+    ...(!settings?.contact_info?.social?.youtube ? { youtube: YOUTUBE_URL } : {}),
+    ...(!settings?.contact_info?.social?.instagram ? { instagram: INSTAGRAM_URL } : {}),
+  };
+  const socialLinks = Object.entries(mergedSocial)
     .map(([k, v]) => [k, sanitizeExternalUrl(v)])
     .filter(([, v]) => Boolean(v));
 
@@ -271,14 +282,8 @@ export function HomePage({ settings }) {
             </div>
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
               {socialLinks.map(([net, url]) => {
-                const label =
-                  net === 'cricheroes'
-                    ? 'Follow on CricHeroes'
-                    : net === 'ndsport'
-                      ? 'ND Sport Auction Portal'
-                      : net === 'instagram'
-                        ? 'Follow on Instagram'
-                        : net;
+                const isSocialChannel = net === 'youtube' || net === 'instagram';
+                const label = formatSocialLabel(net);
                 return (
                   <a
                     key={net}
@@ -287,15 +292,18 @@ export function HomePage({ settings }) {
                     rel="noopener noreferrer"
                     className="btn btn-sm"
                     style={{
-                      background: '#ffffff',
+                      background: isSocialChannel ? '#fef9c3' : '#ffffff',
                       color: '#0b2463',
                       borderRadius: '999px',
-                      fontWeight: 700,
-                      border: '1px solid #bfdbfe',
-                      textTransform: net === 'cricheroes' || net === 'ndsport' || net === 'instagram' ? 'none' : 'capitalize',
+                      fontWeight: 800,
+                      border: isSocialChannel ? '2px solid #facc15' : '1px solid #bfdbfe',
+                      boxShadow: isSocialChannel ? '0 4px 14px rgba(250, 204, 21, 0.35)' : 'none',
+                      textTransform: 'none',
+                      gap: '0.4rem',
                     }}
                   >
-                    {label} <ExternalLink size={13} />
+                    <SocialBadgeIcon network={net} size={16} />
+                    {label}
                   </a>
                 );
               })}

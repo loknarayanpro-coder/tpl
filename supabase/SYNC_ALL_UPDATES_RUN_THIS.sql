@@ -106,6 +106,7 @@ SET
     'social', COALESCE(contact_info->'social', '{}'::jsonb) || jsonb_build_object(
       'cricheroes', 'https://chshare.link/tournament/fvRKvv',
       'ndsport', 'https://ndsport.in/auction/owner/amigos-tpl-season-1/',
+      'youtube', 'https://youtube.com/@tpl-tirupatipremierleague?si=re_rcLgK9hOQ9cnu',
       'instagram', 'https://www.instagram.com/manatirupaticricketplayers?jplx=MWpwNnJvMDY3dm54OQ=='
     )
   )

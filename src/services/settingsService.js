@@ -3,6 +3,7 @@ import { getDemoDb, saveDemoDb, isDemoModeActive } from '../db/demoStore';
 import {
   NDSPORT_AUCTION_URL,
   CRICHEROES_TOURNAMENT_URL,
+  YOUTUBE_URL,
   INSTAGRAM_URL,
   OFFICIAL_CONTACT_EMAIL,
   OFFICIAL_CONTACT_PHONE,
@@ -55,8 +56,8 @@ export const DEFAULT_SETTINGS = {
     social: {
       cricheroes: CRICHEROES_TOURNAMENT_URL,
       ndsport: NDSPORT_AUCTION_URL,
+      youtube: YOUTUBE_URL,
       instagram: INSTAGRAM_URL,
-      youtube: '',
       twitter: '',
       facebook: '',
     },
@@ -125,8 +126,10 @@ function enrichContactSettings(row) {
       social: {
         cricheroes: CRICHEROES_TOURNAMENT_URL,
         ndsport: NDSPORT_AUCTION_URL,
+        youtube: info.social?.youtube || YOUTUBE_URL,
         instagram: info.social?.instagram || INSTAGRAM_URL,
         ...(info.social || {}),
+        ...(info.social?.youtube ? {} : { youtube: YOUTUBE_URL }),
         ...(info.social?.instagram ? {} : { instagram: INSTAGRAM_URL }),
       },
     },

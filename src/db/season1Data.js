@@ -1,7 +1,21 @@
 export const NDSPORT_AUCTION_URL = 'https://ndsport.in/auction/owner/amigos-tpl-season-1/';
 export const CRICHEROES_TOURNAMENT_URL = 'https://chshare.link/tournament/fvRKvv';
+export const YOUTUBE_URL = 'https://youtube.com/@tpl-tirupatipremierleague?si=re_rcLgK9hOQ9cnu';
 export const INSTAGRAM_URL = 'https://www.instagram.com/manatirupaticricketplayers?jplx=MWpwNnJvMDY3dm54OQ==';
 export const OFFICIAL_CONTACT_EMAIL = 'manatirupaticricketplayers@gmail.com';
+
+const SOCIAL_LABELS = {
+  cricheroes: { full: 'Follow on CricHeroes', short: 'CricHeroes' },
+  ndsport: { full: 'ND Sport Auction Portal', short: 'ND Sport Auction' },
+  youtube: { full: 'YouTube (@tpl-tirupatipremierleague)', short: 'YouTube' },
+  instagram: { full: 'Instagram (@manatirupaticricketplayers)', short: 'Instagram' },
+};
+
+export function formatSocialLabel(network, { compact = false } = {}) {
+  const entry = SOCIAL_LABELS[network];
+  if (entry) return compact ? entry.short : entry.full;
+  return network;
+}
 export const OFFICIAL_CONTACT_PHONE = '+91 9100198100';
 
 export const TPL_TROPHY_IMAGE = '/images/tpl-trophy.jpg';

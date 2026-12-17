@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send, HelpCircle, ExternalLink } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, HelpCircle } from 'lucide-react';
+import { SocialBadgeIcon } from '../components/common/SocialIcons';
 import { usePageMeta } from '../utils/seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { useToast } from '../components/common/ToastContext';
@@ -10,7 +11,9 @@ import {
   OFFICIAL_CONTACT_PHONE,
   CRICHEROES_TOURNAMENT_URL,
   NDSPORT_AUCTION_URL,
+  YOUTUBE_URL,
   INSTAGRAM_URL,
+  formatSocialLabel,
 } from '../db/season1Data';
 
 export function ContactPage({ settings }) {
@@ -23,8 +26,10 @@ export function ContactPage({ settings }) {
   const mergedSocial = {
     cricheroes: CRICHEROES_TOURNAMENT_URL,
     ndsport: NDSPORT_AUCTION_URL,
+    youtube: YOUTUBE_URL,
     instagram: INSTAGRAM_URL,
     ...(info.social || {}),
+    ...(info.social?.youtube ? {} : { youtube: YOUTUBE_URL }),
     ...(info.social?.instagram ? {} : { instagram: INSTAGRAM_URL }),
   };
   const social = Object.entries(mergedSocial).map(([k, v]) => [k, sanitizeExternalUrl(v)]).filter(([, v]) => Boolean(v));
@@ -121,14 +126,7 @@ export function ContactPage({ settings }) {
               {social.length > 0 && (
                 <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap', marginTop: '1rem' }}>
                   {social.map(([net, url]) => {
-                    const label =
-                      net === 'cricheroes'
-                        ? 'Follow on CricHeroes'
-                        : net === 'ndsport'
-                          ? 'ND Sport Auction'
-                          : net === 'instagram'
-                            ? 'Follow on Instagram'
-                            : net;
+                    const isSocial = net === 'youtube' || net === 'instagram';
                     return (
                       <a
                         key={net}
@@ -136,9 +134,16 @@ export function ContactPage({ settings }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn btn-outline btn-sm"
-                        style={{ textTransform: net === 'cricheroes' || net === 'ndsport' || net === 'instagram' ? 'none' : 'capitalize' }}
+                        style={{
+                          textTransform: 'none',
+                          gap: '0.4rem',
+                          background: isSocial ? '#fef9c3' : undefined,
+                          borderColor: isSocial ? '#facc15' : undefined,
+                          color: isSocial ? '#0b2463' : undefined,
+                          fontWeight: 700,
+                        }}
                       >
-                        {label} <ExternalLink size={13} />
+                        <SocialBadgeIcon network={net} size={15} /> {formatSocialLabel(net)}
                       </a>
                     );
                   })}

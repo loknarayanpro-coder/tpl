@@ -2,22 +2,27 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { TplLogo } from '../../assets/tplLogo';
 import { sanitizeExternalUrl } from '../../utils/validators';
+import { SocialBadgeIcon } from '../common/SocialIcons';
 import {
   OFFICIAL_CONTACT_EMAIL,
   OFFICIAL_CONTACT_PHONE,
   CRICHEROES_TOURNAMENT_URL,
   NDSPORT_AUCTION_URL,
+  YOUTUBE_URL,
   INSTAGRAM_URL,
+  formatSocialLabel,
 } from '../../db/season1Data';
-import { Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
 
 export function Footer({ settings }) {
   const contact = settings?.contact_info || {};
   const social = {
     cricheroes: CRICHEROES_TOURNAMENT_URL,
     ndsport: NDSPORT_AUCTION_URL,
+    youtube: YOUTUBE_URL,
     instagram: INSTAGRAM_URL,
     ...(contact.social || {}),
+    ...(contact.social?.youtube ? {} : { youtube: YOUTUBE_URL }),
     ...(contact.social?.instagram ? {} : { instagram: INSTAGRAM_URL }),
   };
   const email = contact.email && !contact.email.includes('.example') ? contact.email : OFFICIAL_CONTACT_EMAIL;
@@ -37,14 +42,7 @@ export function Footer({ settings }) {
               {Object.entries(social).map(([network, rawUrl]) => {
                 const safe = sanitizeExternalUrl(rawUrl);
                 if (!safe) return null;
-                const label =
-                  network === 'cricheroes'
-                    ? 'CricHeroes'
-                    : network === 'ndsport'
-                      ? 'ND Sport Auction'
-                      : network === 'instagram'
-                        ? 'Instagram'
-                        : network;
+                const isSocial = network === 'youtube' || network === 'instagram';
                 return (
                   <a
                     key={network}
@@ -52,9 +50,18 @@ export function Footer({ settings }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="badge badge-blue"
-                    style={{ textTransform: network === 'cricheroes' || network === 'ndsport' || network === 'instagram' ? 'none' : 'capitalize', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
+                    style={{
+                      textTransform: 'none',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      background: isSocial ? '#fef9c3' : undefined,
+                      color: isSocial ? '#0b2463' : undefined,
+                      borderColor: isSocial ? '#facc15' : undefined,
+                      fontWeight: isSocial ? 800 : undefined,
+                    }}
                   >
-                    {label} <ExternalLink size={11} />
+                    <SocialBadgeIcon network={network} size={14} /> {formatSocialLabel(network, { compact: true })}
                   </a>
                 );
               })}

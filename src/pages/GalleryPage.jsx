@@ -6,6 +6,8 @@ import { CardSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { getGallery } from '../services/contentService';
 import { getSafeVideoEmbedUrl } from '../utils/validators';
+import { YOUTUBE_URL, INSTAGRAM_URL } from '../db/season1Data';
+import { SocialBadgeIcon } from '../components/common/SocialIcons';
 
 const GALLERY_CATS = ['All', 'Tournament', 'Teams', 'Players', 'Auction', 'Matches', 'Awards'];
 
@@ -28,12 +30,34 @@ export function GalleryPage() {
   return (
     <div>
       <section className="page-banner">
-        <div className="container">
-          <Breadcrumbs items={[{ label: 'Photo & Video Gallery' }]} />
-          <h1>Photo & Video Gallery</h1>
-          <p style={{ color: 'var(--slate-300)', margin: 0 }}>
-            Explore official tournament, franchise, auction, and match-day moments.
-          </p>
+        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem' }}>
+          <div>
+            <Breadcrumbs items={[{ label: 'Photo & Video Gallery' }]} />
+            <h1>Photo & Video Gallery</h1>
+            <p style={{ color: 'var(--slate-300)', margin: 0 }}>
+              Explore official tournament, franchise, auction, and match-day moments.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <a
+              href={YOUTUBE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-sm"
+              style={{ background: '#fef9c3', color: '#0b2463', borderRadius: '999px', fontWeight: 800, border: '2px solid #facc15', gap: '0.4rem' }}
+            >
+              <SocialBadgeIcon network="youtube" size={16} /> Official YouTube Channel
+            </a>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-sm"
+              style={{ background: '#fef9c3', color: '#0b2463', borderRadius: '999px', fontWeight: 800, border: '2px solid #facc15', gap: '0.4rem' }}
+            >
+              <SocialBadgeIcon network="instagram" size={16} /> Instagram (@manatirupaticricketplayers)
+            </a>
+          </div>
         </div>
       </section>
 
