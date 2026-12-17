@@ -5,6 +5,7 @@ import { ProtectedRoute } from './auth/ProtectedRoute';
 import { ToastProvider } from './components/common/ToastContext';
 import { MainLayout } from './components/layout/MainLayout';
 import { PageSkeleton } from './components/common/LoadingSkeleton';
+import { AppSplashLoader } from './components/common/LoadingAnimation';
 import { DEFAULT_SETTINGS, getTournamentSettings } from './services/settingsService';
 
 import { HomePage } from './pages/HomePage';
@@ -54,6 +55,7 @@ function ScrollToTop() {
 
 export default function App() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
     getTournamentSettings()
@@ -63,6 +65,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      {showSplash && <AppSplashLoader onFinish={() => setShowSplash(false)} />}
       <ScrollToTop />
       <ToastProvider>
         <AuthProvider>
