@@ -107,11 +107,11 @@ export function AdminPlayers() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <select className="form-control" style={{ maxWidth: 200 }} value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)}>
+        <select className="form-control admin-filter-select" value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)}>
           <option value="">All Franchises</option>
           {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
-        <select className="form-control" style={{ maxWidth: 160 }} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+        <select className="form-control admin-filter-select" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
           <option value="">All Roles</option>
           <option value="Batsman">Batsman</option>
           <option value="Bowler">Bowler</option>

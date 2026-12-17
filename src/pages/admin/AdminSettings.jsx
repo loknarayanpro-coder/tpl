@@ -108,7 +108,7 @@ export function AdminSettings({ settings, onSettingsUpdated }) {
           </div>
           <div className="form-group">
             <label className="form-label">Points (Win / Loss / No Result)</label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.4rem' }}>
+            <div className="admin-grid-3">
               <input type="number" className="form-control" value={form.points_win ?? 2} onChange={(e) => setForm({ ...form, points_win: e.target.value })} />
               <input type="number" className="form-control" value={form.points_loss ?? 0} onChange={(e) => setForm({ ...form, points_loss: e.target.value })} />
               <input type="number" className="form-control" value={form.points_no_result ?? 1} onChange={(e) => setForm({ ...form, points_no_result: e.target.value })} />

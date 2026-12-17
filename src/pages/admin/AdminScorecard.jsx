@@ -236,7 +236,7 @@ export function AdminScorecard() {
               </div>
               <div className="form-group">
                 <label className="form-label">Extras (Wides / No-Balls / Byes / Leg-Byes)</label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.4rem' }}>
+                <div className="admin-grid-4">
                   <input type="number" min="0" className="form-control" title="Wides" placeholder="W" value={innState.extras_wides} onChange={(e) => setInnState({ ...innState, extras_wides: e.target.value })} />
                   <input type="number" min="0" className="form-control" title="No Balls" placeholder="NB" value={innState.extras_no_balls} onChange={(e) => setInnState({ ...innState, extras_no_balls: e.target.value })} />
                   <input type="number" min="0" className="form-control" title="Byes" placeholder="B" value={innState.extras_byes} onChange={(e) => setInnState({ ...innState, extras_byes: e.target.value })} />
