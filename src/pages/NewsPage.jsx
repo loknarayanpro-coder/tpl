@@ -6,6 +6,7 @@ import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { CardSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { getNews, getAnnouncements } from '../services/contentService';
+import { OfficialAnnouncementLetter } from '../components/common/OfficialAnnouncementLetter';
 import { formatDate } from '../utils/formatters';
 
 const CATEGORIES = ['All', 'Tournament', 'Registration', 'Auction', 'Team', 'Match Report', 'Player Achievement'];
@@ -42,10 +43,17 @@ export function NewsPage() {
       </section>
 
       <section className="container page-section" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+        <div>
+          <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.85rem' }}>
+            <Megaphone size={20} color="var(--gold-400)" /> Season 2 Official Announcement Letter
+          </h2>
+          <OfficialAnnouncementLetter />
+        </div>
+
         {announcements.length > 0 && (
           <div>
             <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.85rem' }}>
-              <Megaphone size={20} color="var(--gold-400)" /> Official Announcements
+              <Megaphone size={20} color="var(--gold-400)" /> Official Bulletins
             </h2>
             <div className="grid grid-2">
               {announcements.map((a) => (

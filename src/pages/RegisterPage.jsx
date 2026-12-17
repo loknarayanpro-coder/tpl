@@ -6,6 +6,7 @@ import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { useToast } from '../components/common/ToastContext';
 import { validateRegistrationForm, validateFile, calculateAge } from '../utils/validators';
 import { submitPlayerRegistration } from '../services/playerService';
+import { OfficialAnnouncementLetter } from '../components/common/OfficialAnnouncementLetter';
 
 const BOWLING_STYLES = [
   'Right-arm fast',
@@ -227,6 +228,10 @@ export function RegisterPage({ settings }) {
                 Check Application Status
               </Link>
             </div>
+          </div>
+
+          <div style={{ marginTop: '2rem' }}>
+            <OfficialAnnouncementLetter showActionLinks={false} />
           </div>
         </section>
       </div>

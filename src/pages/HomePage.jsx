@@ -11,6 +11,7 @@ import { TeamEmblem } from '../assets/teamLogos';
 import { TplLogo } from '../assets/tplLogo';
 import { SponsorLogoBox } from '../components/common/SponsorLogoBox';
 import { OrganiserCard } from '../components/common/OrganiserCard';
+import { OfficialAnnouncementLetter } from '../components/common/OfficialAnnouncementLetter';
 import { SocialBadgeIcon } from '../components/common/SocialIcons';
 import {
   TPL_TROPHY_IMAGE,
@@ -579,36 +580,18 @@ export function HomePage({ settings }) {
         )}
       </section>
 
-      {/* 3. TPL 2027 Season 2 Coming Soon Notice */}
+      {/* 3. TPL Season 2 Official Announcement Letter */}
       <section className="container page-section-sm">
-        <div
-          className="tpl-card tpl-card-gold"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '1rem',
-          }}
-        >
-          <div style={{ maxWidth: '64ch' }}>
-            <div className="section-eyebrow">TPL {settings?.season_year || 2027} • Season 2</div>
-            <h3 style={{ margin: '0.2rem 0 0.35rem', fontSize: '1.25rem', color: 'var(--navy-900)' }}>
-              Season 2 Announcement Coming Soon
-            </h3>
-            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--slate-400)', lineHeight: 1.55 }}>
-              Preparations are underway for Tirupati Premier League Season 2. Official registration dates, franchise details, and auction announcements will be published here soon.
-            </p>
+        <div className="section-header" style={{ marginBottom: '1rem' }}>
+          <div>
+            <div className="section-eyebrow">Official Release • 17-12-2026</div>
+            <h2 className="section-title">Season 2 Official Announcement</h2>
           </div>
-          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', flexShrink: 0 }}>
-            <Link to="/register" className="btn btn-gold btn-sm" style={{ borderRadius: '999px' }}>
-              Season 2 Info <ArrowRight size={14} />
-            </Link>
-            <Link to="/contact" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
-              Contact Organiser
-            </Link>
-          </div>
+          <Link to="/news" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
+            All Bulletins <ArrowRight size={15} />
+          </Link>
         </div>
+        <OfficialAnnouncementLetter />
       </section>
 
       {/* 4. Featured Teams (10 Franchises with Team-Color Accent Glow) */}
