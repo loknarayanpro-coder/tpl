@@ -149,41 +149,83 @@ export function RegisterPage({ settings }) {
           </div>
         </section>
         <section className="container page-section">
-          <div className="tpl-card tpl-card-gold" style={{ maxWidth: 660, margin: '0 auto', textAlign: 'center', padding: '2.25rem 1.5rem' }}>
-            <ShieldAlert size={44} color="var(--gold-400)" style={{ margin: '0 auto 0.9rem' }} />
-            <span className="badge badge-gold" style={{ marginBottom: '0.7rem' }}>Season 2 Update</span>
-            <h2 style={{ marginBottom: '0.6rem' }}>Registration for Season 2 Has Not Opened Yet</h2>
-            <p style={{ color: 'var(--slate-300)', fontSize: '0.96rem', maxWidth: '48ch', margin: '0 auto 1.25rem' }}>
-              Player registrations for Season 2 have not opened yet and will open soon. For more information, please contact the tournament organiser.
-            </p>
+          <div
+            className="tpl-card tpl-card-gold"
+            style={{
+              maxWidth: 620,
+              margin: '0 auto',
+              textAlign: 'center',
+              padding: '2rem 1.35rem',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '0.85rem',
+            }}
+          >
             <div
               style={{
-                background: '#eef4ff',
+                width: 64,
+                height: 64,
+                borderRadius: '50%',
+                background: '#eff6ff',
                 border: '1px solid #bfdbfe',
-                borderRadius: '12px',
-                padding: '0.95rem 1.1rem',
-                margin: '0 auto 1.35rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#1d4ed8',
+              }}
+            >
+              <ShieldAlert size={32} />
+            </div>
+
+            <span className="badge badge-gold">Season 2 Update</span>
+
+            <h2 style={{ margin: '0.15rem 0 0', fontSize: 'clamp(1.35rem, 4.2vw, 1.85rem)', lineHeight: 1.2 }}>
+              Registration for Season 2 Has Not Opened Yet
+            </h2>
+
+            <p style={{ color: 'var(--slate-400)', fontSize: '0.94rem', maxWidth: '46ch', margin: 0, lineHeight: 1.55 }}>
+              Player registrations for Season 2 have not opened yet and will open soon. For more information, please contact the tournament organiser.
+            </p>
+
+            <div
+              style={{
+                background: '#f8fbff',
+                border: '1px solid #dbe6fb',
+                borderRadius: '14px',
+                padding: '1rem 1.15rem',
+                margin: '0.25rem 0',
+                width: '100%',
                 maxWidth: 420,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '0.35rem',
+                alignItems: 'center',
+                gap: '0.4rem',
               }}
             >
-              <div style={{ fontWeight: 800, color: '#0b2463' }}>{primaryOrg.name || 'Tournament Organiser'}</div>
+              <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: '#1d4ed8' }}>
+                Organising Committee
+              </div>
+              <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#0b2463' }}>{primaryOrg.name || 'Tournament Organiser'}</div>
               {telHref && (
-                <a href={telHref} style={{ color: '#1d4ed8', fontWeight: 700, fontSize: '0.94rem' }}>
-                  Phone: {primaryOrg.phone}
+                <a href={telHref} style={{ color: '#1d4ed8', fontWeight: 700, fontSize: '0.95rem' }}>
+                  {primaryOrg.phone}
                 </a>
               )}
               {primaryOrg.email && (
-                <a href={`mailto:${primaryOrg.email}`} style={{ color: '#0b2463', fontWeight: 600, fontSize: '0.86rem', wordBreak: 'break-word' }}>
-                  Email: {primaryOrg.email}
+                <a href={`mailto:${primaryOrg.email}`} style={{ color: '#334155', fontWeight: 600, fontSize: '0.84rem', wordBreak: 'break-word' }}>
+                  {primaryOrg.email}
                 </a>
               )}
             </div>
-            <div style={{ display: 'flex', gap: '0.65rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link to="/contact" className="btn btn-gold">Contact Organiser</Link>
-              <Link to="/register/status" className="btn btn-outline">Check Application Status</Link>
+
+            <div style={{ display: 'flex', gap: '0.7rem', justifyContent: 'center', flexWrap: 'wrap', width: '100%', marginTop: '0.25rem' }}>
+              <Link to="/contact" className="btn btn-gold" style={{ borderRadius: '999px', minWidth: 210 }}>
+                Contact Organiser
+              </Link>
+              <Link to="/register/status" className="btn btn-outline" style={{ borderRadius: '999px', minWidth: 210 }}>
+                Check Application Status
+              </Link>
             </div>
           </div>
         </section>
@@ -202,7 +244,7 @@ export function RegisterPage({ settings }) {
         </section>
         <section className="container page-section">
           <div className="tpl-card tpl-card-gold" style={{ maxWidth: 680, margin: '0 auto', textAlign: 'center', padding: '2.5rem 2rem' }}>
-            <CheckCircle2 size={54} color="#10b981" style={{ margin: '0 auto 1rem' }} />
+            <CheckCircle2 size={54} color="#10b981" style={{ display: 'block', margin: '0 auto 1rem' }} />
             <h2 style={{ fontSize: '2.1rem', color: 'var(--gold-300)', marginBottom: '0.5rem' }}>
               YOUR TPL JOURNEY STARTS HERE!
             </h2>
