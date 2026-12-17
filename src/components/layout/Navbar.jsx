@@ -151,40 +151,61 @@ export function Navbar({ settings }) {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="mobile-drawer">
-          <form onSubmit={handleGlobalSearch} style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
+          <form onSubmit={handleGlobalSearch} style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.35rem' }}>
             <input
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search teams..."
+              aria-label="Search teams"
               className="form-control"
-              style={{ flex: 1 }}
+              style={{ flex: 1, fontSize: '16px' }}
             />
             <button type="submit" className="btn btn-royal btn-sm">Search</button>
           </form>
 
-          {[...PRIMARY_NAV, ...MORE_NAV].map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) => `tpl-nav-link ${isActive ? 'active' : ''}`}
-            >
-              {item.label}
-            </NavLink>
-          ))}
-          <Link to="/register" onClick={() => setMobileOpen(false)} className="btn btn-gold" style={{ marginTop: '0.5rem' }}>
-            {settings?.registration_open ? 'Register as a Player' : 'Season 2 Registration Info'}
-          </Link>
-          {isScorerOrAdmin ? (
-            <Link to="/admin" onClick={() => setMobileOpen(false)} className="btn btn-royal">
-              Admin Dashboard
+          <div className="mobile-drawer-label">Menu</div>
+          <div className="mobile-drawer-grid">
+            {PRIMARY_NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={() => setMobileOpen(false)}
+                className={({ isActive }) => `tpl-nav-link ${isActive ? 'active' : ''}`}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+
+          <div className="mobile-drawer-label" style={{ marginTop: '0.35rem' }}>More</div>
+          <div className="mobile-drawer-grid">
+            {MORE_NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={() => setMobileOpen(false)}
+                className={({ isActive }) => `tpl-nav-link ${isActive ? 'active' : ''}`}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+
+          <div className="mobile-drawer-actions">
+            <Link to="/register" onClick={() => setMobileOpen(false)} className="btn btn-gold" style={{ flex: '1 1 180px' }}>
+              {settings?.registration_open ? 'Register Now' : 'Season 2 Reg'}
             </Link>
-          ) : (
-            <Link to="/login" onClick={() => setMobileOpen(false)} className="btn btn-outline">
-              Admin / Staff Login
-            </Link>
-          )}
+            {isScorerOrAdmin ? (
+              <Link to="/admin" onClick={() => setMobileOpen(false)} className="btn btn-royal" style={{ flex: '1 1 140px' }}>
+                Admin Panel
+              </Link>
+            ) : (
+              <Link to="/login" onClick={() => setMobileOpen(false)} className="btn btn-outline" style={{ flex: '1 1 140px', color: '#ffffff', borderColor: 'rgba(255,255,255,0.38)' }}>
+                Admin Login
+              </Link>
+            )}
+          </div>
         </div>
       )}
     </header>

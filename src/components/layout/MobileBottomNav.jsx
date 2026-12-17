@@ -4,9 +4,9 @@ import { Home, Shield, Calendar, Newspaper, UserPlus } from 'lucide-react';
 
 const MOBILE_TABS = [
   { to: '/', label: 'Home', icon: Home, end: true },
-  { to: '/teams', label: 'Teams', icon: Shield },
-  { to: '/matches', label: 'Matches', icon: Calendar },
   { to: '/news', label: 'News', icon: Newspaper },
+  { to: '/matches', label: 'Matches', icon: Calendar },
+  { to: '/teams', label: 'Teams', icon: Shield },
   { to: '/register', label: 'Register', icon: UserPlus },
 ];
 
