@@ -17,7 +17,7 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
         style={{
           background: '#ffffff',
           borderRadius: '10px',
-          padding: '3px 7px',
+          padding: '2px 6px',
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -30,7 +30,7 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
           src="/tpl-logo.jpg"
           alt="Tirupati Premier League (TPL) — Season 1"
           style={{
-            height,
+            height: compact ? height : `clamp(34px, 8.5vw, ${height}px)`,
             width: 'auto',
             objectFit: 'contain',
             display: 'block',
@@ -38,15 +38,15 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
         />
       </div>
       {showText && !compact && (
-        <div style={{ lineHeight: 1.08, minWidth: 0 }}>
+        <div style={{ lineHeight: 1.04, minWidth: 0 }}>
           <div
             style={{
               fontFamily: 'var(--font-display)',
               fontWeight: 800,
               fontStyle: 'italic',
-              fontSize: 'clamp(1.04rem, 4.6vw, 1.5rem)',
-              lineHeight: 1.02,
-              letterSpacing: '0.035em',
+              fontSize: 'clamp(1.18rem, 5.4vw, 1.85rem)',
+              lineHeight: 0.98,
+              letterSpacing: '0.025em',
               color: '#ffffff',
               textTransform: 'uppercase',
               whiteSpace: 'nowrap',
@@ -58,9 +58,9 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
           </div>
           <div
             style={{
-              fontSize: 'clamp(0.56rem, 2.25vw, 0.72rem)',
+              fontSize: 'clamp(0.58rem, 2.4vw, 0.8rem)',
               fontWeight: 700,
-              letterSpacing: '0.07em',
+              letterSpacing: '0.06em',
               color: '#bfdbfe',
               textTransform: 'uppercase',
               whiteSpace: 'nowrap',
