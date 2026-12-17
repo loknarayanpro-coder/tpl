@@ -8,7 +8,7 @@ import { trackApplication } from '../services/playerService';
 import { formatDate } from '../utils/formatters';
 
 export function RegistrationStatusPage() {
-  usePageMeta('Track Application Status', 'Securely track your Tirupati Premier League player registration status.');
+  usePageMeta('Track Application Status', 'Securely track your Tirupati Premier League player registration status.', { noIndex: true });
   const toast = useToast();
   const [registrationCode, setRegistrationCode] = useState('');
   const [verificationCode, setVerificationCode] = useState('');

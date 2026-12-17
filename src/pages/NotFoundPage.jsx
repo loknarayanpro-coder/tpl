@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { usePageMeta } from '../utils/seo';
 
 export function NotFoundPage() {
-  usePageMeta('Page Not Found (404)', 'The requested Tirupati Premier League page was not found.');
+  usePageMeta('Page Not Found (404)', 'The requested Tirupati Premier League page was not found.', { noIndex: true });
   return (
     <div className="container page-section">
       <div className="tpl-card tpl-card-gold" style={{ maxWidth: 580, margin: '3rem auto', textAlign: 'center', padding: '3rem 2rem' }}>

@@ -7,7 +7,7 @@ import { useToast } from '../components/common/ToastContext';
 import { isSupabaseConfigured } from '../db/supabaseClient';
 
 export function LoginPage() {
-  usePageMeta('Login', 'Sign in to the Tirupati Premier League portal.');
+  usePageMeta('Login', 'Sign in to the Tirupati Premier League portal.', { noIndex: true });
   const { signIn, signUp, sendPasswordReset, user } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();

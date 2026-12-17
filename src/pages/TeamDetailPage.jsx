@@ -33,7 +33,10 @@ export function TeamDetailPage({ settings }) {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  usePageMeta(detail?.team?.name || 'Team Profile', detail?.team?.description || 'TPL Team Squad & Schedule');
+  usePageMeta(
+    detail?.team?.name || 'Team Profile',
+    (detail?.team?.description || 'Tirupati Premier League franchise squad, captains, coaches, and match schedule.').replace(/Amigos TPL/gi, 'TPL')
+  );
 
   if (loading) {
     return (

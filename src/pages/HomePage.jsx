@@ -39,7 +39,11 @@ import { formatDate, formatCurrencyINR } from '../utils/formatters';
 import { sanitizeExternalUrl } from '../utils/validators';
 
 export function HomePage({ settings }) {
-  usePageMeta('Home — The Battle Begins', 'Official website of Tirupati Premier League (TPL) T20 Cricket League.');
+  usePageMeta(
+    'Official T20 Cricket League',
+    'Official website of Tirupati Premier League (TPL) — Mana District, Mana Team, Mana Match. Explore 10 franchises, players, auction results, matches, and fixtures.',
+    { canonicalPath: '/' }
+  );
   const [loading, setLoading] = useState(true);
   const [newsOffset, setNewsOffset] = useState(0);
   const [winnerIdx, setWinnerIdx] = useState(0);
