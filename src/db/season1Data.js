@@ -19,6 +19,7 @@ export function formatSocialLabel(network, { compact = false } = {}) {
 export const OFFICIAL_CONTACT_PHONE = '+91 9100198100';
 
 export const TPL_TROPHY_IMAGE = '/images/tpl-trophy.jpg';
+export const SEASON2_ANNOUNCEMENT_POSTER = '/images/season2-announcement-poster.jpg';
 export const TPL_HERO_SPLASH_IMAGE = '/images/tpl-hero-splash.jpg';
 export const TPL_SCHEDULE_POSTER_IMAGE = '/images/tpl-schedule-poster.jpg';
 export const SEASON1_WINNERS_POSTER = '/images/season1-winners-poster.jpg';
@@ -437,6 +438,16 @@ export const SEASON1_ORGANISERS = [
 ];
 
 export const SEASON1_GALLERY = [
+  {
+    id: 'gal-s2-announcement',
+    title: 'TPL Season 2 Official Announcement Letter (17-12-2026)',
+    category: 'Tournament',
+    media_type: 'image',
+    media_url: '/images/season2-announcement-poster.jpg',
+    caption: 'Official Announcement Regarding TPL Season 2 Registrations — Franchise Registration, Players Registration, and Franchise Agreement.',
+    sort_order: 0,
+    is_published: true,
+  },
   {
     id: 'gal-s1-winners-poster',
     title: 'Season 1 Champions — SKS BCA Tiruchanoor',

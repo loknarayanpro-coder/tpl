@@ -8,13 +8,12 @@ import { usePageMeta } from '../utils/seo';
 import { CardSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { TeamEmblem } from '../assets/teamLogos';
-import { TplLogo } from '../assets/tplLogo';
 import { SponsorLogoBox } from '../components/common/SponsorLogoBox';
 import { OrganiserCard } from '../components/common/OrganiserCard';
-import { OfficialAnnouncementLetter } from '../components/common/OfficialAnnouncementLetter';
 import { SocialBadgeIcon } from '../components/common/SocialIcons';
 import {
   TPL_TROPHY_IMAGE,
+  SEASON2_ANNOUNCEMENT_POSTER,
   TPL_SCHEDULE_POSTER_IMAGE,
   SEASON1_WINNERS_POSTER,
   SEASON1_WINNERS_PHOTO_1,
@@ -177,48 +176,44 @@ export function HomePage({ settings }) {
       <section className="hero-broadcast">
         <HeroRayBursts />
         <div className="container hero-showcase-grid">
-          {/* Left Featured Championship Trophy Hero Card */}
+          {/* Left Featured Season 2 Official Announcement Poster (Clean, No Overlaid Text) */}
           <div className="hero-featured-card animate-in">
-            <img
-              src={TPL_TROPHY_IMAGE}
-              alt="Tirupati Premier League Championship Trophy"
-              className="hero-cup-bg"
-            />
-            <div className="hero-cup-scrim" aria-hidden="true" />
+            <h1 className="sr-only">Tirupati Premier League (TPL) — Season 2 Official Announcement</h1>
+            <button
+              type="button"
+              className="hero-poster-stage"
+              onClick={() =>
+                setLightboxPhoto({
+                  src: SEASON2_ANNOUNCEMENT_POSTER,
+                  title: 'TPL Season 2 Official Announcement Letter (17-12-2026)',
+                })
+              }
+              aria-label="View full-screen Season 2 Official Announcement Letter"
+            >
+              <img
+                src={SEASON2_ANNOUNCEMENT_POSTER}
+                alt="Tirupati Premier League Season 2 Official Announcement Letter — Franchise Registration, Players Registration, and Franchise Agreement"
+                className="hero-poster-img"
+              />
+            </button>
 
-            <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-              <span className="badge badge-gold">
-                Tirupati Premier League • {settings?.season_year || 2027}
-              </span>
-              <TplLogo size={54} compact showText={false} />
-            </div>
-
-            <div className="hero-featured-overlay">
-              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#93c5fd', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>
-                Official T20 Championship Trophy
-              </div>
-              <h1 className="hero-title-athletic">
-                TIRUPATI PREMIER LEAGUE
-              </h1>
-              <div className="hero-caption-bevel">
-                <div className="hero-caption-ribbon">
-                  {settings?.tagline || 'Mana District • Mana Team • Mana Match'}
-                </div>
-              </div>
-              <p style={{ color: '#e2e8f0', fontSize: '0.92rem', maxWidth: '52ch', margin: '0 0 1rem' }}>
-                {settings?.about_content?.introduction ||
-                  '10 franchises, verified T20 scorecards, published auction results, and official player recruitment.'}
-              </p>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', alignItems: 'center' }}>
-                <Link to="/register" className="btn btn-gold" style={{ borderRadius: '999px' }}>
-                  {registrationOpen ? 'Register as a Player' : 'Season 2 Registration Info'} <ArrowRight size={16} />
-                </Link>
-                <Link to="/teams" className="btn btn-outline" style={{ borderRadius: '999px' }}>
-                  Explore Teams
-                </Link>
-              </div>
-            </div>
+            <nav className="hero-poster-bottom-bar" aria-label="Quick registration and tournament navigation">
+              <Link to="/register" className="hero-poster-tab hero-poster-tab-primary">
+                {registrationOpen ? 'Register as a Player' : 'Season 2 Register'} <ArrowRight size={15} />
+              </Link>
+              <Link to="/teams" className="hero-poster-tab hero-poster-tab-secondary">
+                Teams
+              </Link>
+              <Link to="/auction" className="hero-poster-tab hero-poster-tab-secondary">
+                Auction
+              </Link>
+              <Link to="/matches" className="hero-poster-tab hero-poster-tab-secondary">
+                Matches
+              </Link>
+              <Link to="/news" className="hero-poster-tab hero-poster-tab-secondary">
+                News
+              </Link>
+            </nav>
           </div>
 
           {/* Right Editorial Sidebar (4 Clean Thumbnail Rows) */}
@@ -580,18 +575,49 @@ export function HomePage({ settings }) {
         )}
       </section>
 
-      {/* 3. TPL Season 2 Official Announcement Letter */}
+      {/* 3. TPL Season 2 Registration & Official Announcement Notice */}
       <section className="container page-section-sm">
-        <div className="section-header" style={{ marginBottom: '1rem' }}>
-          <div>
+        <div
+          className="tpl-card tpl-card-gold"
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '1rem',
+          }}
+        >
+          <div style={{ maxWidth: '64ch' }}>
             <div className="section-eyebrow">Official Release • 17-12-2026</div>
-            <h2 className="section-title">Season 2 Official Announcement</h2>
+            <h3 style={{ margin: '0.2rem 0 0.35rem', fontSize: '1.25rem', color: 'var(--navy-900)' }}>
+              Official Announcement Regarding TPL Season 2 Registrations
+            </h3>
+            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--slate-400)', lineHeight: 1.55 }}>
+              Franchise Registration, Players Registration, and Franchise Agreements for Tirupati Premier League Season 2 will commence soon. Official Contact: +91 9100198100.
+            </p>
           </div>
-          <Link to="/news" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
-            All Bulletins <ArrowRight size={15} />
-          </Link>
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', flexShrink: 0 }}>
+            <button
+              type="button"
+              className="btn btn-gold btn-sm"
+              style={{ borderRadius: '999px' }}
+              onClick={() =>
+                setLightboxPhoto({
+                  src: SEASON2_ANNOUNCEMENT_POSTER,
+                  title: 'TPL Season 2 Official Announcement Letter (17-12-2026)',
+                })
+              }
+            >
+              View Official Letter
+            </button>
+            <Link to="/register" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
+              Season 2 Info <ArrowRight size={14} />
+            </Link>
+            <Link to="/contact" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
+              Contact Organiser
+            </Link>
+          </div>
         </div>
-        <OfficialAnnouncementLetter />
       </section>
 
       {/* 4. Featured Teams (10 Franchises with Team-Color Accent Glow) */}
