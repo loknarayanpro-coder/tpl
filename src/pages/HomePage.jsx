@@ -281,32 +281,27 @@ export function HomePage({ settings }) {
               </div>
             </div>
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-              {socialLinks.map(([net, url]) => {
-                const isSocialChannel = net === 'youtube' || net === 'instagram';
-                const label = formatSocialLabel(net);
-                return (
-                  <a
-                    key={net}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-sm"
-                    style={{
-                      background: isSocialChannel ? '#fef9c3' : '#ffffff',
-                      color: '#0b2463',
-                      borderRadius: '999px',
-                      fontWeight: 800,
-                      border: isSocialChannel ? '2px solid #facc15' : '1px solid #bfdbfe',
-                      boxShadow: isSocialChannel ? '0 4px 14px rgba(250, 204, 21, 0.35)' : 'none',
-                      textTransform: 'none',
-                      gap: '0.4rem',
-                    }}
-                  >
-                    <SocialBadgeIcon network={net} size={16} />
-                    {label}
-                  </a>
-                );
-              })}
+              {socialLinks.map(([net, url]) => (
+                <a
+                  key={net}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-sm"
+                  style={{
+                    background: '#ffffff',
+                    color: '#0b2463',
+                    borderRadius: '999px',
+                    fontWeight: 700,
+                    border: '1px solid #bfdbfe',
+                    textTransform: 'none',
+                    gap: '0.4rem',
+                  }}
+                >
+                  <SocialBadgeIcon network={net} size={15} />
+                  {formatSocialLabel(net)}
+                </a>
+              ))}
             </div>
           </div>
         </section>

@@ -44,18 +44,18 @@ export function GalleryPage() {
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-sm"
-              style={{ background: '#fef9c3', color: '#0b2463', borderRadius: '999px', fontWeight: 800, border: '2px solid #facc15', gap: '0.4rem' }}
+              style={{ background: '#ffffff', color: '#0b2463', borderRadius: '999px', fontWeight: 700, border: '1px solid #bfdbfe', gap: '0.4rem' }}
             >
-              <SocialBadgeIcon network="youtube" size={16} /> Official YouTube Channel
+              <SocialBadgeIcon network="youtube" size={15} /> Follow on YouTube
             </a>
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-sm"
-              style={{ background: '#fef9c3', color: '#0b2463', borderRadius: '999px', fontWeight: 800, border: '2px solid #facc15', gap: '0.4rem' }}
+              style={{ background: '#ffffff', color: '#0b2463', borderRadius: '999px', fontWeight: 700, border: '1px solid #bfdbfe', gap: '0.4rem' }}
             >
-              <SocialBadgeIcon network="instagram" size={16} /> Instagram (@manatirupaticricketplayers)
+              <SocialBadgeIcon network="instagram" size={15} /> Follow on Instagram
             </a>
           </div>
         </div>

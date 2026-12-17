@@ -125,28 +125,18 @@ export function ContactPage({ settings }) {
               </div>
               {social.length > 0 && (
                 <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap', marginTop: '1rem' }}>
-                  {social.map(([net, url]) => {
-                    const isSocial = net === 'youtube' || net === 'instagram';
-                    return (
-                      <a
-                        key={net}
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-outline btn-sm"
-                        style={{
-                          textTransform: 'none',
-                          gap: '0.4rem',
-                          background: isSocial ? '#fef9c3' : undefined,
-                          borderColor: isSocial ? '#facc15' : undefined,
-                          color: isSocial ? '#0b2463' : undefined,
-                          fontWeight: 700,
-                        }}
-                      >
-                        <SocialBadgeIcon network={net} size={15} /> {formatSocialLabel(net)}
-                      </a>
-                    );
-                  })}
+                  {social.map(([net, url]) => (
+                    <a
+                      key={net}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-outline btn-sm"
+                      style={{ textTransform: 'none', gap: '0.4rem' }}
+                    >
+                      <SocialBadgeIcon network={net} size={15} /> {formatSocialLabel(net)}
+                    </a>
+                  ))}
                 </div>
               )}
             </div>

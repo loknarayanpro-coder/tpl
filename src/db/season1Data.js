@@ -7,8 +7,8 @@ export const OFFICIAL_CONTACT_EMAIL = 'manatirupaticricketplayers@gmail.com';
 const SOCIAL_LABELS = {
   cricheroes: { full: 'Follow on CricHeroes', short: 'CricHeroes' },
   ndsport: { full: 'ND Sport Auction Portal', short: 'ND Sport Auction' },
-  youtube: { full: 'YouTube (@tpl-tirupatipremierleague)', short: 'YouTube' },
-  instagram: { full: 'Instagram (@manatirupaticricketplayers)', short: 'Instagram' },
+  youtube: { full: 'Follow on YouTube', short: 'YouTube' },
+  instagram: { full: 'Follow on Instagram', short: 'Instagram' },
 };
 
 export function formatSocialLabel(network, { compact = false } = {}) {

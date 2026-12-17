@@ -42,7 +42,6 @@ export function Footer({ settings }) {
               {Object.entries(social).map(([network, rawUrl]) => {
                 const safe = sanitizeExternalUrl(rawUrl);
                 if (!safe) return null;
-                const isSocial = network === 'youtube' || network === 'instagram';
                 return (
                   <a
                     key={network}
@@ -55,10 +54,6 @@ export function Footer({ settings }) {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '0.35rem',
-                      background: isSocial ? '#fef9c3' : undefined,
-                      color: isSocial ? '#0b2463' : undefined,
-                      borderColor: isSocial ? '#facc15' : undefined,
-                      fontWeight: isSocial ? 800 : undefined,
                     }}
                   >
                     <SocialBadgeIcon network={network} size={14} /> {formatSocialLabel(network, { compact: true })}
