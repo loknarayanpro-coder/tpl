@@ -176,7 +176,7 @@ export function HomePage({ settings }) {
           <div className="hero-featured-card animate-in">
             <img
               src={TPL_TROPHY_IMAGE}
-              alt="Tirupati Premier League Season 1 Championship Trophy"
+              alt="Tirupati Premier League Championship Trophy"
               className="hero-cup-bg"
             />
             <div className="hero-cup-scrim" aria-hidden="true" />
@@ -662,7 +662,7 @@ export function HomePage({ settings }) {
       <section className="container page-section-sm">
         <div className="section-header">
           <div>
-            <div className="section-eyebrow">Official Season 1</div>
+            <div className="section-eyebrow">Official TPL Showcase</div>
             <h2 className="section-title">Champions Trophy & Match Schedule</h2>
           </div>
           <Link to="/gallery" className="btn btn-outline btn-sm" style={{ borderRadius: '999px' }}>
@@ -674,15 +674,15 @@ export function HomePage({ settings }) {
             <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#0b2463', aspectRatio: '16 / 10' }}>
               <img
                 src={TPL_TROPHY_IMAGE}
-                alt="Tirupati Premier League Season 1 Championship Trophy"
+                alt="Tirupati Premier League Championship Trophy"
                 loading="lazy"
                 style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 22%', display: 'block' }}
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
               <div>
-                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--navy-900)' }}>TPL Season 1 Champions Cup</div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--slate-400)' }}>10 franchises competing for the coveted Season 1 trophy.</div>
+                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--navy-900)' }}>TPL Champions Cup</div>
+                <div style={{ fontSize: '0.84rem', color: 'var(--slate-400)' }}>10 franchises competing for the Tirupati Premier League trophy.</div>
               </div>
               <span className="badge badge-gold">Trophy</span>
             </div>

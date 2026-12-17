@@ -132,10 +132,10 @@ export function AboutPage({ settings }) {
           <div className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <h3 style={{ margin: 0 }}>Official Championship Trophy</h3>
             <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid #dbe6fb', background: '#0b2463', aspectRatio: '16 / 10' }}>
-              <img src={TPL_TROPHY_IMAGE} alt="Tirupati Premier League Season 1 Championship Trophy" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 22%', display: 'block' }} />
+              <img src={TPL_TROPHY_IMAGE} alt="Tirupati Premier League Championship Trophy" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 22%', display: 'block' }} />
             </div>
             <p style={{ color: 'var(--slate-300)', margin: 0, fontSize: '0.88rem' }}>
-              The official Tirupati Premier League (TPL) Season 1 Champions Cup awarded to the tournament winner.
+              The official Tirupati Premier League (TPL) Championship Trophy awarded to the tournament winner.
             </p>
           </div>
 

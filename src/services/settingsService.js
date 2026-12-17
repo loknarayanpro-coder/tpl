@@ -32,7 +32,7 @@ export const DEFAULT_SETTINGS = {
   maintenance_mode: false,
   maintenance_message: 'The Tirupati Premier League portal is undergoing scheduled maintenance.',
   about_content: {
-    introduction: 'The Tirupati Premier League (TPL) is a premier T20 cricket tournament bringing together 10 franchises across Tirupati and surrounding districts.',
+    introduction: 'The Tirupati Premier League (TPL) is a franchise-style local cricket tournament centered around Tirupati and surrounding towns, uniting 10 competitive franchises and 200 players in premier T20 action.',
     vision: 'To build a transparent, merit-driven cricket ecosystem that discovers grassroots talent and delivers thrilling T20 cricket.',
     mission: 'Provide professional infrastructure, fair player selection, verified scoring, and structured franchise competition.',
     objectives: [
@@ -40,7 +40,7 @@ export const DEFAULT_SETTINGS = {
       'Provide a structured franchise pathway for emerging district and state players.',
       'Maintain strict integrity in player registration, auction reporting, and match scoring.',
     ],
-    history: 'Established to elevate regional T20 cricket in Tirupati, TPL unites franchises, officials, and fans.',
+    history: 'Established to elevate regional T20 cricket in Tirupati, the Tirupati Premier League unites 10 local franchises, officials, and fans across the district.',
     format: '10 Franchises competing across 2 Pools (Pool A & Pool B — 5 teams each), followed by Semi-Finals (A1 vs B2, A2 vs B1) and the Grand Final.',
     playing_conditions: 'Standard 20-overs-per-side T20 rules apply, including powerplay restrictions (overs 1-6).',
     rules: 'All participants must adhere to the TPL Code of Conduct and age verification guidelines.',
@@ -97,9 +97,13 @@ function enrichContactSettings(row) {
     ? DEFAULT_SETTINGS.tagline
     : rawTagline;
   const rawIntro = String(about.introduction || '').trim();
-  const introduction = !rawIntro || /amigos tpl/i.test(rawIntro)
+  const introduction = !rawIntro || /amigos|season 1/i.test(rawIntro)
     ? DEFAULT_SETTINGS.about_content.introduction
     : rawIntro;
+  const rawHistory = String(about.history || '').trim();
+  const history = !rawHistory || /amigos|season 1/i.test(rawHistory)
+    ? DEFAULT_SETTINGS.about_content.history
+    : rawHistory;
   const rawFormat = String(about.format || '').trim();
   const format = /2\s*pools/i.test(rawFormat) ? rawFormat : DEFAULT_SETTINGS.about_content.format;
   const registrationOpen = Boolean(about.registration_configured) ? Boolean(row.registration_open) : false;
@@ -116,6 +120,7 @@ function enrichContactSettings(row) {
     about_content: {
       ...about,
       introduction,
+      history,
       format,
       committee,
     },

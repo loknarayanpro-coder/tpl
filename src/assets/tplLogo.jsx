@@ -28,7 +28,7 @@ export function TplLogo({ size = 44, showText = true, compact = false }) {
       >
         <img
           src="/tpl-logo.jpg"
-          alt="Tirupati Premier League (TPL) — Season 1"
+          alt="Tirupati Premier League (TPL)"
           style={{
             height: compact ? height : `clamp(34px, 8.5vw, ${height}px)`,
             width: 'auto',

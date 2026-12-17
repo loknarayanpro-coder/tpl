@@ -78,7 +78,8 @@ SET
     'registration_configured', TRUE,
     'season2_configured', TRUE,
     'caption_configured', TRUE,
-    'introduction', 'Tirupati Premier League (TPL) unites 10 competitive franchises and 200 auctioned players in a premier T20 cricket championship.',
+    'introduction', 'The Tirupati Premier League (TPL) is a franchise-style local cricket tournament centered around Tirupati and surrounding towns, uniting 10 competitive franchises and 200 players in premier T20 action.',
+    'history', 'Established to elevate regional T20 cricket in Tirupati, the Tirupati Premier League unites 10 local franchises, officials, and fans across the district.',
     'format', '10 Franchises competing across 2 Pools (Pool A & Pool B — 5 teams each), followed by Semi-Finals (A1 vs B2, A2 vs B1) and the Grand Final.',
     'committee', jsonb_build_array(
       jsonb_build_object(

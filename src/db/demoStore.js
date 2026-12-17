@@ -13,7 +13,7 @@ import {
 } from './season1Data';
 
 const DEMO_MODE_KEY = 'tpl_demo_preview_enabled';
-const DEMO_DATA_KEY = 'tpl_s2_data_v13';
+const DEMO_DATA_KEY = 'tpl_s2_data_v14';
 
 export function isDemoModeActive() {
   try {
@@ -184,15 +184,15 @@ function createInitialDemoData() {
       registration_configured: true,
       season2_configured: true,
       caption_configured: true,
-      introduction: 'Tirupati Premier League (TPL) unites 10 competitive franchises and 200 auctioned players in a premier T20 cricket championship.',
+      introduction: 'The Tirupati Premier League (TPL) is a franchise-style local cricket tournament centered around Tirupati and surrounding towns, uniting 10 competitive franchises and 200 players in premier T20 action.',
       vision: 'To build a transparent, merit-driven cricket ecosystem that discovers grassroots talent and delivers thrilling T20 cricket.',
-      mission: 'Provide professional infrastructure, fair player selection, verified scoring, and structured franchise competition across 10 teams.',
+      mission: 'Provide professional infrastructure, fair player selection, verified scoring, and structured franchise competition.',
       objectives: [
         'Promote competitive T20 cricket in Tirupati and across Andhra Pradesh.',
         'Provide a structured franchise pathway for emerging district and state players.',
         'Maintain strict integrity in player registration, auction reporting, and match scoring.',
       ],
-      history: 'Tirupati Premier League Season 1 crowned SKS BCA Tiruchanoor as Champions and Pai Viceroy Tirupati as Runners-Up ahead of TPL 2027 Season 2.',
+      history: 'Established to elevate regional T20 cricket in Tirupati, the Tirupati Premier League unites 10 local franchises, officials, and fans across the district.',
       format: '10 Franchises competing across 2 Pools (Pool A & Pool B — 5 teams each), followed by Semi-Finals (A1 vs B2, A2 vs B1) and the Grand Final.',
       playing_conditions: 'Standard 20-overs-per-side T20 rules apply, including powerplay restrictions (overs 1-6).',
       rules: 'All participants must adhere to the TPL Code of Conduct, age verification standards, and fair play charter.',
