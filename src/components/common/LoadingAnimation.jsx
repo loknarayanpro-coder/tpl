@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-export function LoadingAnimation({ compact = false, label = 'Loading Tirupati Premier League...' }) {
+export function LoadingAnimation({ compact = false, label = '' }) {
   return (
     <div
       style={{
@@ -8,21 +8,11 @@ export function LoadingAnimation({ compact = false, label = 'Loading Tirupati Pr
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: compact ? '0.5rem' : '0.85rem',
-        padding: compact ? '1rem' : '1.75rem 1rem',
+        gap: '0.45rem',
+        padding: compact ? '0.75rem' : '1.5rem 1rem',
       }}
     >
-      <div
-        style={{
-          width: compact ? 'min(260px, 82vw)' : 'min(420px, 88vw)',
-          aspectRatio: '16 / 9',
-          borderRadius: '16px',
-          overflow: 'hidden',
-          background: '#06143a',
-          border: '1px solid #bfdbfe',
-          boxShadow: '0 14px 36px rgba(11, 36, 99, 0.22)',
-        }}
-      >
+      <div className={`tpl-loader-stage ${compact ? 'compact' : ''}`}>
         <video
           src="/tpl-loading.mp4"
           autoPlay
@@ -31,16 +21,14 @@ export function LoadingAnimation({ compact = false, label = 'Loading Tirupati Pr
           playsInline
           disablePictureInPicture
           preload="auto"
-          poster="/tpl-logo.jpg"
-          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', pointerEvents: 'none' }}
         />
       </div>
       {label && (
         <div
           style={{
-            fontSize: '0.8rem',
+            fontSize: '0.76rem',
             fontWeight: 700,
-            letterSpacing: '0.08em',
+            letterSpacing: '0.1em',
             textTransform: 'uppercase',
             color: '#1d4ed8',
           }}
@@ -60,11 +48,11 @@ export function AppSplashLoader({ onFinish }) {
     if (doneRef.current) return;
     doneRef.current = true;
     setFading(true);
-    window.setTimeout(() => onFinish?.(), 360);
+    window.setTimeout(() => onFinish?.(), 320);
   };
 
   useEffect(() => {
-    const failsafe = window.setTimeout(dismiss, 4200);
+    const failsafe = window.setTimeout(dismiss, 4150);
     return () => window.clearTimeout(failsafe);
   }, []);
 
@@ -74,7 +62,7 @@ export function AppSplashLoader({ onFinish }) {
       role="status"
       aria-label="Loading Tirupati Premier League"
     >
-      <div className="tpl-splash-frame">
+      <div className="tpl-loader-stage splash">
         <video
           src="/tpl-loading.mp4"
           autoPlay
@@ -82,15 +70,10 @@ export function AppSplashLoader({ onFinish }) {
           playsInline
           disablePictureInPicture
           preload="auto"
-          poster="/tpl-logo.jpg"
           onEnded={dismiss}
           onError={dismiss}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', pointerEvents: 'none' }}
         />
       </div>
-      <button type="button" className="tpl-splash-skip" onClick={dismiss}>
-        Skip →
-      </button>
     </div>
   );
 }
