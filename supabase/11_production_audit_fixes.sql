@@ -124,7 +124,8 @@ AS $$
 DECLARE
   v_inn public.innings%ROWTYPE;
 BEGIN
-  IF auth.uid() IS NOT NULL AND NOT public.is_scorer_or_admin(auth.uid()) THEN
+  IF current_user NOT IN ('postgres', 'supabase_admin')
+    AND (auth.uid() IS NULL OR NOT public.is_scorer_or_admin(auth.uid())) THEN
     RAISE EXCEPTION 'Unauthorized: Only scorers or administrators can save scorecards.';
   END IF;
 
@@ -225,4 +226,117 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.save_innings_scorecard_tx TO authenticated;
+REVOKE ALL ON FUNCTION public.save_innings_scorecard_tx(UUID, SMALLINT, UUID, UUID, INTEGER, SMALLINT, NUMERIC, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, JSONB, JSONB, BOOLEAN, JSONB, JSONB, JSONB) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.save_innings_scorecard_tx(UUID, SMALLINT, UUID, UUID, INTEGER, SMALLINT, NUMERIC, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, JSONB, JSONB, BOOLEAN, JSONB, JSONB, JSONB) FROM anon;
+GRANT EXECUTE ON FUNCTION public.save_innings_scorecard_tx(UUID, SMALLINT, UUID, UUID, INTEGER, SMALLINT, NUMERIC, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, JSONB, JSONB, BOOLEAN, JSONB, JSONB, JSONB) TO authenticated;
+
+-- 5. Lock recalculate_points_table against anonymous callers
+CREATE OR REPLACE FUNCTION public.recalculate_points_table(p_season INTEGER DEFAULT 2026)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_settings public.tournament_settings%ROWTYPE;
+BEGIN
+  IF current_user NOT IN ('postgres', 'supabase_admin')
+    AND (auth.uid() IS NULL OR NOT public.is_scorer_or_admin(auth.uid())) THEN
+    RAISE EXCEPTION 'Unauthorized: Only scorers or administrators can recalculate points.';
+  END IF;
+
+  SELECT * INTO v_settings FROM public.tournament_settings WHERE id = 1;
+
+  DELETE FROM public.points_table WHERE season = p_season;
+
+  INSERT INTO public.points_table (
+    season, team_id, matches_played, won, lost, no_result, points,
+    runs_for, balls_faced, runs_against, balls_bowled, net_run_rate, is_qualified
+  )
+  WITH league_matches AS (
+    SELECT *
+    FROM public.matches
+    WHERE season = p_season
+      AND is_verified = TRUE
+      AND stage IN ('league', 'group_a', 'group_b')
+      AND status IN ('completed', 'no_result')
+  ),
+  team_match_stats AS (
+    SELECT
+      t.id AS team_id,
+      COUNT(m.id)::INTEGER AS played,
+      COUNT(m.id) FILTER (WHERE m.status = 'completed' AND m.winner_team_id = t.id)::INTEGER AS won,
+      COUNT(m.id) FILTER (WHERE m.status = 'completed' AND m.winner_team_id IS NOT NULL AND m.winner_team_id <> t.id)::INTEGER AS lost,
+      COUNT(m.id) FILTER (WHERE m.status = 'no_result' OR (m.status = 'completed' AND m.winner_team_id IS NULL))::INTEGER AS nr
+    FROM public.teams t
+    LEFT JOIN league_matches m ON (m.team_a_id = t.id OR m.team_b_id = t.id)
+    WHERE t.is_published = TRUE
+    GROUP BY t.id
+  ),
+  team_innings_agg AS (
+    SELECT
+      t.id AS team_id,
+      COALESCE(SUM(CASE WHEN i.batting_team_id = t.id THEN i.total_runs ELSE 0 END), 0)::INTEGER AS runs_for,
+      COALESCE(SUM(
+        CASE WHEN i.batting_team_id = t.id THEN
+          CASE WHEN i.wickets_lost >= 10 THEN (m.overs_limit * 6) ELSE i.balls_bowled END
+        ELSE 0 END
+      ), 0)::INTEGER AS balls_faced,
+      COALESCE(SUM(CASE WHEN i.bowling_team_id = t.id THEN i.total_runs ELSE 0 END), 0)::INTEGER AS runs_against,
+      COALESCE(SUM(
+        CASE WHEN i.bowling_team_id = t.id THEN
+          CASE WHEN i.wickets_lost >= 10 THEN (m.overs_limit * 6) ELSE i.balls_bowled END
+        ELSE 0 END
+      ), 0)::INTEGER AS balls_bowled
+    FROM public.teams t
+    LEFT JOIN league_matches m ON (m.team_a_id = t.id OR m.team_b_id = t.id) AND m.status = 'completed'
+    LEFT JOIN public.innings i ON i.match_id = m.id AND i.innings_number IN (1, 2)
+    WHERE t.is_published = TRUE
+    GROUP BY t.id
+  ),
+  computed AS (
+    SELECT
+      s.team_id,
+      s.played,
+      s.won,
+      s.lost,
+      s.nr,
+      (s.won * v_settings.points_win) + (s.lost * v_settings.points_loss) + (s.nr * v_settings.points_no_result) AS pts,
+      a.runs_for,
+      a.balls_faced,
+      a.runs_against,
+      a.balls_bowled,
+      CASE
+        WHEN a.balls_faced > 0 AND a.balls_bowled > 0 THEN
+          ROUND(((a.runs_for::NUMERIC * 6.0) / a.balls_faced) - ((a.runs_against::NUMERIC * 6.0) / a.balls_bowled), 3)
+        ELSE 0.000
+      END AS nrr
+    FROM team_match_stats s
+    JOIN team_innings_agg a ON a.team_id = s.team_id
+  ),
+  ranked AS (
+    SELECT *,
+      ROW_NUMBER() OVER (ORDER BY pts DESC, won DESC, nrr DESC) AS pos
+    FROM computed
+  )
+  SELECT
+    p_season,
+    team_id,
+    played,
+    won,
+    lost,
+    nr,
+    pts,
+    runs_for,
+    balls_faced,
+    runs_against,
+    balls_bowled,
+    nrr,
+    (played > 0 AND pos <= v_settings.playoff_spots) AS is_qualified
+  FROM ranked;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.recalculate_points_table(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.recalculate_points_table(INTEGER) FROM anon;
+GRANT EXECUTE ON FUNCTION public.recalculate_points_table(INTEGER) TO authenticated;

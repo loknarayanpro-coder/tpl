@@ -474,7 +474,8 @@ AS $$
 DECLARE
   v_settings public.tournament_settings%ROWTYPE;
 BEGIN
-  IF auth.uid() IS NOT NULL AND NOT public.is_scorer_or_admin(auth.uid()) THEN
+  IF current_user NOT IN ('postgres', 'supabase_admin')
+    AND (auth.uid() IS NULL OR NOT public.is_scorer_or_admin(auth.uid())) THEN
     RAISE EXCEPTION 'Unauthorized: Only scorers or administrators can recalculate points.';
   END IF;
 
@@ -570,7 +571,9 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.recalculate_points_table TO authenticated;
+REVOKE ALL ON FUNCTION public.recalculate_points_table(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.recalculate_points_table(INTEGER) FROM anon;
+GRANT EXECUTE ON FUNCTION public.recalculate_points_table(INTEGER) TO authenticated;
 
 -- 7. Audit Log Helper RPC
 CREATE OR REPLACE FUNCTION public.log_audit_event(
@@ -707,7 +710,8 @@ AS $$
 DECLARE
   v_inn public.innings%ROWTYPE;
 BEGIN
-  IF auth.uid() IS NOT NULL AND NOT public.is_scorer_or_admin(auth.uid()) THEN
+  IF current_user NOT IN ('postgres', 'supabase_admin')
+    AND (auth.uid() IS NULL OR NOT public.is_scorer_or_admin(auth.uid())) THEN
     RAISE EXCEPTION 'Unauthorized: Only scorers or administrators can save scorecards.';
   END IF;
 
@@ -808,4 +812,6 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.save_innings_scorecard_tx TO authenticated;
+REVOKE ALL ON FUNCTION public.save_innings_scorecard_tx(UUID, SMALLINT, UUID, UUID, INTEGER, SMALLINT, NUMERIC, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, JSONB, JSONB, BOOLEAN, JSONB, JSONB, JSONB) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.save_innings_scorecard_tx(UUID, SMALLINT, UUID, UUID, INTEGER, SMALLINT, NUMERIC, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, JSONB, JSONB, BOOLEAN, JSONB, JSONB, JSONB) FROM anon;
+GRANT EXECUTE ON FUNCTION public.save_innings_scorecard_tx(UUID, SMALLINT, UUID, UUID, INTEGER, SMALLINT, NUMERIC, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, JSONB, JSONB, BOOLEAN, JSONB, JSONB, JSONB) TO authenticated;
