@@ -92,3 +92,47 @@ export async function getAuditLogs() {
     return data || [];
   }, 45000);
 }
+
+export async function exportFullTournamentBackup() {
+  if (!isSupabaseConfigured || !supabase) {
+    return {
+      exported_at: new Date().toISOString(),
+      source: isDemoModeActive() ? 'demo_local' : 'unconfigured',
+      data: isDemoModeActive() ? getDemoDb() : {},
+    };
+  }
+
+  const tables = [
+    'tournament_settings',
+    'teams',
+    'players',
+    'player_documents',
+    'team_players',
+    'auction_results',
+    'matches',
+    'innings',
+    'batting_scorecards',
+    'bowling_scorecards',
+    'fielding_statistics',
+    'points_table',
+    'announcements',
+    'news',
+    'gallery',
+    'sponsors',
+    'contact_messages',
+    'audit_logs',
+  ];
+
+  const entries = await Promise.all(
+    tables.map(async (tbl) => {
+      const { data, error } = await supabase.from(tbl).select('*');
+      return [tbl, error ? { error: error.message } : (data || [])];
+    })
+  );
+
+  return {
+    exported_at: new Date().toISOString(),
+    source: 'supabase_live',
+    data: Object.fromEntries(entries),
+  };
+}

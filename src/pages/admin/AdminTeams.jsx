@@ -4,7 +4,7 @@ import { usePageMeta } from '../../utils/seo';
 import { useToast } from '../../components/common/ToastContext';
 import { TeamEmblem } from '../../assets/teamLogos';
 import { getTeams, saveTeam, deleteTeam } from '../../services/teamService';
-import { getPublicPlayers } from '../../services/playerService';
+import { adminGetAllPlayers } from '../../services/playerService';
 import { uploadFileToBucket } from '../../services/storageService';
 
 const EMPTY_TEAM = {
@@ -22,7 +22,7 @@ export function AdminTeams() {
 
   const load = () => {
     getTeams({ includeUnpublished: true }).then(setTeams).catch(() => {});
-    getPublicPlayers().then(setPlayers).catch(() => {});
+    adminGetAllPlayers({ status: 'approved' }).then(setPlayers).catch(() => {});
   };
 
   useEffect(() => { load(); }, []);

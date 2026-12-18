@@ -53,8 +53,10 @@ export function AdminRegistrations() {
         admin_remarks: remarks,
         reviewed_at: new Date().toISOString(),
         is_published: status === 'approved',
-        player_code: selected.player_code || (status === 'approved' ? `TPL-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}` : null),
       };
+      if (selected.player_code) {
+        updates.player_code = selected.player_code;
+      }
       await adminUpdatePlayer(selected.id, updates);
       toast.success(`Application marked as ${status}.`);
       setSelected(null);

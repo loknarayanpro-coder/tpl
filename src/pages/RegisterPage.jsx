@@ -126,7 +126,10 @@ export function RegisterPage({ settings }) {
       const result = await submitPlayerRegistration(payload, files);
       setReceipt(result);
       toast.success('Registration submitted successfully!');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (result.docWarnings?.length > 0) {
+        toast.info(`Registration saved, but document upload warning: ${result.docWarnings.join('; ')}`);
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
     } catch (err) {
       toast.error(err.message || 'Could not submit registration. Please verify your details.');
     } finally {

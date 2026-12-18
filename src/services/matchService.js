@@ -72,6 +72,9 @@ export async function getMatchScorecard(matchId) {
           .filter((bw) => bw.innings_id === inn.id)
           .sort((a, b) => a.bowling_order - b.bowling_order)
           .map((bw) => ({ ...bw, player: playerMap[bw.player_id] })),
+        fielding: (db.fielding_statistics || [])
+          .filter((f) => f.innings_id === inn.id)
+          .map((f) => ({ ...f, player: playerMap[f.player_id] })),
       }));
 
     return {
@@ -100,10 +103,11 @@ export async function getMatchScorecard(matchId) {
   if (error) throw error;
   if (!match) return null;
 
-  const [{ data: inningsRows }, { data: battingRows }, { data: bowlingRows }, { data: pubPlayers }] = await Promise.all([
+  const [{ data: inningsRows }, { data: battingRows }, { data: bowlingRows }, { data: fieldingRows }, { data: pubPlayers }] = await Promise.all([
     supabase.from('innings').select('*').eq('match_id', matchId).order('innings_number'),
     supabase.from('batting_scorecards').select('*').eq('match_id', matchId).order('batting_position'),
     supabase.from('bowling_scorecards').select('*').eq('match_id', matchId).order('bowling_order'),
+    supabase.from('fielding_statistics').select('*').eq('match_id', matchId),
     supabase.from('v_public_players').select('id, full_name, player_code, playing_role'),
   ]);
 
@@ -123,6 +127,9 @@ export async function getMatchScorecard(matchId) {
     bowling: (bowlingRows || [])
       .filter((bw) => bw.innings_id === inn.id)
       .map((bw) => ({ ...bw, player: pMap[bw.player_id] || null })),
+    fielding: (fieldingRows || [])
+      .filter((f) => f.innings_id === inn.id || !f.innings_id)
+      .map((f) => ({ ...f, player: pMap[f.player_id] || null })),
   }));
 
   return {
@@ -280,6 +287,65 @@ export async function saveInningsScorecard({
 
     saveDemoDb(db);
     return inn;
+  }
+
+  const preparedBatting = battingRows.map((b, idx) => ({
+    player_id: b.player_id,
+    batting_position: idx + 1,
+    runs: Number(b.runs || 0),
+    balls: Number(b.balls || 0),
+    fours: Number(b.fours || 0),
+    sixes: Number(b.sixes || 0),
+    dismissal_type: b.dismissal_type || 'not_out',
+    dismissal_text: b.dismissal_text || 'not out',
+    is_not_out: (b.dismissal_type || 'not_out') === 'not_out',
+  }));
+  const preparedBowling = bowlingRows.map((bw, idx) => ({
+    player_id: bw.player_id,
+    bowling_order: idx + 1,
+    overs_decimal: Number(bw.overs_decimal || 0),
+    balls_bowled: oversDecimalToBalls(bw.overs_decimal),
+    maidens: Number(bw.maidens || 0),
+    runs_conceded: Number(bw.runs_conceded || 0),
+    wickets: Number(bw.wickets || 0),
+    wides: Number(bw.wides || 0),
+    no_balls: Number(bw.no_balls || 0),
+  }));
+  const preparedFielding = fieldingRows.map((f) => ({
+    player_id: f.player_id,
+    catches: Number(f.catches || 0),
+    run_outs: Number(f.run_outs || 0),
+    stumpings: Number(f.stumpings || 0),
+  }));
+
+  const { data: txInn, error: txErr } = await supabase.rpc('save_innings_scorecard_tx', {
+    p_match_id: matchId,
+    p_innings_number: Number(inningsNumber),
+    p_batting_team_id: battingTeamId,
+    p_bowling_team_id: bowlingTeamId,
+    p_total_runs: Number(totalRuns),
+    p_wickets_lost: Number(wicketsLost),
+    p_overs_bowled: Number(oversBowled),
+    p_balls_bowled: ballsBowled,
+    p_extras_byes: Number(extrasByes),
+    p_extras_leg_byes: Number(extrasLegByes),
+    p_extras_wides: Number(extrasWides),
+    p_extras_no_balls: Number(extrasNoBalls),
+    p_extras_penalty: Number(extrasPenalty),
+    p_fall_of_wickets: fallOfWickets,
+    p_partnerships: partnerships,
+    p_is_completed: isCompleted,
+    p_batting_rows: preparedBatting,
+    p_bowling_rows: preparedBowling,
+    p_fielding_rows: preparedFielding,
+  });
+
+  if (!txErr && txInn) {
+    invalidateCache('matches:', 'points:', 'stats:', 'admin:');
+    return txInn;
+  }
+  if (txErr && txErr.code !== 'PGRST202' && !/function .*save_innings_scorecard_tx/i.test(txErr.message || '')) {
+    throw txErr;
   }
 
   const { data: inn, error: innErr } = await supabase

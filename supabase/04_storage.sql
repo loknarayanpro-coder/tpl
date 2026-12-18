@@ -47,14 +47,22 @@ CREATE POLICY "player_certs_admin_select" ON storage.objects
     bucket_id = 'player-certificates' AND public.is_admin(auth.uid())
   );
 
--- Registration uploads: allow public/authenticated upload ONLY into 'registrations/' prefix without path traversal
+-- Registration uploads: allow upload ONLY when registrations are open (or admin), into 'registrations/' prefix without path traversal
 DROP POLICY IF EXISTS "registration_upload_photos" ON storage.objects;
 CREATE POLICY "registration_upload_photos" ON storage.objects
   FOR INSERT WITH CHECK (
     bucket_id IN ('player-photos', 'player-certificates')
     AND (
-      (name LIKE 'registrations/%' AND name NOT LIKE '%..%' AND octet_length(name) < 256)
-      OR public.is_admin(auth.uid())
+      public.is_admin(auth.uid())
+      OR (
+        name LIKE 'registrations/%'
+        AND name NOT LIKE '%..%'
+        AND octet_length(name) < 256
+        AND EXISTS (
+          SELECT 1 FROM public.tournament_settings ts
+          WHERE ts.id = 1 AND ts.registration_open = TRUE
+        )
+      )
     )
   );
 

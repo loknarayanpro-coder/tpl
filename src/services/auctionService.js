@@ -51,9 +51,13 @@ export async function getAuctionResults({ includeUnpublished = false } = {}) {
       query = query.eq('is_published', true);
     }
 
+    const playersSource = includeUnpublished
+      ? supabase.from('players').select('id, full_name, player_code, playing_role, photo_path, district, current_team_id')
+      : supabase.from('v_public_players').select('*');
+
     const [{ data: rows, error }, { data: pubPlayers }] = await Promise.all([
       query,
-      supabase.from('v_public_players').select('*'),
+      playersSource,
     ]);
     if (error) throw error;
 
@@ -136,6 +140,8 @@ export async function saveAuctionEntry(entry) {
     if (error) throw error;
     if (clean.status === 'sold' && clean.team_id) {
       await supabase.from('players').update({ current_team_id: clean.team_id }).eq('id', clean.player_id);
+    } else {
+      await supabase.from('players').update({ current_team_id: null }).eq('id', clean.player_id);
     }
     invalidateCache('auction:', 'teams:', 'players:', 'admin:');
     return data;
@@ -145,6 +151,8 @@ export async function saveAuctionEntry(entry) {
   if (error) throw error;
   if (clean.status === 'sold' && clean.team_id) {
     await supabase.from('players').update({ current_team_id: clean.team_id }).eq('id', clean.player_id);
+  } else {
+    await supabase.from('players').update({ current_team_id: null }).eq('id', clean.player_id);
   }
   invalidateCache('auction:', 'teams:', 'players:', 'admin:');
   return data;
@@ -153,12 +161,20 @@ export async function saveAuctionEntry(entry) {
 export async function deleteAuctionEntry(id) {
   if (!isSupabaseConfigured || !supabase) {
     const db = getDemoDb();
+    const existing = db.auction_results.find((a) => a.id === id);
     db.auction_results = db.auction_results.filter((a) => a.id !== id);
+    if (existing?.status === 'sold' && existing.team_id) {
+      db.players = db.players.map((p) => (p.id === existing.player_id && p.current_team_id === existing.team_id ? { ...p, current_team_id: null } : p));
+    }
     saveDemoDb(db);
     invalidateCache('auction:', 'teams:', 'players:', 'admin:');
     return;
   }
+  const { data: existing } = await supabase.from('auction_results').select('player_id, team_id, status').eq('id', id).maybeSingle();
   const { error } = await supabase.from('auction_results').delete().eq('id', id);
   if (error) throw error;
+  if (existing?.status === 'sold' && existing.team_id) {
+    await supabase.from('players').update({ current_team_id: null }).eq('id', existing.player_id).eq('current_team_id', existing.team_id);
+  }
   invalidateCache('auction:', 'teams:', 'players:', 'admin:');
 }

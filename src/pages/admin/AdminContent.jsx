@@ -99,10 +99,14 @@ export function AdminContent({ settings, onSettingsUpdated }) {
             className="tpl-card"
             onSubmit={async (e) => {
               e.preventDefault();
-              await saveNews(newArticle);
-              toast.success('News article published.');
-              setNewArticle({ title: '', category: 'Tournament', excerpt: '', content: '', author_name: 'TPL Media Desk', image_url: '', is_published: true });
-              loadAll();
+              try {
+                await saveNews(newArticle);
+                toast.success('News article published.');
+                setNewArticle({ title: '', category: 'Tournament', excerpt: '', content: '', author_name: 'TPL Media Desk', image_url: '', is_published: true });
+                loadAll();
+              } catch (err) {
+                toast.error(err.message || 'Could not publish news article.');
+              }
             }}
           >
             <h3>Publish News Article</h3>
@@ -150,7 +154,21 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                   <h4 style={{ margin: '0.3rem 0' }}>{n.title}</h4>
                   <div style={{ fontSize: '0.78rem', color: 'var(--slate-400)' }}>{formatDate(n.published_at)}</div>
                 </div>
-                <button type="button" className="btn btn-danger btn-sm" onClick={async () => { await deleteNews(n.id); loadAll(); }}><Trash2 size={14} /></button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={async () => {
+                    try {
+                      await deleteNews(n.id);
+                      toast.success('News article deleted.');
+                      loadAll();
+                    } catch (err) {
+                      toast.error(err.message || 'Delete failed.');
+                    }
+                  }}
+                >
+                  <Trash2 size={14} />
+                </button>
               </div>
             ))}
           </div>
@@ -163,10 +181,14 @@ export function AdminContent({ settings, onSettingsUpdated }) {
             className="tpl-card"
             onSubmit={async (e) => {
               e.preventDefault();
-              await saveAnnouncement(newAnn);
-              toast.success('Announcement saved.');
-              setNewAnn({ title: '', category: 'Tournament', body: '', is_pinned: false, is_published: true });
-              loadAll();
+              try {
+                await saveAnnouncement(newAnn);
+                toast.success('Announcement saved.');
+                setNewAnn({ title: '', category: 'Tournament', body: '', is_pinned: false, is_published: true });
+                loadAll();
+              } catch (err) {
+                toast.error(err.message || 'Could not save announcement.');
+              }
             }}
           >
             <h3>New Announcement</h3>
@@ -201,7 +223,21 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                   <h4 style={{ margin: '0.3rem 0' }}>{a.title}</h4>
                   <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--slate-300)' }}>{a.body}</p>
                 </div>
-                <button type="button" className="btn btn-danger btn-sm" onClick={async () => { await deleteAnnouncement(a.id); loadAll(); }}><Trash2 size={14} /></button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={async () => {
+                    try {
+                      await deleteAnnouncement(a.id);
+                      toast.success('Announcement deleted.');
+                      loadAll();
+                    } catch (err) {
+                      toast.error(err.message || 'Delete failed.');
+                    }
+                  }}
+                >
+                  <Trash2 size={14} />
+                </button>
               </div>
             ))}
           </div>
@@ -214,10 +250,14 @@ export function AdminContent({ settings, onSettingsUpdated }) {
             className="tpl-card"
             onSubmit={async (e) => {
               e.preventDefault();
-              await saveGalleryItem(newGallery);
-              toast.success('Gallery item added.');
-              setNewGallery({ title: '', category: 'Tournament', media_type: 'image', media_url: '', caption: '', is_published: true });
-              loadAll();
+              try {
+                await saveGalleryItem(newGallery);
+                toast.success('Gallery item added.');
+                setNewGallery({ title: '', category: 'Tournament', media_type: 'image', media_url: '', caption: '', is_published: true });
+                loadAll();
+              } catch (err) {
+                toast.error(err.message || 'Could not save gallery item.');
+              }
             }}
           >
             <h3>Add Gallery Photo or Video</h3>
@@ -267,7 +307,21 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                   <span className="badge badge-gold">{g.category}</span>
                   <div style={{ fontWeight: 700, marginTop: '0.3rem' }}>{g.title}</div>
                 </div>
-                <button type="button" className="btn btn-danger btn-sm" onClick={async () => { await deleteGalleryItem(g.id); loadAll(); }}><Trash2 size={14} /></button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={async () => {
+                    try {
+                      await deleteGalleryItem(g.id);
+                      toast.success('Gallery item deleted.');
+                      loadAll();
+                    } catch (err) {
+                      toast.error(err.message || 'Delete failed.');
+                    }
+                  }}
+                >
+                  <Trash2 size={14} />
+                </button>
               </div>
             ))}
           </div>
@@ -280,10 +334,14 @@ export function AdminContent({ settings, onSettingsUpdated }) {
             className="tpl-card"
             onSubmit={async (e) => {
               e.preventDefault();
-              await saveSponsor(newSponsor);
-              toast.success('Sponsor saved.');
-              setNewSponsor({ name: '', tier: 'associate', description: '', website_url: '', logo_url: '', is_active: true });
-              loadAll();
+              try {
+                await saveSponsor(newSponsor);
+                toast.success('Sponsor saved.');
+                setNewSponsor({ name: '', tier: 'associate', description: '', website_url: '', logo_url: '', is_active: true });
+                loadAll();
+              } catch (err) {
+                toast.error(err.message || 'Could not save sponsor.');
+              }
             }}
           >
             <h3>Add Sponsor / Partner</h3>
@@ -324,7 +382,21 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                   <span className="badge badge-gold">{sp.tier}</span>
                   <div style={{ fontWeight: 700, marginTop: '0.25rem' }}>{sp.name}</div>
                 </div>
-                <button type="button" className="btn btn-danger btn-sm" onClick={async () => { await deleteSponsor(sp.id); loadAll(); }}><Trash2 size={14} /></button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={async () => {
+                    try {
+                      await deleteSponsor(sp.id);
+                      toast.success('Sponsor removed.');
+                      loadAll();
+                    } catch (err) {
+                      toast.error(err.message || 'Delete failed.');
+                    }
+                  }}
+                >
+                  <Trash2 size={14} />
+                </button>
               </div>
             ))}
           </div>

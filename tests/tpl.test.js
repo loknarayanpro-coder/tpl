@@ -18,6 +18,9 @@ import {
   getSafeVideoEmbedUrl,
 } from '../src/utils/validators.js';
 
+import { cachedFetch, invalidateCache } from '../src/utils/fastCache.js';
+import { isDemoModeActive } from '../src/db/demoStore.js';
+
 test('oversDecimalToBalls and ballsToOversString convert accurately', () => {
   assert.equal(oversDecimalToBalls(20.0), 120);
   assert.equal(oversDecimalToBalls(18.4), 112);
@@ -96,4 +99,30 @@ test('validateContactForm and URL sanitizers reject unsafe inputs', () => {
   assert.equal(sanitizeExternalUrl('https://tirupatipremierleague.example/'), 'https://tirupatipremierleague.example/');
   assert.equal(getSafeVideoEmbedUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
   assert.equal(getSafeVideoEmbedUrl('https://evil.example/embed'), null);
+});
+
+test('fastCache caches, deduplicates in-flight fetches, and invalidates by prefix', async () => {
+  invalidateCache();
+  let calls = 0;
+  const fetcher = async () => {
+    calls += 1;
+    return { count: calls };
+  };
+
+  const [a, b] = await Promise.all([cachedFetch('audit:key', fetcher), cachedFetch('audit:key', fetcher)]);
+  assert.equal(calls, 1);
+  assert.deepEqual(a, b);
+
+  const c = await cachedFetch('audit:key', fetcher);
+  assert.equal(calls, 1);
+  assert.equal(c.count, 1);
+
+  invalidateCache('audit:');
+  const d = await cachedFetch('audit:key', fetcher);
+  assert.equal(calls, 2);
+  assert.equal(d.count, 2);
+});
+
+test('demo mode defaults to disabled when explicitly unset', () => {
+  assert.equal(isDemoModeActive(), false);
 });

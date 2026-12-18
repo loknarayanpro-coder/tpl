@@ -4,7 +4,29 @@ import { Plus, Trash2, Save } from 'lucide-react';
 import { usePageMeta } from '../../utils/seo';
 import { useToast } from '../../components/common/ToastContext';
 import { getMatches, getMatchScorecard, saveMatch, saveInningsScorecard, recalculateStandings } from '../../services/matchService';
-import { getPublicPlayers } from '../../services/playerService';
+import { adminGetAllPlayers } from '../../services/playerService';
+
+const DISMISSAL_OPTIONS = [
+  { value: 'not_out', label: 'Not Out' },
+  { value: 'caught', label: 'Caught' },
+  { value: 'bowled', label: 'Bowled' },
+  { value: 'lbw', label: 'LBW' },
+  { value: 'run_out', label: 'Run Out' },
+  { value: 'stumped', label: 'Stumped' },
+  { value: 'hit_wicket', label: 'Hit Wicket' },
+  { value: 'retired_hurt', label: 'Retired Hurt' },
+  { value: 'absent_hurt', label: 'Absent Hurt' },
+];
+
+function isValidOversInput(val) {
+  const str = String(val ?? '').trim();
+  if (!str) return false;
+  const num = Number(str);
+  if (Number.isNaN(num) || num < 0 || num > 50) return false;
+  const parts = str.split('.');
+  if (parts.length > 1 && Number(parts[1].slice(0, 1)) > 5) return false;
+  return true;
+}
 
 export function AdminScorecard() {
   usePageMeta('Scorer & Scorecard Editor', 'Enter match scores, batting, bowling, fielding stats, Player of the Match, and verify results.');
@@ -33,13 +55,13 @@ export function AdminScorecard() {
   });
 
   useEffect(() => {
-    Promise.all([getMatches(), getPublicPlayers()]).then(([mList, pList]) => {
+    Promise.all([getMatches(), adminGetAllPlayers({ status: 'approved' })]).then(([mList, pList]) => {
       setMatches(mList);
       setPlayers(pList);
       if (!selectedMatchId && mList.length > 0) {
         setSelectedMatchId(mList[0].id);
       }
-    });
+    }).catch(() => {});
   }, [selectedMatchId]);
 
   useEffect(() => {
@@ -76,7 +98,12 @@ export function AdminScorecard() {
             runs_conceded: bw.runs_conceded,
             wickets: bw.wickets,
           })),
-          fieldingRows: [],
+          fieldingRows: (existing.fielding || []).map((f) => ({
+            player_id: f.player_id,
+            catches: f.catches || 0,
+            run_outs: f.run_outs || 0,
+            stumpings: f.stumpings || 0,
+          })),
         });
       } else {
         setInnState({
@@ -112,6 +139,16 @@ export function AdminScorecard() {
 
   const handleSaveInnings = async () => {
     if (!matchMeta) return;
+    if (!isValidOversInput(innState.overs_bowled)) {
+      toast.error('Invalid overs format. Fractional balls must be between .0 and .5 (e.g., 19.4).');
+      return;
+    }
+    for (const bw of innState.bowlingRows) {
+      if (bw.player_id && !isValidOversInput(bw.overs_decimal)) {
+        toast.error('Invalid bowler overs format (fractional balls must be .0 to .5).');
+        return;
+      }
+    }
     try {
       await saveInningsScorecard({
         matchId: matchMeta.id,
@@ -271,7 +308,24 @@ export function AdminScorecard() {
                   <input type="number" min="0" className="form-control" placeholder="B" value={row.balls} onChange={(e) => { const c = [...innState.battingRows]; c[idx].balls = e.target.value; setInnState({ ...innState, battingRows: c }); }} />
                   <input type="number" min="0" className="form-control" placeholder="4s" value={row.fours} onChange={(e) => { const c = [...innState.battingRows]; c[idx].fours = e.target.value; setInnState({ ...innState, battingRows: c }); }} />
                   <input type="number" min="0" className="form-control" placeholder="6s" value={row.sixes} onChange={(e) => { const c = [...innState.battingRows]; c[idx].sixes = e.target.value; setInnState({ ...innState, battingRows: c }); }} />
-                  <input className="form-control" placeholder="Dismissal (e.g. not out)" value={row.dismissal_text} onChange={(e) => { const c = [...innState.battingRows]; c[idx].dismissal_text = e.target.value; c[idx].dismissal_type = e.target.value.toLowerCase().includes('not out') ? 'not_out' : 'caught'; setInnState({ ...innState, battingRows: c }); }} />
+                  <select
+                    className="form-control"
+                    aria-label="Dismissal type"
+                    value={row.dismissal_type || 'not_out'}
+                    onChange={(e) => {
+                      const c = [...innState.battingRows];
+                      c[idx].dismissal_type = e.target.value;
+                      if (e.target.value === 'not_out' && (!c[idx].dismissal_text || c[idx].dismissal_text === 'out')) {
+                        c[idx].dismissal_text = 'not out';
+                      }
+                      setInnState({ ...innState, battingRows: c });
+                    }}
+                  >
+                    {DISMISSAL_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                  <input className="form-control" placeholder="Dismissal detail (e.g. c Rahul b Surya)" value={row.dismissal_text} onChange={(e) => { const c = [...innState.battingRows]; c[idx].dismissal_text = e.target.value; setInnState({ ...innState, battingRows: c }); }} />
                   <button type="button" className="btn btn-danger btn-sm" onClick={() => setInnState({ ...innState, battingRows: innState.battingRows.filter((_, i) => i !== idx) })}><Trash2 size={14} /></button>
                 </div>
               ))}
@@ -304,6 +358,36 @@ export function AdminScorecard() {
                   <input type="number" min="0" className="form-control" placeholder="R" value={row.runs_conceded} onChange={(e) => { const c = [...innState.bowlingRows]; c[idx].runs_conceded = e.target.value; setInnState({ ...innState, bowlingRows: c }); }} />
                   <input type="number" min="0" className="form-control" placeholder="W" value={row.wickets} onChange={(e) => { const c = [...innState.bowlingRows]; c[idx].wickets = e.target.value; setInnState({ ...innState, bowlingRows: c }); }} />
                   <button type="button" className="btn btn-danger btn-sm" onClick={() => setInnState({ ...innState, bowlingRows: innState.bowlingRows.filter((_, i) => i !== idx) })}><Trash2 size={14} /></button>
+                </div>
+              ))}
+            </div>
+
+            {/* Fielding Rows */}
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                <h4 style={{ margin: 0 }}>Fielding Statistics</h4>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() =>
+                    setInnState({
+                      ...innState,
+                      fieldingRows: [...innState.fieldingRows, { player_id: players[0]?.id || '', catches: 1, run_outs: 0, stumpings: 0 }],
+                    })
+                  }
+                >
+                  <Plus size={14} /> Add Fielder
+                </button>
+              </div>
+              {innState.fieldingRows.map((row, idx) => (
+                <div key={idx} className="scorecard-field-row">
+                  <select className="form-control" value={row.player_id} onChange={(e) => { const c = [...innState.fieldingRows]; c[idx].player_id = e.target.value; setInnState({ ...innState, fieldingRows: c }); }}>
+                    {players.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
+                  </select>
+                  <input type="number" min="0" className="form-control" title="Catches" placeholder="Ct" value={row.catches} onChange={(e) => { const c = [...innState.fieldingRows]; c[idx].catches = e.target.value; setInnState({ ...innState, fieldingRows: c }); }} />
+                  <input type="number" min="0" className="form-control" title="Run Outs" placeholder="RO" value={row.run_outs} onChange={(e) => { const c = [...innState.fieldingRows]; c[idx].run_outs = e.target.value; setInnState({ ...innState, fieldingRows: c }); }} />
+                  <input type="number" min="0" className="form-control" title="Stumpings" placeholder="St" value={row.stumpings} onChange={(e) => { const c = [...innState.fieldingRows]; c[idx].stumpings = e.target.value; setInnState({ ...innState, fieldingRows: c }); }} />
+                  <button type="button" className="btn btn-danger btn-sm" onClick={() => setInnState({ ...innState, fieldingRows: innState.fieldingRows.filter((_, i) => i !== idx) })}><Trash2 size={14} /></button>
                 </div>
               ))}
             </div>

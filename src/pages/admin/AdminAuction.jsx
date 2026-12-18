@@ -38,9 +38,13 @@ export function AdminAuction() {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Remove this auction entry?')) return;
-    await deleteAuctionEntry(id);
-    toast.success('Auction record deleted.');
-    load();
+    try {
+      await deleteAuctionEntry(id);
+      toast.success('Auction record deleted.');
+      load();
+    } catch (err) {
+      toast.error(err.message || 'Could not delete auction record.');
+    }
   };
 
   return (

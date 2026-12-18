@@ -1,10 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Save, UserCheck } from 'lucide-react';
+import { Save, UserCheck, Download } from 'lucide-react';
 import { usePageMeta } from '../../utils/seo';
 import { useToast } from '../../components/common/ToastContext';
 import { useAuth } from '../../auth/AuthContext';
 import { updateTournamentSettings } from '../../services/settingsService';
-import { getUserRolesList, assignUserRole, removeUserRole } from '../../services/adminService';
+import { getUserRolesList, assignUserRole, removeUserRole, exportFullTournamentBackup } from '../../services/adminService';
+
+function toLocalDatetimeInput(isoString) {
+  if (!isoString) return '';
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 export function AdminSettings({ settings, onSettingsUpdated }) {
   usePageMeta('Tournament Settings & Roles', 'Configure TPL countdown date, venue, rules, registration status, maintenance mode, and user roles.');
@@ -12,6 +20,26 @@ export function AdminSettings({ settings, onSettingsUpdated }) {
   const { isSuperAdmin } = useAuth();
   const [form, setForm] = useState(settings);
   const [users, setUsers] = useState([]);
+  const [backingUp, setBackingUp] = useState(false);
+
+  const handleDownloadBackup = async () => {
+    setBackingUp(true);
+    try {
+      const snapshot = await exportFullTournamentBackup();
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tpl-full-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Full database backup JSON downloaded.');
+    } catch (err) {
+      toast.error(err.message || 'Backup export failed.');
+    } finally {
+      setBackingUp(false);
+    }
+  };
 
   useEffect(() => { setForm(settings); }, [settings]);
   useEffect(() => {
@@ -82,7 +110,7 @@ export function AdminSettings({ settings, onSettingsUpdated }) {
             <input
               type="datetime-local"
               className="form-control"
-              value={form.start_datetime ? new Date(form.start_datetime).toISOString().slice(0, 16) : ''}
+              value={toLocalDatetimeInput(form.start_datetime)}
               onChange={(e) => setForm({ ...form, start_datetime: e.target.value ? new Date(e.target.value).toISOString() : null })}
             />
           </div>
@@ -156,9 +184,14 @@ export function AdminSettings({ settings, onSettingsUpdated }) {
           </div>
         </div>
 
-        <button type="submit" className="btn btn-gold" style={{ marginTop: '1.25rem' }}>
-          <Save size={15} /> Save Tournament Settings
-        </button>
+        <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap', marginTop: '1.25rem' }}>
+          <button type="submit" className="btn btn-gold">
+            <Save size={15} /> Save Tournament Settings
+          </button>
+          <button type="button" className="btn btn-outline" onClick={handleDownloadBackup} disabled={backingUp}>
+            <Download size={15} /> {backingUp ? 'Exporting Backup...' : 'Download Full Backup (JSON)'}
+          </button>
+        </div>
       </form>
 
       {isSuperAdmin && (
@@ -189,9 +222,13 @@ export function AdminSettings({ settings, onSettingsUpdated }) {
                               className="badge badge-gold"
                               title="Click to remove role"
                               onClick={async () => {
-                                await removeUserRole(u.id, r);
-                                toast.info(`Removed ${r}`);
-                                getUserRolesList().then(setUsers);
+                                try {
+                                  await removeUserRole(u.id, r);
+                                  toast.info(`Removed ${r}`);
+                                  getUserRolesList().then(setUsers);
+                                } catch (err) {
+                                  toast.error(err.message || 'Could not remove role.');
+                                }
                               }}
                               style={{ cursor: 'pointer', border: 0 }}
                             >
@@ -205,11 +242,17 @@ export function AdminSettings({ settings, onSettingsUpdated }) {
                           className="form-control"
                           defaultValue=""
                           onChange={async (e) => {
-                            if (!e.target.value) return;
-                            await assignUserRole(u.id, e.target.value);
-                            toast.success('Role assigned.');
-                            getUserRolesList().then(setUsers);
-                            e.target.value = '';
+                            const roleVal = e.target.value;
+                            if (!roleVal) return;
+                            try {
+                              await assignUserRole(u.id, roleVal);
+                              toast.success('Role assigned.');
+                              getUserRolesList().then(setUsers);
+                            } catch (err) {
+                              toast.error(err.message || 'Could not assign role.');
+                            } finally {
+                              e.target.value = '';
+                            }
                           }}
                         >
                           <option value="">+ Assign role...</option>

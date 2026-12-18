@@ -10,7 +10,7 @@ import {
   INSTAGRAM_URL,
   OFFICIAL_CONTACT_EMAIL,
   OFFICIAL_CONTACT_PHONE,
-} from './season1Data';
+} from './season1Data.js';
 
 const DEMO_MODE_KEY = 'tpl_demo_preview_enabled';
 const DEMO_DATA_KEY = 'tpl_s2_data_v14';
@@ -18,10 +18,9 @@ const DEMO_DATA_KEY = 'tpl_s2_data_v14';
 export function isDemoModeActive() {
   try {
     const val = localStorage.getItem(DEMO_MODE_KEY);
-    if (val === 'false') return false;
-    return true;
+    return val === 'true';
   } catch {
-    return true;
+    return false;
   }
 }
 

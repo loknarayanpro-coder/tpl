@@ -45,12 +45,26 @@ const CRAWLER_USER_AGENT_REGEX = /Googlebot|Google-InspectionTool|Bingbot|Slurp|
 
 function shouldShowInitialSplash() {
   if (typeof navigator === 'undefined') return false;
-  return !CRAWLER_USER_AGENT_REGEX.test(navigator.userAgent || '');
+  if (CRAWLER_USER_AGENT_REGEX.test(navigator.userAgent || '')) return false;
+  try {
+    return window.sessionStorage.getItem('tpl_splash_seen') !== '1';
+  } catch {
+    return true;
+  }
 }
 
 export default function App() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [showSplash, setShowSplash] = useState(shouldShowInitialSplash);
+
+  const handleSplashFinish = () => {
+    try {
+      window.sessionStorage.setItem('tpl_splash_seen', '1');
+    } catch {
+      // ignore storage errors
+    }
+    setShowSplash(false);
+  };
 
   useEffect(() => {
     getTournamentSettings()
@@ -60,7 +74,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      {showSplash && <AppSplashLoader onFinish={() => setShowSplash(false)} />}
+      {showSplash && <AppSplashLoader onFinish={handleSplashFinish} />}
       <ScrollToTop />
       <ToastProvider>
         <AuthProvider>

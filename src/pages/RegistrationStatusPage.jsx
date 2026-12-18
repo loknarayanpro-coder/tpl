@@ -77,7 +77,7 @@ export function RegistrationStatusPage() {
                   className="form-control"
                   value={verificationCode}
                   onChange={(e) => setVerificationCode(e.target.value)}
-                  placeholder="12-character code"
+                  placeholder="16-character verification code"
                 />
               </div>
 

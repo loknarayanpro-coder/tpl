@@ -73,7 +73,7 @@ export async function getPublicPlayerById(id) {
 }
 
 export async function submitPlayerRegistration(formData, files = {}) {
-  // Basic client-side rate-limit guard (60 seconds between submissions)
+  // Client-side rate-limit guard (30 seconds between submissions)
   try {
     const last = Number(localStorage.getItem(REG_COOLDOWN_KEY) || 0);
     if (Date.now() - last < 30000) {
@@ -81,6 +81,18 @@ export async function submitPlayerRegistration(formData, files = {}) {
     }
   } catch (err) {
     if (err.message.includes('Please wait')) throw err;
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    const { data: ts } = await supabase
+      .from('tournament_settings')
+      .select('registration_open, about_content')
+      .eq('id', 1)
+      .maybeSingle();
+    const isRegOpen = Boolean(ts?.about_content?.registration_configured) && Boolean(ts?.registration_open);
+    if (!isRegOpen) {
+      throw new Error('Player registration is currently closed.');
+    }
   }
 
   let photoPath = null;
@@ -163,28 +175,34 @@ export async function submitPlayerRegistration(formData, files = {}) {
     { file: files.supportingDoc, type: 'supporting_doc', bucket: 'player-certificates', allowPdf: true },
   ];
 
+  const docWarnings = [];
   for (const item of docEntries) {
     if (!item.file) continue;
-    let filePath = item.existingPath;
-    if (!filePath) {
-      const uploaded = await uploadFileToBucket(item.bucket, item.file, 'registrations', { allowPdf: item.allowPdf });
-      filePath = uploaded.path;
+    try {
+      let filePath = item.existingPath;
+      if (!filePath) {
+        const uploaded = await uploadFileToBucket(item.bucket, item.file, 'registrations', { allowPdf: item.allowPdf });
+        filePath = uploaded.path;
+      }
+      const { error: docError } = await supabase.rpc('attach_player_document', {
+        p_player_id: result.player_id,
+        p_verification_code: result.verification_code,
+        p_doc_type: item.type,
+        p_bucket_name: item.bucket,
+        p_file_path: filePath,
+        p_file_name: item.file.name,
+        p_mime_type: item.file.type,
+        p_file_size: item.file.size,
+      });
+      if (docError) throw docError;
+    } catch (docErr) {
+      docWarnings.push(`${item.file.name}: ${docErr.message || 'upload failed'}`);
     }
-    const { error: docError } = await supabase.rpc('attach_player_document', {
-      p_player_id: result.player_id,
-      p_verification_code: result.verification_code,
-      p_doc_type: item.type,
-      p_bucket_name: item.bucket,
-      p_file_path: filePath,
-      p_file_name: item.file.name,
-      p_mime_type: item.file.type,
-      p_file_size: item.file.size,
-    });
-    if (docError) throw docError;
   }
 
+  invalidateCache('players:', 'admin:');
   try { localStorage.setItem(REG_COOLDOWN_KEY, String(Date.now())); } catch { /* ignore */ }
-  return result;
+  return { ...result, docWarnings };
 }
 
 export async function trackApplication({ registrationCode, verificationCode, dob }) {
@@ -298,14 +316,17 @@ export async function adminCreatePlayer(playerPayload) {
     };
     db.players.unshift(record);
     saveDemoDb(db);
+    invalidateCache('players:', 'teams:', 'auction:', 'admin:');
     return record;
   }
 
   const regCode = `TPL-ADM-${Date.now().toString(36).toUpperCase()}`;
+  const cleanPayload = { ...playerPayload };
+  if (!cleanPayload.player_code) delete cleanPayload.player_code;
   const { data, error } = await supabase
     .from('players')
     .insert({
-      ...playerPayload,
+      ...cleanPayload,
       registration_code: regCode,
       tracking_token_hash: 'admin_created',
       declaration_accepted: true,
@@ -314,6 +335,7 @@ export async function adminCreatePlayer(playerPayload) {
     .select()
     .single();
   if (error) throw error;
+  invalidateCache('players:', 'teams:', 'auction:', 'admin:');
   return data;
 }
 
