@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Save, ArrowUp, ArrowDown, Edit3 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Plus, Trash2, Save, ArrowUp, ArrowDown, Edit3, Eye, X, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { usePageMeta } from '../../utils/seo';
 import { useToast } from '../../components/common/ToastContext';
 import {
@@ -25,6 +25,10 @@ export function AdminContent({ settings, onSettingsUpdated }) {
   const [newOrganiser, setNewOrganiser] = useState({ name: '', role: 'Tournament Organiser & Coordinator', phone: '', email: '', bio: '', photo_url: '' });
   const [editingOrgIdx, setEditingOrgIdx] = useState(null);
   const [newArticle, setNewArticle] = useState({ title: '', category: 'Tournament', excerpt: '', content: '', author_name: 'TPL Media Desk', image_url: '', is_published: true });
+  const [newsImagePreview, setNewsImagePreview] = useState('');
+  const [newsImageUploading, setNewsImageUploading] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState(null);
+  const newsFileInputRef = useRef(null);
   const [newAnn, setNewAnn] = useState({ title: '', category: 'Tournament', body: '', is_pinned: false, is_published: true });
   const [newGallery, setNewGallery] = useState({ title: '', category: 'Tournament', media_type: 'image', media_url: '', caption: '', is_published: true });
   const [newSponsor, setNewSponsor] = useState({ name: '', tier: 'associate', description: '', website_url: '', logo_url: '', is_active: true });
@@ -38,6 +42,50 @@ export function AdminContent({ settings, onSettingsUpdated }) {
 
   useEffect(() => { loadAll(); }, []);
   useEffect(() => { setAboutForm(settings?.about_content || {}); }, [settings]);
+  useEffect(() => () => {
+    if (newsImagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(newsImagePreview);
+    }
+  }, [newsImagePreview]);
+
+  const clearNewsImage = () => {
+    if (newsImagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(newsImagePreview);
+    }
+    setNewsImagePreview('');
+    setNewArticle((prev) => ({ ...prev, image_url: '' }));
+    if (newsFileInputRef.current) {
+      newsFileInputRef.current.value = '';
+    }
+  };
+
+  const handleNewsImageSelect = async (file) => {
+    if (!file) return;
+    const localUrl = URL.createObjectURL(file);
+    setNewsImagePreview((prev) => {
+      if (prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return localUrl;
+    });
+    setNewArticle((prev) => ({ ...prev, image_url: '' }));
+    setNewsImageUploading(true);
+    try {
+      const res = await uploadFileToBucket('news-media', file, 'media');
+      const finalUrl = res.previewUrl || res.path;
+      setNewArticle((prev) => ({ ...prev, image_url: finalUrl }));
+      toast.success('News image loaded and ready.');
+    } catch (err) {
+      URL.revokeObjectURL(localUrl);
+      setNewsImagePreview('');
+      if (newsFileInputRef.current) {
+        newsFileInputRef.current.value = '';
+      }
+      toast.error(err.message || 'Could not upload news image.');
+    } finally {
+      setNewsImageUploading(false);
+    }
+  };
+
+  const activeNewsPreviewSrc = newArticle.image_url || newsImagePreview;
 
   const uploadMedia = async (bucket, file, setter) => {
     if (!file) return;
@@ -99,10 +147,15 @@ export function AdminContent({ settings, onSettingsUpdated }) {
             className="tpl-card"
             onSubmit={async (e) => {
               e.preventDefault();
+              if (newsImageUploading) {
+                toast.error('Please wait for the image upload to finish.');
+                return;
+              }
               try {
                 await saveNews(newArticle);
                 toast.success('News article published.');
                 setNewArticle({ title: '', category: 'Tournament', excerpt: '', content: '', author_name: 'TPL Media Desk', image_url: '', is_published: true });
+                clearNewsImage();
                 loadAll();
               } catch (err) {
                 toast.error(err.message || 'Could not publish news article.');
@@ -132,8 +185,74 @@ export function AdminContent({ settings, onSettingsUpdated }) {
               </div>
               <div className="form-group">
                 <label className="form-label">Upload Image</label>
-                <input type="file" accept="image/*" className="form-control" onChange={(e) => uploadMedia('news-media', e.target.files?.[0], (url) => setNewArticle((p) => ({ ...p, image_url: url })))} />
+                <input
+                  ref={newsFileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="form-control"
+                  disabled={newsImageUploading}
+                  onChange={(e) => handleNewsImageSelect(e.target.files?.[0])}
+                />
               </div>
+              {activeNewsPreviewSrc && (
+                <div className="form-group full">
+                  <div
+                    style={{
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '0.75rem',
+                      background: '#f8fbff',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.65rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.82rem', fontWeight: 700, color: '#0b2463' }}>
+                        {newsImageUploading ? <Loader2 size={15} /> : <ImageIcon size={15} color="#2563eb" />}
+                        <span>{newsImageUploading ? 'Uploading image...' : 'Image Preview (Loaded & Ready)'}</span>
+                      </div>
+                      <div style={{ display: 'flex', gap: '0.45rem' }}>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => setLightboxImage({ url: activeNewsPreviewSrc, title: newArticle.title || 'News Article Image Preview' })}
+                        >
+                          <Eye size={14} /> View Full
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          disabled={newsImageUploading}
+                          onClick={clearNewsImage}
+                        >
+                          <X size={14} /> Remove
+                        </button>
+                      </div>
+                    </div>
+                    <img
+                      src={activeNewsPreviewSrc}
+                      alt={newArticle.title || 'News article preview'}
+                      onClick={() => setLightboxImage({ url: activeNewsPreviewSrc, title: newArticle.title || 'News Article Image Preview' })}
+                      onError={() => {
+                        if (newArticle.image_url && newsImagePreview && activeNewsPreviewSrc !== newsImagePreview) {
+                          setNewArticle((prev) => ({ ...prev, image_url: '' }));
+                          toast.error('Uploaded image URL could not be loaded. Showing local preview.');
+                        }
+                      }}
+                      style={{
+                        width: '100%',
+                        maxHeight: 260,
+                        objectFit: 'contain',
+                        borderRadius: 'var(--radius-sm)',
+                        background: '#ffffff',
+                        border: '1px solid rgba(15, 23, 42, 0.08)',
+                        cursor: 'zoom-in',
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
               <div className="form-group full">
                 <label className="form-label">Short Excerpt</label>
                 <input className="form-control" value={newArticle.excerpt} onChange={(e) => setNewArticle({ ...newArticle, excerpt: e.target.value })} />
@@ -143,32 +262,71 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                 <textarea required rows={4} className="form-control" value={newArticle.content} onChange={(e) => setNewArticle({ ...newArticle, content: e.target.value })} />
               </div>
             </div>
-            <button type="submit" className="btn btn-gold btn-sm" style={{ marginTop: '0.85rem' }}><Plus size={14} /> Publish Article</button>
+            <button type="submit" className="btn btn-gold btn-sm" disabled={newsImageUploading} style={{ marginTop: '0.85rem' }}>
+              {newsImageUploading ? <Loader2 size={14} /> : <Plus size={14} />}
+              {newsImageUploading ? ' Uploading Image...' : ' Publish Article'}
+            </button>
           </form>
 
           <div className="grid grid-2">
             {news.map((n) => (
-              <div key={n.id} className="tpl-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem' }}>
-                <div>
-                  <span className="badge badge-blue">{n.category}</span>
-                  <h4 style={{ margin: '0.3rem 0' }}>{n.title}</h4>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--slate-400)' }}>{formatDate(n.published_at)}</div>
+              <div key={n.id} className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                {n.image_url && (
+                  <div style={{ position: 'relative' }}>
+                    <img
+                      src={n.image_url}
+                      alt={n.title}
+                      onClick={() => setLightboxImage({ url: n.image_url, title: n.title })}
+                      style={{
+                        width: '100%',
+                        height: 170,
+                        objectFit: 'cover',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--border-subtle)',
+                        cursor: 'zoom-in',
+                        display: 'block',
+                      }}
+                      loading="lazy"
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => setLightboxImage({ url: n.image_url, title: n.title })}
+                      style={{
+                        position: 'absolute',
+                        right: '0.5rem',
+                        bottom: '0.5rem',
+                        background: 'rgba(11, 36, 99, 0.85)',
+                        color: '#ffffff',
+                        borderColor: 'rgba(255, 255, 255, 0.3)',
+                      }}
+                    >
+                      <Eye size={13} /> View
+                    </button>
+                  </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem' }}>
+                  <div>
+                    <span className="badge badge-blue">{n.category}</span>
+                    <h4 style={{ margin: '0.3rem 0' }}>{n.title}</h4>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--slate-400)' }}>{formatDate(n.published_at)}</div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={async () => {
+                      try {
+                        await deleteNews(n.id);
+                        toast.success('News article deleted.');
+                        loadAll();
+                      } catch (err) {
+                        toast.error(err.message || 'Delete failed.');
+                      }
+                    }}
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-danger btn-sm"
-                  onClick={async () => {
-                    try {
-                      await deleteNews(n.id);
-                      toast.success('News article deleted.');
-                      loadAll();
-                    } catch (err) {
-                      toast.error(err.message || 'Delete failed.');
-                    }
-                  }}
-                >
-                  <Trash2 size={14} />
-                </button>
               </div>
             ))}
           </div>
@@ -614,6 +772,30 @@ export function AdminContent({ settings, onSettingsUpdated }) {
           </div>
           <button type="submit" className="btn btn-gold btn-sm" style={{ marginTop: '1rem' }}><Save size={14} /> Save About TPL</button>
         </form>
+      )}
+
+      {lightboxImage && (
+        <div className="modal-backdrop" onClick={() => setLightboxImage(null)}>
+          <div className="modal-panel" style={{ maxWidth: 820, width: '94vw' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1.05rem' }}>{lightboxImage.title}</h3>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setLightboxImage(null)}>
+                <X size={15} /> Close
+              </button>
+            </div>
+            <img
+              src={lightboxImage.url}
+              alt={lightboxImage.title}
+              style={{
+                width: '100%',
+                maxHeight: '75vh',
+                objectFit: 'contain',
+                borderRadius: 'var(--radius-sm)',
+                background: '#f8fbff',
+              }}
+            />
+          </div>
+        </div>
       )}
     </div>
   );
