@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { AuthProvider } from './auth/AuthContext';
+import { AuthProvider, useAuth } from './auth/AuthContext';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { ToastProvider } from './components/common/ToastContext';
 import { MainLayout } from './components/layout/MainLayout';
 import { AppSplashLoader } from './components/common/LoadingAnimation';
+import { PageSkeleton } from './components/common/LoadingSkeleton';
 import { DEFAULT_SETTINGS, getTournamentSettings } from './services/settingsService';
-import { AdminConsoleRoutes } from './pages/admin/adminRoutes';
+
+const loadAdminConsole = () => import('./pages/admin/adminRoutes');
+const AdminConsoleRoutes = lazy(loadAdminConsole);
 
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
@@ -31,7 +34,17 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
-// AdminConsoleRoutes is bundled eagerly (16KB gzipped) for 0ms Normal <-> Admin transitions
+// AdminConsoleRoutes is lazy-loaded for public visitors and prefetched for signed-in staff/admins
+
+function AdminPrefetch() {
+  const { isScorerOrAdmin } = useAuth();
+  useEffect(() => {
+    if (isScorerOrAdmin) {
+      loadAdminConsole().catch(() => {});
+    }
+  }, [isScorerOrAdmin]);
+  return null;
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -78,6 +91,7 @@ export default function App() {
       <ScrollToTop />
       <ToastProvider>
         <AuthProvider>
+          <AdminPrefetch />
           <Routes>
             <Route element={<MainLayout settings={settings} />}>
               <Route path="/" element={<HomePage settings={settings} />} />
@@ -105,12 +119,14 @@ export default function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Route>
 
-            {/* Protected Admin & Scorer Console (0ms transition from public site) */}
+            {/* Protected Admin & Scorer Console (prefetched for staff/admins, excluded from public initial bundle) */}
             <Route
               path="/admin/*"
               element={
                 <ProtectedRoute allowedRoles={['super_admin', 'tournament_admin', 'scorer']}>
-                  <AdminConsoleRoutes settings={settings} onSettingsUpdated={setSettings} />
+                  <Suspense fallback={<div className="container page-section"><PageSkeleton /></div>}>
+                    <AdminConsoleRoutes settings={settings} onSettingsUpdated={setSettings} />
+                  </Suspense>
                 </ProtectedRoute>
               }
             />

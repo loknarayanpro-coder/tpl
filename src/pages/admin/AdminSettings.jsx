@@ -17,7 +17,7 @@ function toLocalDatetimeInput(isoString) {
 export function AdminSettings({ settings, onSettingsUpdated }) {
   usePageMeta('Tournament Settings & Roles', 'Configure TPL countdown date, venue, rules, registration status, maintenance mode, and user roles.');
   const toast = useToast();
-  const { isSuperAdmin } = useAuth();
+  const { user, isSuperAdmin } = useAuth();
   const [form, setForm] = useState(settings);
   const [users, setUsers] = useState([]);
   const [backingUp, setBackingUp] = useState(false);
@@ -44,9 +44,9 @@ export function AdminSettings({ settings, onSettingsUpdated }) {
   useEffect(() => { setForm(settings); }, [settings]);
   useEffect(() => {
     if (isSuperAdmin) {
-      getUserRolesList().then(setUsers).catch(() => {});
+      getUserRolesList().then(setUsers).catch((err) => toast.error(err.message || 'Could not load user roles.'));
     }
-  }, [isSuperAdmin]);
+  }, [isSuperAdmin, toast]);
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -215,26 +215,31 @@ export function AdminSettings({ settings, onSettingsUpdated }) {
                       <td><strong>{u.full_name}</strong><div style={{ fontSize: '0.75rem', color: 'var(--slate-400)' }}>{u.email}</div></td>
                       <td>
                         <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                          {u.roles.map((r) => (
-                            <button
-                              key={r}
-                              type="button"
-                              className="badge badge-gold"
-                              title="Click to remove role"
-                              onClick={async () => {
-                                try {
-                                  await removeUserRole(u.id, r);
-                                  toast.info(`Removed ${r}`);
-                                  getUserRolesList().then(setUsers);
-                                } catch (err) {
-                                  toast.error(err.message || 'Could not remove role.');
-                                }
-                              }}
-                              style={{ cursor: 'pointer', border: 0 }}
-                            >
-                              {r} ×
-                            </button>
-                          ))}
+                          {u.roles.map((r) => {
+                            const isSelfSuperAdmin = u.id === user?.id && r === 'super_admin';
+                            return (
+                              <button
+                                key={r}
+                                type="button"
+                                className="badge badge-gold"
+                                disabled={isSelfSuperAdmin}
+                                title={isSelfSuperAdmin ? 'Cannot remove your own Super Admin role' : 'Click to remove role'}
+                                onClick={async () => {
+                                  if (isSelfSuperAdmin) return;
+                                  try {
+                                    await removeUserRole(u.id, r, user?.id);
+                                    toast.info(`Removed ${r}`);
+                                    getUserRolesList().then(setUsers);
+                                  } catch (err) {
+                                    toast.error(err.message || 'Could not remove role.');
+                                  }
+                                }}
+                                style={{ cursor: isSelfSuperAdmin ? 'not-allowed' : 'pointer', border: 0, opacity: isSelfSuperAdmin ? 0.7 : 1 }}
+                              >
+                                {r}{isSelfSuperAdmin ? '' : ' ×'}
+                              </button>
+                            );
+                          })}
                         </div>
                       </td>
                       <td>

@@ -20,7 +20,7 @@ export function calculateAge(dobString) {
   return age;
 }
 
-export function validateFile(file, { allowPdf = false, maxBytes = MAX_DOC_BYTES } = {}) {
+export function validateFile(file, { allowPdf = false, maxBytes } = {}) {
   if (!file) return { valid: true };
   const allowed = allowPdf ? ALLOWED_DOC_MIME : ALLOWED_IMAGE_MIME;
   if (!allowed.includes(file.type)) {
@@ -31,10 +31,11 @@ export function validateFile(file, { allowPdf = false, maxBytes = MAX_DOC_BYTES 
         : 'Unsupported image type. Allowed: JPG, JPEG, PNG, WEBP.',
     };
   }
-  if (file.size > maxBytes) {
+  const effectiveMaxBytes = maxBytes ?? (allowPdf ? MAX_DOC_BYTES : MAX_IMAGE_BYTES);
+  if (file.size > effectiveMaxBytes) {
     return {
       valid: false,
-      error: `File size exceeds ${(maxBytes / (1024 * 1024)).toFixed(0)} MB limit.`,
+      error: `File size exceeds ${(effectiveMaxBytes / (1024 * 1024)).toFixed(0)} MB limit.`,
     };
   }
   return { valid: true };

@@ -752,37 +752,6 @@
   background: #eef4ff;
 }
 
-/* Countdown */
-.countdown-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.countdown-box {
-  background: #eef4ff;
-  border: 1px solid #bfdbfe;
-  border-radius: var(--radius-md);
-  padding: 0.85rem 0.5rem;
-  text-align: center;
-}
-
-.countdown-num {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 800;
-  color: #0b2463;
-  line-height: 1;
-}
-
-.countdown-label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: #475569;
-  margin-top: 0.3rem;
-}
-
 /* Page Header Banner */
 .page-banner {
   background: linear-gradient(135deg, #1644b0 0%, #0b2463 100%);
@@ -1005,9 +974,6 @@
   .tabs-row::-webkit-scrollbar {
     display: none;
   }
-  .countdown-num {
-    font-size: 1.55rem;
-  }
   .tpl-footer {
     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
@@ -1058,22 +1024,6 @@
   .data-table td {
     padding: 0.62rem 0.65rem;
     font-size: 0.8rem;
-  }
-}
-
-@media (max-width: 520px) {
-  .countdown-grid {
-    gap: 0.45rem;
-  }
-  .countdown-box {
-    padding: 0.65rem 0.25rem;
-  }
-  .countdown-num {
-    font-size: 1.4rem;
-  }
-  .countdown-label {
-    font-size: 0.62rem;
-    letter-spacing: 0.06em;
   }
 }
 

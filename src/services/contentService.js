@@ -116,16 +116,19 @@ export async function saveAnnouncement(item) {
       db.announcements.unshift({ ...item, id: `an-${Date.now()}`, published_at: new Date().toISOString() });
     }
     saveDemoDb(db);
+    invalidateCache('content:');
     return item;
   }
   if (item.id) {
     const { id, ...clean } = item;
     const { data, error } = await supabase.from('announcements').update(clean).eq('id', id).select().single();
     if (error) throw error;
+    invalidateCache('content:');
     return data;
   }
   const { data, error } = await supabase.from('announcements').insert(item).select().single();
   if (error) throw error;
+  invalidateCache('content:');
   return data;
 }
 
@@ -134,10 +137,12 @@ export async function deleteAnnouncement(id) {
     const db = getDemoDb();
     db.announcements = db.announcements.filter((a) => a.id !== id);
     saveDemoDb(db);
+    invalidateCache('content:');
     return;
   }
   const { error } = await supabase.from('announcements').delete().eq('id', id);
   if (error) throw error;
+  invalidateCache('content:');
 }
 
 export async function getGallery({ includeUnpublished = false } = {}) {

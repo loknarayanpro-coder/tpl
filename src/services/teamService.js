@@ -24,11 +24,12 @@ export async function getTeams({ includeUnpublished = false } = {}) {
     let query = supabase.from('teams').select('*').order('name');
     if (!includeUnpublished) query = query.eq('is_published', true);
 
-    const [{ data: teams, error }, { data: pubPlayers }] = await Promise.all([
+    const [{ data: teams, error }, { data: pubPlayers, error: pErr }] = await Promise.all([
       query,
       supabase.from('v_public_players').select('id, full_name, current_team_id'),
     ]);
     if (error) throw error;
+    if (pErr) throw pErr;
 
     const countMap = {};
     const nameMap = {};
@@ -82,7 +83,7 @@ export async function getTeamDetailBySlug(slug) {
   if (error) throw error;
   if (!team) return null;
 
-  const [{ data: squad }, { data: matches }, { data: aucRows }] = await Promise.all([
+  const [squadRes, matchesRes, aucRes] = await Promise.all([
     supabase.from('v_public_players').select('*').eq('current_team_id', team.id).order('full_name'),
     supabase
       .from('matches')
@@ -95,6 +96,11 @@ export async function getTeamDetailBySlug(slug) {
       .eq('team_id', team.id)
       .eq('is_published', true),
   ]);
+  const subErr = squadRes.error || matchesRes.error || aucRes.error;
+  if (subErr) throw subErr;
+  const squad = squadRes.data;
+  const matches = matchesRes.data;
+  const aucRows = aucRes.data;
 
   const aucMap = Object.fromEntries(
     (aucRows || [])

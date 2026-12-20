@@ -1,8 +1,29 @@
 {
   "rewrites": [
-    { "source": "/((?!sitemap\\.xml$|robots\\.txt$|favicon\\.ico$|favicon-.*\\.png$|apple-touch-icon\\.png$).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!assets/|images/|sitemap\\.xml$|robots\\.txt$|manifest\\.webmanifest$|favicon\\.ico$|favicon\\.svg$|favicon-.*\\.png$|apple-touch-icon\\.png$|tpl-logo\\.jpg$|tpl-loading\\.mp4$).*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/tpl-loading.mp4",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    },
     {
       "source": "/sitemap.xml",
       "headers": [

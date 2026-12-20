@@ -9,6 +9,10 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [passwordRecoveryPending, setPasswordRecoveryPending] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.hash.includes('type=recovery');
+  });
   const loadedUserIdRef = useRef(null);
   const [demoRole, setDemoRole] = useState(() => {
     try {
@@ -59,6 +63,11 @@ export function AuthProvider({ children }) {
 
     const { data: subscription } = supabase.auth.onAuthStateChange(async (event, session) => {
       const authUser = session?.user ?? null;
+      if (event === 'PASSWORD_RECOVERY') {
+        setPasswordRecoveryPending(true);
+      } else if (event === 'SIGNED_OUT') {
+        setPasswordRecoveryPending(false);
+      }
       setUser(authUser);
       await loadUserContext(authUser, { force: event === 'SIGNED_IN' || event === 'USER_UPDATED' });
       setLoading(false);
@@ -112,12 +121,17 @@ export function AuthProvider({ children }) {
   };
 
   const signOut = async () => {
+    setPasswordRecoveryPending(false);
     if (!supabase) {
       switchDemoRole('visitor');
       return;
     }
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+    loadedUserIdRef.current = null;
+    setUser(null);
+    setProfile(null);
+    setRoles([]);
   };
 
   const sendPasswordReset = async (email) => {
@@ -126,6 +140,14 @@ export function AuthProvider({ children }) {
       redirectTo: `${window.location.origin}/login`,
     });
     if (error) throw error;
+  };
+
+  const updatePassword = async (newPassword) => {
+    if (!supabase) throw new Error('Supabase is not configured.');
+    const { data, error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+    setPasswordRecoveryPending(false);
+    return data;
   };
 
   return (
@@ -148,6 +170,9 @@ export function AuthProvider({ children }) {
         signUp,
         signOut,
         sendPasswordReset,
+        updatePassword,
+        passwordRecoveryPending,
+        clearPasswordRecovery: () => setPasswordRecoveryPending(false),
         demoRole,
         switchDemoRole,
       }}

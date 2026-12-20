@@ -48,6 +48,15 @@ export function AdminContent({ settings, onSettingsUpdated }) {
     }
   }, [newsImagePreview]);
 
+  useEffect(() => {
+    if (!lightboxImage) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLightboxImage(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxImage]);
+
   const clearNewsImage = () => {
     if (newsImagePreview.startsWith('blob:')) {
       URL.revokeObjectURL(newsImagePreview);
@@ -775,7 +784,7 @@ export function AdminContent({ settings, onSettingsUpdated }) {
       )}
 
       {lightboxImage && (
-        <div className="modal-backdrop" onClick={() => setLightboxImage(null)}>
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={lightboxImage.title} onClick={() => setLightboxImage(null)}>
           <div className="modal-panel" style={{ maxWidth: 820, width: '94vw' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
               <h3 style={{ margin: 0, fontSize: '1.05rem' }}>{lightboxImage.title}</h3>

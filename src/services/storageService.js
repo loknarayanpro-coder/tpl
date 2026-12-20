@@ -1,5 +1,7 @@
 import { supabase, isSupabaseConfigured } from '../db/supabaseClient';
-import { validateFile } from '../utils/validators';
+import { validateFile, MAX_IMAGE_BYTES, MAX_DOC_BYTES } from '../utils/validators';
+
+const FIVE_MB_BUCKETS = new Set(['player-photos', 'team-assets', 'news-media', 'sponsor-logos']);
 
 export function getPublicStorageUrl(bucket, path) {
   if (!path) return '';
@@ -19,7 +21,8 @@ export async function getSignedStorageUrl(bucket, path, expiresIn = 300) {
 }
 
 export async function uploadFileToBucket(bucket, file, prefix = 'uploads', { allowPdf = false } = {}) {
-  const check = validateFile(file, { allowPdf });
+  const maxBytes = FIVE_MB_BUCKETS.has(bucket) ? MAX_IMAGE_BYTES : MAX_DOC_BYTES;
+  const check = validateFile(file, { allowPdf, maxBytes });
   if (!check.valid) throw new Error(check.error);
 
   if (!isSupabaseConfigured || !supabase) {

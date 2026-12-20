@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, Trash2, Save } from 'lucide-react';
 import { usePageMeta } from '../../utils/seo';
@@ -174,6 +174,33 @@ export function AdminScorecard() {
     }
   };
 
+  const matchSquad = useMemo(() => {
+    if (!matchMeta) return players;
+    const list = players.filter(
+      (p) => p.current_team_id === matchMeta.team_a_id || p.current_team_id === matchMeta.team_b_id
+    );
+    return list.length > 0 ? list : players;
+  }, [players, matchMeta]);
+
+  const battingSquad = useMemo(() => {
+    if (!innState.batting_team_id) return matchSquad;
+    const list = players.filter((p) => p.current_team_id === innState.batting_team_id);
+    return list.length > 0 ? list : matchSquad;
+  }, [players, innState.batting_team_id, matchSquad]);
+
+  const bowlingSquad = useMemo(() => {
+    if (!innState.bowling_team_id) return matchSquad;
+    const list = players.filter((p) => p.current_team_id === innState.bowling_team_id);
+    return list.length > 0 ? list : matchSquad;
+  }, [players, innState.bowling_team_id, matchSquad]);
+
+  const updateRowField = (section, idx, field, value) => {
+    setInnState((prev) => ({
+      ...prev,
+      [section]: prev[section].map((item, i) => (i === idx ? { ...item, [field]: value } : item)),
+    }));
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div className="section-header" style={{ marginBottom: 0 }}>
@@ -221,7 +248,7 @@ export function AdminScorecard() {
                 <label className="form-label">Player of the Match</label>
                 <select className="form-control" value={matchMeta.player_of_match_id || ''} onChange={(e) => setMatchMeta({ ...matchMeta, player_of_match_id: e.target.value || null })}>
                   <option value="">Not Selected</option>
-                  {players.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
+                  {matchSquad.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
                 </select>
               </div>
               <label className="form-group full" style={{ flexDirection: 'row', alignItems: 'center', gap: '0.5rem' }}>
@@ -292,7 +319,7 @@ export function AdminScorecard() {
                   onClick={() =>
                     setInnState({
                       ...innState,
-                      battingRows: [...innState.battingRows, { player_id: players[0]?.id || '', runs: 0, balls: 0, fours: 0, sixes: 0, dismissal_type: 'not_out', dismissal_text: 'not out' }],
+                      battingRows: [...innState.battingRows, { player_id: battingSquad[0]?.id || '', runs: 0, balls: 0, fours: 0, sixes: 0, dismissal_type: 'not_out', dismissal_text: 'not out' }],
                     })
                   }
                 >
@@ -301,31 +328,37 @@ export function AdminScorecard() {
               </div>
               {innState.battingRows.map((row, idx) => (
                 <div key={idx} className="scorecard-editor-row">
-                  <select className="form-control" value={row.player_id} onChange={(e) => { const c = [...innState.battingRows]; c[idx].player_id = e.target.value; setInnState({ ...innState, battingRows: c }); }}>
-                    {players.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
+                  <select className="form-control" value={row.player_id} onChange={(e) => updateRowField('battingRows', idx, 'player_id', e.target.value)}>
+                    {battingSquad.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
                   </select>
-                  <input type="number" min="0" className="form-control" placeholder="R" value={row.runs} onChange={(e) => { const c = [...innState.battingRows]; c[idx].runs = e.target.value; setInnState({ ...innState, battingRows: c }); }} />
-                  <input type="number" min="0" className="form-control" placeholder="B" value={row.balls} onChange={(e) => { const c = [...innState.battingRows]; c[idx].balls = e.target.value; setInnState({ ...innState, battingRows: c }); }} />
-                  <input type="number" min="0" className="form-control" placeholder="4s" value={row.fours} onChange={(e) => { const c = [...innState.battingRows]; c[idx].fours = e.target.value; setInnState({ ...innState, battingRows: c }); }} />
-                  <input type="number" min="0" className="form-control" placeholder="6s" value={row.sixes} onChange={(e) => { const c = [...innState.battingRows]; c[idx].sixes = e.target.value; setInnState({ ...innState, battingRows: c }); }} />
+                  <input type="number" min="0" className="form-control" placeholder="R" value={row.runs} onChange={(e) => updateRowField('battingRows', idx, 'runs', e.target.value)} />
+                  <input type="number" min="0" className="form-control" placeholder="B" value={row.balls} onChange={(e) => updateRowField('battingRows', idx, 'balls', e.target.value)} />
+                  <input type="number" min="0" className="form-control" placeholder="4s" value={row.fours} onChange={(e) => updateRowField('battingRows', idx, 'fours', e.target.value)} />
+                  <input type="number" min="0" className="form-control" placeholder="6s" value={row.sixes} onChange={(e) => updateRowField('battingRows', idx, 'sixes', e.target.value)} />
                   <select
                     className="form-control"
                     aria-label="Dismissal type"
                     value={row.dismissal_type || 'not_out'}
                     onChange={(e) => {
-                      const c = [...innState.battingRows];
-                      c[idx].dismissal_type = e.target.value;
-                      if (e.target.value === 'not_out' && (!c[idx].dismissal_text || c[idx].dismissal_text === 'out')) {
-                        c[idx].dismissal_text = 'not out';
-                      }
-                      setInnState({ ...innState, battingRows: c });
+                      const nextType = e.target.value;
+                      setInnState((prev) => ({
+                        ...prev,
+                        battingRows: prev.battingRows.map((item, i) => {
+                          if (i !== idx) return item;
+                          const nextText =
+                            nextType === 'not_out' && (!item.dismissal_text || item.dismissal_text === 'out')
+                              ? 'not out'
+                              : item.dismissal_text;
+                          return { ...item, dismissal_type: nextType, dismissal_text: nextText };
+                        }),
+                      }));
                     }}
                   >
                     {DISMISSAL_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
                     ))}
                   </select>
-                  <input className="form-control" placeholder="Dismissal detail (e.g. c Rahul b Surya)" value={row.dismissal_text} onChange={(e) => { const c = [...innState.battingRows]; c[idx].dismissal_text = e.target.value; setInnState({ ...innState, battingRows: c }); }} />
+                  <input className="form-control" placeholder="Dismissal detail (e.g. c Rahul b Surya)" value={row.dismissal_text} onChange={(e) => updateRowField('battingRows', idx, 'dismissal_text', e.target.value)} />
                   <button type="button" className="btn btn-danger btn-sm" onClick={() => setInnState({ ...innState, battingRows: innState.battingRows.filter((_, i) => i !== idx) })}><Trash2 size={14} /></button>
                 </div>
               ))}
@@ -341,7 +374,7 @@ export function AdminScorecard() {
                   onClick={() =>
                     setInnState({
                       ...innState,
-                      bowlingRows: [...innState.bowlingRows, { player_id: players[0]?.id || '', overs_decimal: 4.0, maidens: 0, runs_conceded: 0, wickets: 0 }],
+                      bowlingRows: [...innState.bowlingRows, { player_id: bowlingSquad[0]?.id || '', overs_decimal: 4.0, maidens: 0, runs_conceded: 0, wickets: 0 }],
                     })
                   }
                 >
@@ -350,13 +383,13 @@ export function AdminScorecard() {
               </div>
               {innState.bowlingRows.map((row, idx) => (
                 <div key={idx} className="scorecard-bowl-row">
-                  <select className="form-control" value={row.player_id} onChange={(e) => { const c = [...innState.bowlingRows]; c[idx].player_id = e.target.value; setInnState({ ...innState, bowlingRows: c }); }}>
-                    {players.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
+                  <select className="form-control" value={row.player_id} onChange={(e) => updateRowField('bowlingRows', idx, 'player_id', e.target.value)}>
+                    {bowlingSquad.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
                   </select>
-                  <input type="number" step="0.1" min="0" className="form-control" placeholder="O" value={row.overs_decimal} onChange={(e) => { const c = [...innState.bowlingRows]; c[idx].overs_decimal = e.target.value; setInnState({ ...innState, bowlingRows: c }); }} />
-                  <input type="number" min="0" className="form-control" placeholder="M" value={row.maidens} onChange={(e) => { const c = [...innState.bowlingRows]; c[idx].maidens = e.target.value; setInnState({ ...innState, bowlingRows: c }); }} />
-                  <input type="number" min="0" className="form-control" placeholder="R" value={row.runs_conceded} onChange={(e) => { const c = [...innState.bowlingRows]; c[idx].runs_conceded = e.target.value; setInnState({ ...innState, bowlingRows: c }); }} />
-                  <input type="number" min="0" className="form-control" placeholder="W" value={row.wickets} onChange={(e) => { const c = [...innState.bowlingRows]; c[idx].wickets = e.target.value; setInnState({ ...innState, bowlingRows: c }); }} />
+                  <input type="number" step="0.1" min="0" className="form-control" placeholder="O" value={row.overs_decimal} onChange={(e) => updateRowField('bowlingRows', idx, 'overs_decimal', e.target.value)} />
+                  <input type="number" min="0" className="form-control" placeholder="M" value={row.maidens} onChange={(e) => updateRowField('bowlingRows', idx, 'maidens', e.target.value)} />
+                  <input type="number" min="0" className="form-control" placeholder="R" value={row.runs_conceded} onChange={(e) => updateRowField('bowlingRows', idx, 'runs_conceded', e.target.value)} />
+                  <input type="number" min="0" className="form-control" placeholder="W" value={row.wickets} onChange={(e) => updateRowField('bowlingRows', idx, 'wickets', e.target.value)} />
                   <button type="button" className="btn btn-danger btn-sm" onClick={() => setInnState({ ...innState, bowlingRows: innState.bowlingRows.filter((_, i) => i !== idx) })}><Trash2 size={14} /></button>
                 </div>
               ))}
@@ -372,7 +405,7 @@ export function AdminScorecard() {
                   onClick={() =>
                     setInnState({
                       ...innState,
-                      fieldingRows: [...innState.fieldingRows, { player_id: players[0]?.id || '', catches: 1, run_outs: 0, stumpings: 0 }],
+                      fieldingRows: [...innState.fieldingRows, { player_id: bowlingSquad[0]?.id || '', catches: 1, run_outs: 0, stumpings: 0 }],
                     })
                   }
                 >
@@ -381,12 +414,12 @@ export function AdminScorecard() {
               </div>
               {innState.fieldingRows.map((row, idx) => (
                 <div key={idx} className="scorecard-field-row">
-                  <select className="form-control" value={row.player_id} onChange={(e) => { const c = [...innState.fieldingRows]; c[idx].player_id = e.target.value; setInnState({ ...innState, fieldingRows: c }); }}>
-                    {players.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
+                  <select className="form-control" value={row.player_id} onChange={(e) => updateRowField('fieldingRows', idx, 'player_id', e.target.value)}>
+                    {bowlingSquad.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
                   </select>
-                  <input type="number" min="0" className="form-control" title="Catches" placeholder="Ct" value={row.catches} onChange={(e) => { const c = [...innState.fieldingRows]; c[idx].catches = e.target.value; setInnState({ ...innState, fieldingRows: c }); }} />
-                  <input type="number" min="0" className="form-control" title="Run Outs" placeholder="RO" value={row.run_outs} onChange={(e) => { const c = [...innState.fieldingRows]; c[idx].run_outs = e.target.value; setInnState({ ...innState, fieldingRows: c }); }} />
-                  <input type="number" min="0" className="form-control" title="Stumpings" placeholder="St" value={row.stumpings} onChange={(e) => { const c = [...innState.fieldingRows]; c[idx].stumpings = e.target.value; setInnState({ ...innState, fieldingRows: c }); }} />
+                  <input type="number" min="0" className="form-control" title="Catches" placeholder="Ct" value={row.catches} onChange={(e) => updateRowField('fieldingRows', idx, 'catches', e.target.value)} />
+                  <input type="number" min="0" className="form-control" title="Run Outs" placeholder="RO" value={row.run_outs} onChange={(e) => updateRowField('fieldingRows', idx, 'run_outs', e.target.value)} />
+                  <input type="number" min="0" className="form-control" title="Stumpings" placeholder="St" value={row.stumpings} onChange={(e) => updateRowField('fieldingRows', idx, 'stumpings', e.target.value)} />
                   <button type="button" className="btn btn-danger btn-sm" onClick={() => setInnState({ ...innState, fieldingRows: innState.fieldingRows.filter((_, i) => i !== idx) })}><Trash2 size={14} /></button>
                 </div>
               ))}

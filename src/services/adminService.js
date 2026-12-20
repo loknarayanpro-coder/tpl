@@ -30,22 +30,29 @@ export async function getAdminOverviewStats() {
     };
   }
 
-  const [{ data: players }, { data: teams }, { data: auction }, { data: matches }] = await Promise.all([
+  const [playersRes, teamsRes, auctionRes, matchesRes] = await Promise.all([
     supabase.from('players').select('application_status'),
     supabase.from('teams').select('id'),
     supabase.from('auction_results').select('status'),
     supabase.from('matches').select('status'),
   ]);
+  const firstErr = playersRes.error || teamsRes.error || auctionRes.error || matchesRes.error;
+  if (firstErr) throw firstErr;
+
+  const players = playersRes.data || [];
+  const teams = teamsRes.data || [];
+  const auction = auctionRes.data || [];
+  const matches = matchesRes.data || [];
 
   return {
-    totalRegistrations: (players || []).length,
-    pendingApplications: (players || []).filter((p) => p.application_status === 'pending').length,
-    approvedPlayers: (players || []).filter((p) => p.application_status === 'approved').length,
-    rejectedPlayers: (players || []).filter((p) => p.application_status === 'rejected').length,
-    teamCount: (teams || []).length,
-    auctionSoldCount: (auction || []).filter((a) => a.status === 'sold').length,
-    upcomingMatches: (matches || []).filter((m) => m.status === 'upcoming').length,
-    completedMatches: (matches || []).filter((m) => m.status === 'completed').length,
+    totalRegistrations: players.length,
+    pendingApplications: players.filter((p) => p.application_status === 'pending').length,
+    approvedPlayers: players.filter((p) => p.application_status === 'approved').length,
+    rejectedPlayers: players.filter((p) => p.application_status === 'rejected').length,
+    teamCount: teams.length,
+    auctionSoldCount: auction.filter((a) => a.status === 'sold').length,
+    upcomingMatches: matches.filter((m) => m.status === 'upcoming').length,
+    completedMatches: matches.filter((m) => m.status === 'completed').length,
   };
   }, 60000);
 }
@@ -53,13 +60,17 @@ export async function getAdminOverviewStats() {
 export async function getUserRolesList() {
   return cachedFetch('admin:roles', async () => {
   if (!isSupabaseConfigured || !supabase) return [];
-  const [{ data: profiles }, { data: roles }] = await Promise.all([
+  const [profilesRes, rolesRes] = await Promise.all([
     supabase.from('profiles').select('*').order('created_at', { ascending: false }),
     supabase.from('user_roles').select('*'),
   ]);
-  return (profiles || []).map((p) => ({
+  if (profilesRes.error) throw profilesRes.error;
+  if (rolesRes.error) throw rolesRes.error;
+  const profiles = profilesRes.data || [];
+  const roles = rolesRes.data || [];
+  return profiles.map((p) => ({
     ...p,
-    roles: (roles || []).filter((r) => r.user_id === p.id).map((r) => r.role),
+    roles: roles.filter((r) => r.user_id === p.id).map((r) => r.role),
   }));
   }, 60000);
 }
@@ -73,14 +84,23 @@ export async function assignUserRole(userId, role) {
     p_entity_table: 'user_roles',
     p_entity_id: userId,
     p_details: { role },
-  });
+  }).catch(() => {});
   invalidateCache('admin:');
 }
 
-export async function removeUserRole(userId, role) {
+export async function removeUserRole(userId, role, currentUserId = null) {
   if (!isSupabaseConfigured || !supabase) throw new Error('Requires live Supabase connection.');
+  if (currentUserId && userId === currentUserId && role === 'super_admin') {
+    throw new Error('You cannot remove your own super_admin role.');
+  }
   const { error } = await supabase.from('user_roles').delete().eq('user_id', userId).eq('role', role);
   if (error) throw error;
+  await supabase.rpc('log_audit_event', {
+    p_action: 'REMOVE_ROLE',
+    p_entity_table: 'user_roles',
+    p_entity_id: userId,
+    p_details: { role },
+  }).catch(() => {});
   invalidateCache('admin:');
 }
 

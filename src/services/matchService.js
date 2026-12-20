@@ -103,13 +103,36 @@ export async function getMatchScorecard(matchId) {
   if (error) throw error;
   if (!match) return null;
 
-  const [{ data: inningsRows }, { data: battingRows }, { data: bowlingRows }, { data: fieldingRows }, { data: pubPlayers }] = await Promise.all([
+  const [innRes, batRes, bowlRes, fldRes] = await Promise.all([
     supabase.from('innings').select('*').eq('match_id', matchId).order('innings_number'),
     supabase.from('batting_scorecards').select('*').eq('match_id', matchId).order('batting_position'),
     supabase.from('bowling_scorecards').select('*').eq('match_id', matchId).order('bowling_order'),
     supabase.from('fielding_statistics').select('*').eq('match_id', matchId),
-    supabase.from('v_public_players').select('id, full_name, player_code, playing_role'),
   ]);
+  const scErr = innRes.error || batRes.error || bowlRes.error || fldRes.error;
+  if (scErr) throw scErr;
+
+  const inningsRows = innRes.data || [];
+  const battingRows = batRes.data || [];
+  const bowlingRows = bowlRes.data || [];
+  const fieldingRows = fldRes.data || [];
+
+  const neededPlayerIds = Array.from(new Set([
+    match.player_of_match_id,
+    ...battingRows.map((b) => b.player_id),
+    ...bowlingRows.map((bw) => bw.player_id),
+    ...fieldingRows.map((f) => f.player_id),
+  ].filter(Boolean)));
+
+  let pubPlayers = [];
+  if (neededPlayerIds.length > 0) {
+    const { data: pData, error: pErr } = await supabase
+      .from('v_public_players')
+      .select('id, full_name, player_code, playing_role')
+      .in('id', neededPlayerIds);
+    if (pErr) throw pErr;
+    pubPlayers = pData || [];
+  }
 
   const pMap = Object.fromEntries((pubPlayers || []).map((p) => [p.id, p]));
   const teamsById = {
@@ -375,7 +398,8 @@ export async function saveInningsScorecard({
     .single();
   if (innErr) throw innErr;
 
-  await supabase.from('batting_scorecards').delete().eq('innings_id', inn.id);
+  const { error: delBatErr } = await supabase.from('batting_scorecards').delete().eq('innings_id', inn.id);
+  if (delBatErr) throw delBatErr;
   if (battingRows.length > 0) {
     const batPayload = battingRows.map((b, idx) => ({
       innings_id: inn.id,
@@ -394,7 +418,8 @@ export async function saveInningsScorecard({
     if (error) throw error;
   }
 
-  await supabase.from('bowling_scorecards').delete().eq('innings_id', inn.id);
+  const { error: delBowlErr } = await supabase.from('bowling_scorecards').delete().eq('innings_id', inn.id);
+  if (delBowlErr) throw delBowlErr;
   if (bowlingRows.length > 0) {
     const bowlPayload = bowlingRows.map((bw, idx) => ({
       innings_id: inn.id,
@@ -414,7 +439,8 @@ export async function saveInningsScorecard({
   }
 
   if (fieldingRows.length > 0) {
-    await supabase.from('fielding_statistics').delete().eq('innings_id', inn.id);
+    const { error: delFldErr } = await supabase.from('fielding_statistics').delete().eq('innings_id', inn.id);
+    if (delFldErr) throw delFldErr;
     const fldPayload = fieldingRows.map((f) => ({
       match_id: matchId,
       innings_id: inn.id,

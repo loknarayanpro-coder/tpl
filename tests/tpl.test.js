@@ -14,9 +14,14 @@ import {
 import {
   validateRegistrationForm,
   validateContactForm,
+  validateFile,
   sanitizeExternalUrl,
   getSafeVideoEmbedUrl,
+  MAX_IMAGE_BYTES,
+  MAX_DOC_BYTES,
 } from '../src/utils/validators.js';
+
+import { formatCurrencyINR, formatTime12h, slugify } from '../src/utils/formatters.js';
 
 import { cachedFetch, invalidateCache } from '../src/utils/fastCache.js';
 import { isDemoModeActive } from '../src/db/demoStore.js';
@@ -125,4 +130,27 @@ test('fastCache caches, deduplicates in-flight fetches, and invalidates by prefi
 
 test('demo mode defaults to disabled when explicitly unset', () => {
   assert.equal(isDemoModeActive(), false);
+});
+
+test('validateFile enforces 5MB image cap, 10MB doc cap, and safe MIME types', () => {
+  const okImg = { type: 'image/png', size: MAX_IMAGE_BYTES };
+  const tooBigImg = { type: 'image/jpeg', size: MAX_IMAGE_BYTES + 1 };
+  const badExe = { type: 'application/x-msdownload', size: 1024 };
+  const okPdf = { type: 'application/pdf', size: MAX_DOC_BYTES };
+  const tooBigPdf = { type: 'application/pdf', size: MAX_DOC_BYTES + 1 };
+
+  assert.equal(validateFile(okImg, { allowPdf: false }).valid, true);
+  assert.equal(validateFile(tooBigImg, { allowPdf: false }).valid, false);
+  assert.equal(validateFile(badExe, { allowPdf: true }).valid, false);
+  assert.equal(validateFile({ type: 'image/webp', size: 1024 }, { allowPdf: true }).valid, false);
+  assert.equal(validateFile(okPdf, { allowPdf: true }).valid, true);
+  assert.equal(validateFile(tooBigPdf, { allowPdf: true }).valid, false);
+});
+
+test('URL sanitizer rejects dangerous protocols and formatters behave safely', () => {
+  assert.equal(sanitizeExternalUrl('data:text/html,<script>alert(1)</script>'), '');
+  assert.equal(sanitizeExternalUrl('vbscript:msgbox(1)'), '');
+  assert.equal(slugify('  TPL Season 2 — Auction!  '), 'tpl-season-2-auction');
+  assert.equal(formatTime12h('19:30:00'), '7:30 PM IST');
+  assert.equal(formatCurrencyINR('bad'), '—');
 });

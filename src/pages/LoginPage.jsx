@@ -8,7 +8,7 @@ import { isSupabaseConfigured } from '../db/supabaseClient';
 
 export function LoginPage() {
   usePageMeta('Admin & Staff Login', 'Authorized sign in for Tirupati Premier League administrators and match scorers.', { noIndex: true });
-  const { signIn, sendPasswordReset, user } = useAuth();
+  const { signIn, sendPasswordReset, updatePassword, passwordRecoveryPending, clearPasswordRecovery, user } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -17,8 +17,111 @@ export function LoginPage() {
   const [mode, setMode] = useState('signin'); // signin | reset
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  if (passwordRecoveryPending && isSupabaseConfigured) {
+    const handleUpdatePassword = async (e) => {
+      e.preventDefault();
+      if (password.length < 8) {
+        toast.error('New password must be at least 8 characters long.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        toast.error('Passwords do not match.');
+        return;
+      }
+      setBusy(true);
+      try {
+        await updatePassword(password);
+        setPassword('');
+        setConfirmPassword('');
+        toast.success('Password updated successfully.');
+        navigate(from, { replace: true });
+      } catch (err) {
+        toast.error(err.message || 'Could not update password.');
+      } finally {
+        setBusy(false);
+      }
+    };
+
+    return (
+      <div className="container page-section">
+        <div className="tpl-card tpl-card-gold" style={{ maxWidth: 460, margin: '1.25rem auto', padding: 'clamp(1.25rem, 4vw, 2rem)' }}>
+          <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
+            <Lock size={34} color="var(--gold-400)" style={{ margin: '0 auto 0.5rem' }} />
+            <h1 style={{ margin: 0, fontSize: 'clamp(1.55rem, 5vw, 1.9rem)' }}>Set New Password</h1>
+            <p style={{ color: 'var(--slate-400)', fontSize: '0.86rem', margin: '0.35rem 0 0' }}>
+              Enter a strong new password (at least 8 characters) for your TPL account.
+            </p>
+          </div>
+          <form onSubmit={handleUpdatePassword} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+            <div className="form-group">
+              <label className="form-label" htmlFor="recovery-password">New Password</label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  id="recovery-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  className="form-control"
+                  style={{ width: '100%', paddingRight: '2.75rem', fontSize: '16px' }}
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: 6,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 0,
+                    padding: '0.45rem',
+                    cursor: 'pointer',
+                    color: 'var(--slate-400)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="recovery-confirm">Confirm New Password</label>
+              <input
+                id="recovery-confirm"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                className="form-control"
+                style={{ fontSize: '16px' }}
+                required
+                minLength={8}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn btn-gold" disabled={busy} style={{ width: '100%' }}>
+              {busy ? 'Updating...' : 'Update Password'}
+            </button>
+            <button
+              type="button"
+              onClick={clearPasswordRecovery}
+              style={{ background: 'none', border: 0, color: 'var(--slate-300)', cursor: 'pointer', fontWeight: 600, fontSize: '0.84rem' }}
+            >
+              Cancel & Continue Signed In
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   if (user && isSupabaseConfigured) {
     return (
