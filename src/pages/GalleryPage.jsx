@@ -5,7 +5,7 @@ import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { CardSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { getGallery } from '../services/contentService';
-import { getSafeVideoEmbedUrl } from '../utils/validators';
+import { getSafeVideoEmbedUrl, sanitizeMediaUrl } from '../utils/validators';
 import { YOUTUBE_URL, INSTAGRAM_URL } from '../db/season1Data';
 import { SocialBadgeIcon } from '../components/common/SocialIcons';
 
@@ -76,6 +76,7 @@ export function GalleryPage() {
           <div className="grid grid-3">
             {filtered.map((item) => {
               const embedUrl = item.media_type === 'video' ? getSafeVideoEmbedUrl(item.media_url) : null;
+              const safeImageUrl = item.media_type === 'image' ? sanitizeMediaUrl(item.media_url) : '';
               return (
                 <div key={item.id} className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                   {item.media_type === 'video' && embedUrl ? (
@@ -88,14 +89,14 @@ export function GalleryPage() {
                         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
                       />
                     </div>
-                  ) : item.media_url ? (
+                  ) : safeImageUrl ? (
                     <button
                       type="button"
-                      onClick={() => setLightbox(item)}
+                      onClick={() => setLightbox({ ...item, media_url: safeImageUrl })}
                       style={{ border: 0, padding: 0, background: 'none', cursor: 'pointer', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}
                     >
                       <img
-                        src={item.media_url}
+                        src={safeImageUrl}
                         alt={item.title}
                         style={{
                           width: '100%',

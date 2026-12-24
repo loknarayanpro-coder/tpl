@@ -7,6 +7,7 @@ import { PageSkeleton } from '../components/common/LoadingSkeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { getNewsBySlug } from '../services/contentService';
 import { formatDate } from '../utils/formatters';
+import { sanitizeMediaUrl } from '../utils/validators';
 
 export function NewsDetailPage() {
   const { slug } = useParams();
@@ -48,8 +49,8 @@ export function NewsDetailPage() {
 
       <section className="container page-section">
         <article className="tpl-card" style={{ maxWidth: 860, margin: '0 auto' }}>
-          {article.image_url && (
-            <img src={article.image_url} alt={article.title} style={{ width: '100%', maxHeight: 420, objectFit: 'cover', borderRadius: 'var(--radius-md)', marginBottom: '1.5rem' }} />
+          {sanitizeMediaUrl(article.image_url) && (
+            <img src={sanitizeMediaUrl(article.image_url)} alt={article.title} style={{ width: '100%', maxHeight: 420, objectFit: 'cover', borderRadius: 'var(--radius-md)', marginBottom: '1.5rem' }} />
           )}
           <div style={{ whiteSpace: 'pre-line', color: 'var(--slate-200)', fontSize: '1.02rem', lineHeight: 1.8 }}>
             {article.content}

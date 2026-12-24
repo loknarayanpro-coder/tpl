@@ -94,21 +94,64 @@ export function validateRegistrationForm(data) {
   };
 }
 
+export function sanitizeTextInput(value, maxLength = 500, { multiline = false } = {}) {
+  const raw = String(value ?? '');
+  let cleaned = '';
+  for (let i = 0; i < raw.length; i += 1) {
+    const code = raw.charCodeAt(i);
+    if (code === 127 || (code < 32 && !(multiline && (code === 10 || code === 13 || code === 9)))) {
+      continue;
+    }
+    cleaned += raw[i];
+  }
+  return cleaned.trim().slice(0, maxLength);
+}
+
+export function sanitizeEmail(email) {
+  const cleaned = sanitizeTextInput(email, 180).toLowerCase();
+  if (!cleaned || /[?&#\s]/.test(cleaned)) return '';
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned) ? cleaned : '';
+}
+
 export function validateContactForm(data) {
   const errors = {};
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!data.name || data.name.trim().length < 2) errors.name = 'Name is required.';
-  if (!emailRegex.test(String(data.email || '').trim())) errors.email = 'Valid email is required.';
-  if (!data.subject || data.subject.trim().length < 3) errors.subject = 'Subject is required.';
-  if (!data.message || data.message.trim().length < 10) errors.message = 'Message must be at least 10 characters.';
+  const name = sanitizeTextInput(data.name, 120);
+  const email = sanitizeEmail(data.email);
+  const subject = sanitizeTextInput(data.subject, 160);
+  const message = sanitizeTextInput(data.message, 3000, { multiline: true });
+
+  if (!name || name.length < 2) errors.name = 'Name is required (2-120 characters).';
+  if (!email) errors.email = 'Valid email is required.';
+  if (!subject || subject.length < 3) errors.subject = 'Subject is required (3-160 characters).';
+  if (!message || message.length < 10) errors.message = 'Message must be between 10 and 3000 characters.';
   return { valid: Object.keys(errors).length === 0, errors };
 }
 
 export function sanitizeExternalUrl(url) {
   if (!url) return '';
   try {
-    const parsed = new URL(url);
+    const parsed = new URL(String(url).trim());
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+export function sanitizeMediaUrl(url) {
+  const raw = sanitizeTextInput(url, 2000);
+  if (!raw) return '';
+  if (raw.startsWith('/') && !raw.startsWith('//')) {
+    return raw;
+  }
+  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(raw)) {
+    return raw;
+  }
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'blob:') {
       return parsed.toString();
     }
     return '';

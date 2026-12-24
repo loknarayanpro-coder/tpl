@@ -15,7 +15,10 @@ import {
   validateRegistrationForm,
   validateContactForm,
   validateFile,
+  sanitizeTextInput,
+  sanitizeEmail,
   sanitizeExternalUrl,
+  sanitizeMediaUrl,
   getSafeVideoEmbedUrl,
   MAX_IMAGE_BYTES,
   MAX_DOC_BYTES,
@@ -153,4 +156,15 @@ test('URL sanitizer rejects dangerous protocols and formatters behave safely', (
   assert.equal(slugify('  TPL Season 2 — Auction!  '), 'tpl-season-2-auction');
   assert.equal(formatTime12h('19:30:00'), '7:30 PM IST');
   assert.equal(formatCurrencyINR('bad'), '—');
+});
+
+test('XSS, email, text, and media URL sanitizers block unsafe payloads', () => {
+  assert.equal(sanitizeTextInput("  Hello\u0000World\u0007  ", 20), 'HelloWorld');
+  assert.equal(sanitizeEmail('User@Example.COM '), 'user@example.com');
+  assert.equal(sanitizeEmail('attacker@evil.com?bcc=victim@tpl.com'), '');
+  assert.equal(sanitizeMediaUrl('/images/tpl-logo.jpg'), '/images/tpl-logo.jpg');
+  assert.equal(sanitizeMediaUrl('//evil.example/hijack.png'), '');
+  assert.equal(sanitizeMediaUrl('javascript:alert(1)'), '');
+  assert.equal(sanitizeMediaUrl('data:image/svg+xml;base64,PHN2Zz4='), '');
+  assert.equal(sanitizeMediaUrl('data:image/png;base64,iVBORw0KGgo='), 'data:image/png;base64,iVBORw0KGgo=');
 });

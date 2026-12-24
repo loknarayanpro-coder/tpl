@@ -20,6 +20,8 @@ export function LoginPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
 
   if (passwordRecoveryPending && isSupabaseConfigured) {
     const handleUpdatePassword = async (e) => {
@@ -147,18 +149,35 @@ export function LoginPage() {
       toast.info('Supabase is not configured. Use the Demo Preview Role Switcher in the top banner to test Admin/Scorer dashboards.');
       return;
     }
+    const now = Date.now();
+    if (now < cooldownUntil) {
+      const waitSec = Math.ceil((cooldownUntil - now) / 1000);
+      toast.error(`Too many attempts. Please wait ${waitSec}s before trying again.`);
+      return;
+    }
     setBusy(true);
     try {
       if (mode === 'signin') {
         await signIn(email.trim(), password);
+        setFailedAttempts(0);
+        setCooldownUntil(0);
         toast.success('Signed in successfully.');
         navigate(from, { replace: true });
       } else {
         await sendPasswordReset(email.trim());
-        toast.success('Password reset email sent.');
+        setCooldownUntil(Date.now() + 30000);
+        toast.success('If an account exists for that email, a password reset link has been sent.');
         setMode('signin');
       }
     } catch (err) {
+      if (mode === 'signin') {
+        const nextAttempts = failedAttempts + 1;
+        setFailedAttempts(nextAttempts);
+        if (nextAttempts >= 5) {
+          setCooldownUntil(Date.now() + 30000);
+          setFailedAttempts(0);
+        }
+      }
       toast.error(err.message || 'Authentication failed.');
     } finally {
       setBusy(false);

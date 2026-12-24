@@ -8,6 +8,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { getNews, getAnnouncements } from '../services/contentService';
 import { OfficialAnnouncementLetter } from '../components/common/OfficialAnnouncementLetter';
 import { formatDate } from '../utils/formatters';
+import { sanitizeMediaUrl } from '../utils/validators';
 
 const CATEGORIES = ['All', 'Tournament', 'Registration', 'Auction', 'Team', 'Match Report', 'Player Achievement'];
 
@@ -83,10 +84,12 @@ export function NewsPage() {
             <CardSkeleton count={6} />
           ) : filtered.length > 0 ? (
             <div className="grid grid-3">
-              {filtered.map((item) => (
+              {filtered.map((item) => {
+                const safeImg = sanitizeMediaUrl(item.image_url);
+                return (
                 <Link key={item.id} to={`/news/${item.slug}`} className="tpl-card tpl-card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                  {item.image_url && (
-                    <img src={item.image_url} alt={item.title} style={{ width: '100%', height: 170, objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} loading="lazy" />
+                  {safeImg && (
+                    <img src={safeImg} alt={item.title} style={{ width: '100%', height: 170, objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} loading="lazy" />
                   )}
                   <span className="badge badge-blue" style={{ alignSelf: 'flex-start' }}>{item.category}</span>
                   <h3 style={{ margin: '0.15rem 0', fontSize: '1.25rem' }}>{item.title}</h3>
@@ -95,7 +98,8 @@ export function NewsPage() {
                     {formatDate(item.published_at)} • {item.author_name}
                   </div>
                 </Link>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <EmptyState icon={Newspaper} title="No Articles Published" description="Official news articles in this category will appear here." />

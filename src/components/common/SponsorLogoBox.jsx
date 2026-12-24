@@ -1,5 +1,6 @@
 import React from 'react';
 import { Award } from 'lucide-react';
+import { sanitizeMediaUrl } from '../../utils/validators';
 
 const DARK_SPONSOR_NAMES = [
   'aarunya',
@@ -18,8 +19,9 @@ export function isDarkSponsorLogo(sponsor) {
 
 export function SponsorLogoBox({ sponsor, height = 68, width = '100%' }) {
   const dark = isDarkSponsorLogo(sponsor);
+  const safeLogoUrl = sanitizeMediaUrl(sponsor?.logo_url);
 
-  if (!sponsor?.logo_url) {
+  if (!safeLogoUrl) {
     return (
       <div
         style={{
@@ -55,7 +57,7 @@ export function SponsorLogoBox({ sponsor, height = 68, width = '100%' }) {
       }}
     >
       <img
-        src={sponsor.logo_url}
+        src={safeLogoUrl}
         alt={`${sponsor.name} logo`}
         loading="lazy"
         style={{

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Phone, Mail, ShieldCheck } from 'lucide-react';
+import { sanitizeEmail, sanitizeMediaUrl } from '../../utils/validators';
 
 function getInitials(name = '') {
   return String(name)
@@ -13,15 +14,18 @@ function getInitials(name = '') {
 export function OrganiserCard({ member }) {
   if (!member) return null;
   const initials = getInitials(member.name);
-  const telHref = member.phone ? `tel:${String(member.phone).replace(/[^+\d]/g, '')}` : null;
-  const mailHref = member.email ? `mailto:${String(member.email).trim()}` : null;
+  const safePhotoUrl = sanitizeMediaUrl(member.photo_url);
+  const safeEmail = sanitizeEmail(member.email);
+  const cleanPhone = String(member.phone || '').replace(/[^+\d]/g, '');
+  const telHref = cleanPhone ? `tel:${cleanPhone}` : null;
+  const mailHref = safeEmail ? `mailto:${safeEmail}` : null;
 
   return (
     <div className="tpl-card tpl-card-hover organiser-card">
       <div className="organiser-portrait">
-        {member.photo_url ? (
+        {safePhotoUrl ? (
           <img
-            src={member.photo_url}
+            src={safePhotoUrl}
             alt={member.name}
             loading="lazy"
           />

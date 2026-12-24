@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { TplLogo } from '../../assets/tplLogo';
-import { sanitizeExternalUrl } from '../../utils/validators';
+import { sanitizeExternalUrl, sanitizeEmail } from '../../utils/validators';
 import { SocialBadgeIcon } from '../common/SocialIcons';
 import {
   OFFICIAL_CONTACT_EMAIL,
@@ -25,7 +25,7 @@ export function Footer({ settings }) {
     ...(contact.social?.youtube ? {} : { youtube: YOUTUBE_URL }),
     ...(contact.social?.instagram ? {} : { instagram: INSTAGRAM_URL }),
   };
-  const email = contact.email && !contact.email.includes('.example') ? contact.email : OFFICIAL_CONTACT_EMAIL;
+  const email = sanitizeEmail(contact.email && !contact.email.includes('.example') ? contact.email : OFFICIAL_CONTACT_EMAIL) || OFFICIAL_CONTACT_EMAIL;
   const phone = contact.phone && !contact.phone.includes('00000') ? contact.phone : OFFICIAL_CONTACT_PHONE;
   const year = new Date().getFullYear();
 

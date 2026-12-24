@@ -55,6 +55,9 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: 'dist',
       sourcemap: false,
+      modulePreload: {
+        resolveDependencies: (_filename, deps) => deps.filter((dep) => !dep.includes('admin-')),
+      },
       rollupOptions: {
         output: {
           manualChunks: {

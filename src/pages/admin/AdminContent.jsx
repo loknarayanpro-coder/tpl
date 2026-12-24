@@ -11,6 +11,7 @@ import {
 import { updateTournamentSettings } from '../../services/settingsService';
 import { uploadFileToBucket } from '../../services/storageService';
 import { formatDate } from '../../utils/formatters';
+import { sanitizeMediaUrl } from '../../utils/validators';
 
 export function AdminContent({ settings, onSettingsUpdated }) {
   usePageMeta('Content & About TPL Management', 'Manage News, Announcements, Gallery, Sponsors, Organisers, and About TPL information.');
@@ -278,14 +279,16 @@ export function AdminContent({ settings, onSettingsUpdated }) {
           </form>
 
           <div className="grid grid-2">
-            {news.map((n) => (
+            {news.map((n) => {
+              const safeNewsImg = sanitizeMediaUrl(n.image_url);
+              return (
               <div key={n.id} className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                {n.image_url && (
+                {safeNewsImg && (
                   <div style={{ position: 'relative' }}>
                     <img
-                      src={n.image_url}
+                      src={safeNewsImg}
                       alt={n.title}
-                      onClick={() => setLightboxImage({ url: n.image_url, title: n.title })}
+                      onClick={() => setLightboxImage({ url: safeNewsImg, title: n.title })}
                       style={{
                         width: '100%',
                         height: 170,
@@ -300,7 +303,7 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                     <button
                       type="button"
                       className="btn btn-outline btn-sm"
-                      onClick={() => setLightboxImage({ url: n.image_url, title: n.title })}
+                      onClick={() => setLightboxImage({ url: safeNewsImg, title: n.title })}
                       style={{
                         position: 'absolute',
                         right: '0.5rem',
@@ -337,7 +340,8 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -690,11 +694,13 @@ export function AdminContent({ settings, onSettingsUpdated }) {
 
           {committeeList.length > 0 ? (
             <div className="grid grid-3">
-              {committeeList.map((member, idx) => (
+              {committeeList.map((member, idx) => {
+                const safeOrgPhoto = sanitizeMediaUrl(member.photo_url);
+                return (
                 <div key={`${member.name}-${idx}`} className="tpl-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    {member.photo_url && (
-                      <img src={member.photo_url} alt={member.name} style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', border: '2px solid #93c5fd' }} />
+                    {safeOrgPhoto && (
+                      <img src={safeOrgPhoto} alt={member.name} style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', border: '2px solid #93c5fd' }} />
                     )}
                     <div>
                       <span className="badge badge-gold">{member.role}</span>
@@ -758,7 +764,8 @@ export function AdminContent({ settings, onSettingsUpdated }) {
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="tpl-card" style={{ color: 'var(--slate-400)', textAlign: 'center' }}>

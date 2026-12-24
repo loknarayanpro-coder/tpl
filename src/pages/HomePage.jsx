@@ -34,7 +34,7 @@ import { getPointsTable } from '../services/statsService';
 import { getAuctionResults } from '../services/auctionService';
 import { getNews, getAnnouncements, getSponsors } from '../services/contentService';
 import { formatDate, formatCurrencyINR } from '../utils/formatters';
-import { sanitizeExternalUrl } from '../utils/validators';
+import { sanitizeExternalUrl, sanitizeMediaUrl } from '../utils/validators';
 
 export function HomePage({ settings }) {
   usePageMeta(
@@ -563,11 +563,12 @@ export function HomePage({ settings }) {
           <div className="news-carousel-track">
             {newsCards.map((article, idx) => {
               const variants = ['auction', 'registration', 'trophy', 'match'];
+              const safeArticleImg = sanitizeMediaUrl(article.image_url);
               return (
                 <Link key={article.id} to={`/news/${article.slug}`} className="news-carousel-card">
                   <div className="news-carousel-thumb">
-                    {article.image_url ? (
-                      <img src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
+                    {safeArticleImg ? (
+                      <img src={safeArticleImg} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
                     ) : (
                       <BroadcastCardArtwork
                         variant={variants[idx % variants.length]}

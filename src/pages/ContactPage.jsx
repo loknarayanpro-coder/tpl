@@ -78,26 +78,26 @@ export function ContactPage({ settings }) {
             <div className="form-grid">
               <div className="form-group">
                 <label className="form-label">Your Name <span className="req">*</span></label>
-                <input type="text" className="form-control" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                <input type="text" maxLength={120} className="form-control" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                 {errors.name && <span className="form-error">{errors.name}</span>}
               </div>
               <div className="form-group">
                 <label className="form-label">Email Address <span className="req">*</span></label>
-                <input type="email" className="form-control" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                <input type="email" maxLength={180} className="form-control" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                 {errors.email && <span className="form-error">{errors.email}</span>}
               </div>
               <div className="form-group">
                 <label className="form-label">Phone Number</label>
-                <input type="tel" className="form-control" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                <input type="tel" maxLength={30} className="form-control" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
               </div>
               <div className="form-group">
                 <label className="form-label">Subject <span className="req">*</span></label>
-                <input type="text" className="form-control" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} />
+                <input type="text" maxLength={160} className="form-control" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} />
                 {errors.subject && <span className="form-error">{errors.subject}</span>}
               </div>
               <div className="form-group full">
                 <label className="form-label">Message <span className="req">*</span></label>
-                <textarea rows={5} className="form-control" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+                <textarea rows={5} maxLength={3000} className="form-control" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
                 {errors.message && <span className="form-error">{errors.message}</span>}
               </div>
             </div>
